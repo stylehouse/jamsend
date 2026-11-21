@@ -11,6 +11,9 @@
     let fold = $state({ ready: false, urge: false, phase: 'starting…', frac: 0 })
     $effect(() => {
         const ask = () => {
+            // the Butler holds the screen for an arriving invite (Otro mounts it on /Radio for one): the tree steps aside for the
+            //  door at once, rows or not — and once faded it never returns (Splash latches)
+            if (H?.c?.butler_up) { if (!fold.ready) fold = { ...fold, ready: true }; return }
             const M = H?.top_House ? H.top_House() : H
             const sw = M?.Supervisor_w?.(M)
             if (!sw || typeof M.Supervisor_lines !== 'function') return

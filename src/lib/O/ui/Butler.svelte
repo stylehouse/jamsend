@@ -65,7 +65,10 @@
     import { fly, fade } from "svelte/transition"
     import { quintOut } from "svelte/easing"
 
-    let { H = null }: { H?: any } = $props()
+    // `invite_only` — /Radio's dress (AtheoryArrive_todo §0, 2026-11-21): Otro mounts this only when a tab arrives carrying an invite.
+    //  The page's own arrival is ArriveSplash's (the Ground's Arrive rows), so here the Butler carries the INVITE alone — the
+    //   door, the name, the seal and its glide — and lifts the moment the landing resolves, never waiting on the Supervisor's arrival.
+    let { H = null, invite_only = false }: { H?: any, invite_only?: boolean } = $props()
 
     // THERE IS NO CLOCK THAT LIFTS THIS. The owner, 2026-08-10, watching it fade with the glass still
     //  coming up: *"has to not de-facesuck UNTIL arrive.playing"*. A 40s ceiling was tried first and it
@@ -516,6 +519,7 @@
         if ((H?.top_House?.() as any)?.c?.screen?.dominant === 'ceremony') { lift(); return }
         if (gate.wanted) return                                   // a permission is not progress
         if (landing) return                                       // …and neither is an unspent invite
+        if (invite_only) { lift(); return }                       // /Radio: the invite was the whole errand
         if (view.arrived === 'arrived') { lift(); return }        // ★ THE ONLY AUTOMATIC EXIT
         // 'none' — NOT YET. No registrar has declared a finish line, which on this page always means
         //  the spine is still loading and the Book has not reached its registration beat. It is the
@@ -611,7 +615,7 @@
                          rather than news about a machine with nobody on it. -->
                     {#if landing_seen || stage === 'door'}
                         {#if landing && is_mycave}<h2 class="ask">🪞 linking this device</h2>
-                        {:else if landing}<h2 class="ask">you were invited</h2>{#if invite_by}<p class="by">by <span class="by-dot" class:here={invite_by.peek === 'here'}>●</span> {#if invite_by.name}{invite_by.name}{:else if invite_by.peek !== 'quiet'}<span class="climb-spin by-spin" aria-label="asking their name"></span>{/if} {invite_by.short}{#if invite_by.to} to {invite_by.to}{/if}</p>{/if}
+                        {:else if landing}<h2 class="ask">you were invited</h2>{#if invite_by}<p class="by">by <span class="by-dot" class:here={invite_by.peek === 'here'}>●</span> {#if invite_by.name}{invite_by.name}{:else if invite_by.peek !== 'quiet'}<span class="climb-spin by-spin" aria-label="asking their name"></span>{/if} {invite_by.short}{#if invite_by.to}{' to ' + invite_by.to}{/if}</p>{/if}
                         {:else if boot_param('Adopt')}<h2 class="ask">🪞 Link Device</h2>
                         {:else if stage === 'door'}<h2 class="ask">music here is shared with friends</h2>{/if}
                         <!-- `arrival` ONLY while an invite is actually being worked through

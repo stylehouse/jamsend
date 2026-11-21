@@ -9,7 +9,31 @@ Started 2026-11-04 from the Supervisor talk (`AtheoryNexus_todo.md` E, "NEXT SES
 
 ## 0. What to get on with next
 
-- **2026-11-21 — `/` is still BigSoundland, and /Radio can't take it yet: /Radio does not land an invite.**  Walked headless with
+- **2026-11-22 — `/` IS /Radio (owner: "do it all").**  `src/routes/+page.svelte` mounts Otro on Ground/Radio for a listener and
+   BigSoundland for a seat (`?B=`/`?E=`); `+page.ts` sets `ssr = false` (only the browser can read the URL to choose).  Walked: a plain `/`
+    is /Radio; `/?Iz=` from the throwaway daemon seals ("✓ joined", pier_accept/confirm); the runner reloaded at `/?B=` came back a
+     runner and ran AtheRadioArrive + ElectrodeStaple green.  A cold first load of `/` after the edit sat blank ~30s (Vite compiling the
+      route) — warm, it's up at once.  `/BigSoundland` still mounts the old scape.
+   ⚠ **Device links unproven on either page, headless.**  A minted on BigSoundland (`Swarm_ferry_link` via `window.__H`), B opened
+    `#Iz=…*MyCave*…&fc=` at `/` AND at `/BigSoundland`: both logged "the 'become them?' consent will rise once the boot surface is up" and
+     it never rose within 80s (B never got past OPEN SHARE; the headless "listen" click didn't take).  So no regression is shown — but a
+      phone linking itself at `/` wants the owner's real-device look.  On `/` the Butler mounts for a hash link and lifts at once (its
+       `pending_iz` reads the query only), leaving the ceremony to the %Link cell as on BigSoundland.
+- **2026-11-21, later — /Radio LANDS AN INVITE now; `/` can move whenever the owner says.**  Otro mounts the Butler (`invite_only`)
+   when a player page arrives with `?Iz=` (query or anchor; boot.ts restores a pending one): the same door BigSoundland shows —
+    "you were invited by ● S", the name, the hello, the seal's glide — and it lifts once the landing resolves, never waiting on the
+     Supervisor's arrival (ArriveSplash steps aside while `butler_up`).  Walked headless against a THROWAWAY daemon on the dev relay:
+      `/Radio?Iz=` → "✓ joined — c4f088… is a music Pier now" (pier_accept / pier_confirm on the daemon's wire), the Butler gone by 25s;
+       a plain `/Radio` unchanged.  The throwaway's recipe (no `I=` ⇒ it mints its own identity and invite; `/invite?token=` mints more):
+        `B=Sounditron CHANNEL=0 RELAY=1 MUSIC=/app/testsounds PORT=9097 HOST=127.0.0.1 DAEMON_STATE=<scratch>/state OVERLAY=<scratch>/fs
+         KEYFILE=<scratch>/idento.json LOG=<scratch>/run.log STATUS_TOKEN=walk SECS=900 QUIET=1 node scripts/daemon/run.mjs`.
+   ⚠ It seals but serves NO MUSIC from the claude container: no ffmpeg here ("stocking stays browser-only"), so its radio is empty and
+    the newcomer waits on "gathering music from c4f088d4" (BigSoundland the same).  `FFMPEG=<path>` takes a binary if one is ever put here.
+   A DEAD invite doesn't trap (walked 2026-11-22, the spent link with its daemon stopped): ~50s "✉ no answer from them", ↻ try again
+    + continue alone → the radio, saying "the invite did not finish — ask your friend for a fresh QR".
+   Next: re-apply the `/` switch below (owner's go), then walk a device link (`#Iz=…*MyCave*…&fc=`) on /Radio — the Butler's ceremony
+    lift reads `screen.dominant`, unproven off BigSoundland.
+- **2026-11-21 — `/` is still BigSoundland, and /Radio couldn't take it: it did not land an invite (fixed above).**  Walked headless with
    daemon-minted invites: `/BigSoundland?Iz=` runs the ceremony ("you were invited by ● S — Music", "that's me →", a name) and sends
     the hello toward S; `/Radio?Iz=` shows nothing of the invite and sends nothing — the token just sits in the URL.  So pointing `/`
      at /Radio (owner: "perhaps we should") waits on **the invite landing on /Radio** (the ceremony as an arrival on A:Arrive, or the

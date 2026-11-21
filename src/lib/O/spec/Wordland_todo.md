@@ -36,7 +36,24 @@
      the script so offsets keep line numbers — check how far that holds per method before promising it).
 - **The look: ferny.**  Fronds unrolling as a rung opens (more environment uncurls); the owner brings a moss background.  Kin of
    Stuffmush's rapid-growth tree, and of the Garden.
-- *First move when it's time:* rung 1→2 on /Desk?G=Land's `:pane` — a decoration layer from the doc's `%Map` rows, toggled.
+- **✓ Rung 2's first slice BUILT 2026-11-22 — `:pane see <n|all> [off]`** (or 👁 on a code pane).  LandPage.g `Land_see_read` takes the
+   pane's doc's `%Map` rows off Atlas (mapping it now via `Atlas_map_one` if the census hasn't reached it) and, for a .g, its .go; the
+    pure reading is `src/lib/L/land_see.ts` (gate `scripts/LandSee.spec.ts`) and rides `%Pane,see` → `.c.see`.  LandPane draws a
+     gutter glyph per line (▶ a method begins · ✓ an oath · ✚ makes a particle · ? asks for one · ↷ a later call · ◁ news read · → a call
+      · ◇ the program chooses) with every sentence on hover, a wash per kind, a legend, and — under each sugar line — what it becomes
+       (`req%ok = 1` ⟶ `req.sc.ok = 1`).  "How each line compiles" needed no compiler change: inside a method the .go line sits at the
+        same offset from the def (Gardener.g: 222 body lines, 0 off).  Seen headless on a folderless /Desk?G=Land (origin nav).
+   **✓ Same day — the MEASURED half and FOLLOW.**  Arm the tap on the page itself (`:electrode arm`) and a seeing pane's lines light
+    by how often they ran — a count column beside the glyph, a gold wash on a log scale (`see_heat`: a def line = every run of its
+     method, a call line = that caller → callee only, off Electrode's lossless tally; polled 1s by the face, redrawn only on a change).
+      Seen: `Land_tell` 196 runs, "● 14 lines ran".  House class methods (`top_House`) stay dark — not in the coated bag.  A call's glyph,
+       clicked, FOLLOWS it (`:pane open <callee> --reuse --code`: this pane scrolls if the callee lives here, else one opens beside) — and
+        each follow is an Act in the slice, so a walk through the program is kept as a trail.  Gate: LandSee.spec.ts (6).
+   **✓ And THE CATCH on its line** (`see_caught`): `:catch Land_say --when=w:Land/Census:Atlas --k=2` on the page → `⚑2/30` on Land_say's def
+    (kept of seen, live off the commission), each kept call on hover — who called it (the chain), at which step, the row that matched.
+     "Stop the program when X", for a kid, on the code itself.  Gate: LandSee.spec.ts (7).
+   **Next on the ladder:** (c) the rung as a row — the control tower's %Grant gating 👁, the tap and the catch (needs the owner's word on how
+    a Grant reaches a hacker page); (e) the ✚/? IOing lines can't be counted by Electrode (C methods, not ghost methods) — a mint tap would be its own build.
 
 **✓ /Desk?G=Land — the land as a page (2026-11-09).**  Waft:Everything's land What wears `main:Land,role:hacker`; wafts_keep carries
  those into the derived Ground/Land as `Main:Land` + `Role:hacker` (any area may: a Ground that is also a page).  Auto stands A:Land on

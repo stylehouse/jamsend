@@ -6,6 +6,7 @@
 import LandFace from "$lib/L/LandFace.svelte"
 import { ground_include, ground_closure, ground_loads } from "$lib/A/ground"
 import { land_map } from "$lib/L/land_map"
+import { land_see } from "$lib/L/land_see"
 import DOCINDEX from "$lib/O/spec/DocIndex.md?raw"
 // the hand-kept map, shipped with the code for a folderless page (a page with a folder reads the wormhole — fresher: vite's
 //  watcher ignores wormhole/, so this copy can lag until the server restarts, as Ground's shipped tocs do)
@@ -19,6 +20,7 @@ const LAND_SLICE_GAP_MS = 120000
 const LAND_ERUPT_K = 3
 // how many of an area's docs open when it is pressed (the ones holding most of its main functions)
 const LAND_AREA_K = 4
+const LAND_PLAY_MS = 300          // a played creation's heart — its own clock decides what a beat means (the Workshop's HEART_MS)
 // what a hacker page may ask a runner (Land_ask): reading, running a Book ON THE RUNNER, and a catch there (Electrode's — capture
 //  on the runner, written nowhere; the Gardener commissions it) — never accept|reload|declare|poke
 const LAND_ASK_OPS = ['ping', 'state', 'steps', 'run', 'snap', 'minisnap', 'console', 'rungos', 'tapes', 'sees', 'catch']
@@ -29,7 +31,7 @@ const LAND_ASK_MS = 20000
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_L_LandPage(): string { return '4c5e2f480bbdc4aa~g1' },
+    Ghostmeta_Ghost_L_LandPage(): string { return '277c8833f72da58b~g1' },
 
 // LandPage.g — the land as a page: /Desk?I=<who>&G=Land, the code landscape (spec/Wordland_todo.md §0).  Waft:Everything's land
 //  What wears `main:Land,role:hacker`, so the derived Ground/Land carries Main:Land and Role:hacker, Auto stands A:Land/w:Land on
@@ -223,8 +225,8 @@ async Land_verb(w, line) {
 verbs_Land() {
     let H = this
     return [
-        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code]',
-          desc: 'panes — docs side by side as members (their objects) or CodeMirror (code n) · wires between them · weave <Book> colours the wires by its Exercise',
+        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
+          desc: 'panes — docs side by side as members (their objects) or CodeMirror (code n) · wires between them · weave <Book> colours the wires by its Exercise · see n|all — what each line does, and what a .g line becomes · play <Name> — a creation under Ghost/Play, living while you look at it',
           read: (w, a) => H.Land_pane_read(a),
           land: (w, a, got) => H.Land_pane_land(a, got) },
         { name: 'ask', where: 'terminal', writes: 0, args: 'ping|state|steps|run|snap|minisnap|console|rungos|tapes|sees|catch [Book|n|path|fn] [--to=<pub>] [--depth=n] [--tail=n] [--grep=re] [--n=k]',
@@ -322,6 +324,8 @@ Land_def_at(method, only_doc) {
 // the read half, outside Atime: for `open`, each named thing's text — a path (`Ghost/L/Atlas.g:120`) or a method (found by Atlas)
 async Land_pane_read(a) {
     if (a.verb === 'erupt') return this.Land_erupt_plan(a)
+    if (a.verb === 'see') return await this.Land_see_read(a)
+    if (a.verb === 'play') return await this.Land_play_read(a)
     if (a.verb !== 'open' && a.verb !== 'weave' && a.verb !== 'code') return {}
     let nav = this.Atlas_nav ? this.Atlas_nav() : null
     if (!nav) return { error: 'no repo on this tab — Atlas has no nav (open the page on a tab with a folder)' }
@@ -491,6 +495,51 @@ Land_pane_land(a, got) {
         }
         p.bump_version?.()
         said = { pane: n, code: p.sc.code ? 1 : 0, line: p.sc.line }
+    } else if (verb === 'play') {
+        // stand the creation's world on the top House, open its doc seeing (reusing a pane already on it), arm the tap, give it a heart
+        if (got.error) return { error: got.error }
+        let top = this.top_House()
+        let cw = top.oai({ A: got.name }).oai({ w: got.name })
+        let p = w.o({ Pane: 1 }).filter((x) => x.sc.doc === got.doc).slice(-1)[0]
+        if (!p) {
+            let n = 0
+            for (const x of w.o({ Pane: 1 })) n = Math.max(n, Number(x.sc.Pane) || 0)
+            p = w.i({ Pane: '' + (n + 1), doc: got.doc, line: '1' })
+        }
+        p.sc.code = 1
+        p.sc.see = 1
+        if (got.text != null) p.c.text = got.text
+        p.c.see = land_see(got.rows, p.c.text, got.gen)
+        p.bump_version?.()
+        let ew = top.o({ A: 'Electrode' })[0]?.o({ w: 'Electrode' })[0]
+        let armed = false
+        if (ew && this.Electrode_T && !this.Electrode_T().armed) {
+            this.Electrode_arm(ew)
+            armed = true
+        }
+        this.Land_play_heart(got.name, got.doc, cw)
+        said = { playing: got.name, pane: p.sc.Pane, tap: armed ? 'armed now — the lines that run will light' : (ew ? 'already armed' : 'no Electrode here — no glow'),
+            stop: 'close the pane (:pane close ' + p.sc.Pane + ') and it rests' }
+    } else if (verb === 'see') {
+        // rung 2, see: each pane's reading rides its .c (derived from Atlas's rows, never snapped); %Pane,see says it is on
+        if (got.error) return { error: got.error }
+        let seen = []
+        for (const x of got.panes || []) {
+            let p = w.o({ Pane: x.n })[0]
+            if (!p) continue
+            if (x.off) {
+                if (p.sc.see) delete p.sc.see
+                p.c.see = null
+            } else {
+                p.sc.see = 1
+                p.sc.code = 1
+                if (x.text != null && !p.c.text) p.c.text = x.text
+                p.c.see = land_see(x.rows, x.text ?? p.c.text, x.gen)
+                seen.push(p.sc.Pane + ' ' + p.sc.doc + ' — ' + Object.entries(p.c.see.count).map((kv) => kv[1] + ' ' + kv[0]).join(' ') + (x.gen ? ' · ' + Object.keys(p.c.see.compiled).length + ' lines compile to something else' : ''))
+            }
+            p.bump_version?.()
+        }
+        said = { seeing: seen, off: (got.panes || []).filter((x) => x.off).map((x) => x.n), unmapped: got.unmapped || [] }
     } else if (verb === 'weave') {
         // the Book whose Exercise colours the wires — or off
         let row = w.o({ Weave: 1 })[0]
@@ -538,12 +587,106 @@ Land_pane_land(a, got) {
     let wires = this.Land_wires(w)
     if (wires) said.wires = wires
     // a deliberate act that changed what is held is an Act in the current slice (Trail); a seek hit only moving a pane is a glance
-    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area'].indexOf(verb) >= 0) {
+    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area', 'see', 'play'].indexOf(verb) >= 0) {
         let rest = a.args && a.args.length > 1 ? a.args.slice(1).join(' ') : String(a.name ?? '')
         this.Land_slice_note(w, (verb + ' ' + rest).trim(), a.reuse ? 1 : 0)
     }
     w.c.ui?.commit?.()
     return said
+
+},
+// Land_see_read — rung 2's read half, outside Atime: for each pane named (n, or all), its doc's %Map rows off Atlas — mapped now if
+//  Atlas hasn't reached it yet (Atlas_map_one, the one generator) — and, for a .g, its .go beside it (src/lib/gen/<X>.go), whose lines
+//   say what each .g line becomes.  --off (or a last arg 'off') turns it back off.
+async Land_see_read(a) {
+    let w = this.Land_w()
+    if (!w) return { error: 'no w:Land on this tab' }
+    let args = a.args && a.args.length > 1 ? a.args.slice(1) : (a.name != null ? [String(a.name)] : [])
+    let off = !!a.off || args[args.length - 1] === 'off'
+    let want = args.filter((x) => x !== 'off')
+    let panes = w.o({ Pane: 1 })
+    let which = want.length === 0 || want[0] === 'all' ? panes : panes.filter((p) => want.indexOf(String(p.sc.Pane)) >= 0)
+    if (!which.length) return { error: 'see which pane? — :pane see <n|all> [off]' }
+    if (off) return { panes: which.map((p) => ({ n: String(p.sc.Pane), off: 1 })) }
+    let nav = this.Atlas_nav ? this.Atlas_nav() : null
+    if (!nav) return { error: 'no repo on this tab yet — Atlas has no nav' }
+    let aw = this.top_House().o({ A: 'Atlas' })[0]?.o({ w: 'Atlas' })[0]
+    if (!aw) return { error: 'no A:Atlas standing — it keeps the maps a pane is read by' }
+    let out = []
+    let unmapped = []
+    for (const p of which) {
+        let got = await this.Land_see_doc(nav, aw, String(p.sc.doc), !!p.c.text)
+        if (got.unmapped) unmapped.push(got.unmapped)
+        out.push({ n: String(p.sc.Pane), rows: got.rows, text: got.text, gen: got.gen })
+    }
+    return { panes: out, unmapped: unmapped }
+
+},
+// one doc's reading for `see`: its %Map rows (mapped now if Atlas hasn't reached it), its text unless the pane has it, and for a .g its .go
+async Land_see_doc(nav, aw, doc, have_text) {
+    let d = aw.o({ Doc: doc })[0]
+    if (!d) d = aw.i({ Doc: doc })
+    if (!d.o({ Map: 1 })[0]) await this.Atlas_map_one(aw, nav, d)
+    let map = d.o({ Map: 1 })[0]
+    let rows = map ? map.o({}).map((r) => r.sc) : []
+    let cut = doc.lastIndexOf('/')
+    let text = null
+    if (!have_text) {
+        try {
+            text = String(await nav.read_file(doc.slice(0, cut), doc.slice(cut + 1)) ?? '')
+        } catch (er) {
+            text = null
+        }
+    }
+    let gen = null
+    let gm = /^Ghost\/(.+)\.g$/.exec(doc)
+    if (gm) {
+        let go = 'src/lib/gen/' + gm[1] + '.go'
+        let gcut = go.lastIndexOf('/')
+        try {
+            gen = await nav.read_file(go.slice(0, gcut), go.slice(gcut + 1))
+        } catch (er) {
+            gen = null
+        }
+    }
+    return { rows: rows, text: text, gen: gen == null ? null : String(gen), unmapped: map ? null : doc + (d.sc.error ? ' (' + d.sc.error + ')' : '') }
+
+},
+// Land_play_read — `:pane play <Name>`, the read half: a creation under Ghost/Play loaded onto this tab (its .go — the Workshop's
+//  own load), and its doc read for seeing.  The land half stands its world, opens it seeing, arms the tap and gives it a heart.
+async Land_play_read(a) {
+    let name = String(a.args && a.args[1] ? a.args[1] : a.name ?? '').trim()
+    if (!/^[A-Z][A-Za-z0-9]*$/.test(name)) return { error: 'play which creation? — :pane play Ants (anything under Ghost/Play)' }
+    let path = 'Ghost/Play/' + name + '.g'
+    let top = this.top_House()
+    if (typeof top[name] !== 'function') {
+        let stood = await top.Lies_ghost_include(path)
+        if (!stood) return { error: 'could not load ' + path + ' — is it compiled? (src/lib/gen/Play/' + name + '.go)' }
+    }
+    let nav = this.Atlas_nav ? this.Atlas_nav() : null
+    let aw = top.o({ A: 'Atlas' })[0]?.o({ w: 'Atlas' })[0]
+    if (!nav || !aw) return { error: 'the creation is loaded, but seeing it needs Atlas and the repo — not here yet' }
+    let got = await this.Land_see_doc(nav, aw, path, false)
+    return { name: name, doc: path, rows: got.rows, text: got.text, gen: got.gen }
+
+},
+// A CREATION LIVES WHILE YOU LOOK AT IT: a targeted think a few times a second (the Workshop's heart), stopping itself the moment no
+//  pane shows its doc or its world is gone — closing the pane is how you stop it
+Land_play_heart(name, doc, cw) {
+    if (cw.c.heart) return
+    let H = this
+    let top = this.top_House()
+    cw.c.heart = setInterval(() => {
+        let still = top.o({ A: name })[0]?.o({ w: name })[0] === cw
+        let w = H.Land_w()
+        let looked = !!w && w.o({ Pane: 1 }).some((p) => p.sc.doc === doc)
+        if (!still || !looked) {
+            clearInterval(cw.c.heart)
+            delete cw.c.heart
+            return
+        }
+        top.i_elvisto(name + '/' + name, 'think')
+    }, LAND_PLAY_MS)
 
 },
 // Land_weave_read — a Book's kept Exercise (Electrode_exercise's toc), outside Atime: the caller→callee pairs it measured

@@ -1,0 +1,106 @@
+// LandSee — the gate for rung 2 of the hacker room, "see" (src/lib/L/land_see.ts; Wordland_todo §0): what each line DOES, read off
+//  Atlas's %Map rows, and what a .g line BECOMES, read off its .go at the same offset from the method's def.
+//  Hand-made texts, not the corpus — a ghost changing must not red this.  The .go below is shaped as the compiler writes one: a
+//   header, each def gaining `{`, each method a `},` after.
+import { describe, it, expect } from 'vitest'
+import { land_see, see_compiled, see_heat, see_caught } from '../src/lib/L/land_see'
+
+const G = [
+    '// Fish.g — a pond',              // 1
+    '',                                // 2
+    'Fish(A, w):',                     // 3
+    '    i %Fish:minnow',              // 4
+    '    let n = 1',                   // 5
+    '    req%ok = 1',                  // 6
+    '',                                // 7
+    '// …the second',                  // 8
+    'async Fish_swim(w):',             // 9
+    '    // a comment stays plain',    // 10
+    '    oai %Ripple',                 // 11
+    '    return w',                    // 12
+].join('\n')
+const GO = [
+    '<script lang="ts">',
+    '    // GENERATED',
+    '    onMount(async () => {',
+    '    await H.eatfunc({',
+    'Fish(A, w) {',
+    '    w.i({Fish: "minnow"})',
+    '    let n = 1',
+    '    req.sc.ok = 1',
+    '',
+    '},',
+    'async Fish_swim(w) {',
+    '    // a comment stays plain',
+    '    w.oai({Ripple: 1})',
+    '    return w',
+    '},',
+].join('\n')
+
+describe('land_see', () => {
+    it('a .g line becomes the .go line at its offset from the def — only where they differ', () => {
+        const c = see_compiled(G, GO)
+        expect(c).toEqual({ 4: 'w.i({Fish: "minnow"})', 6: 'req.sc.ok = 1', 11: 'w.oai({Ripple: 1})' })
+    })
+    it('a method the .go lacks says nothing rather than something wrong', () => {
+        const c = see_compiled(G, GO.replace('async Fish_swim(w) {', '// gone'))
+        expect(Object.keys(c)).toEqual(['4', '6'])
+    })
+    it('marks per line, most telling first, in words', () => {
+        const s = land_see([
+            { def: 1, method: 'Fish', kind: 'w', line: '3' },
+            { mint: 1, mainkey: 'Fish', sugar: 1, line: '4' },
+            { call: 1, method: 'Fish_swim', line: '4' },
+            { proves: 1, sworn: 1, sentence: 'a minnow swims', line: '12' },
+            { controlflow: 1, line: '5' },
+            { region: 1, line: '2' },
+        ], G, GO)
+        expect(s.marks[3][0]).toMatchObject({ g: '▶', k: 'def' })
+        expect(s.marks[3][0].say).toContain("world's think")
+        expect(s.marks[4].map((x) => x.k)).toEqual(['mint', 'call'])
+        expect(s.marks[4][0].say).toBe('makes a %Fish particle (the i/oai sugar)')
+        expect(s.marks[12][0].say).toBe('swears: “a minnow swims”')
+        expect(s.marks[2]).toBeUndefined()           // a region is not something a line does
+        expect(s.count).toEqual({ def: 1, mint: 1, call: 1, proves: 1, controlflow: 1 })
+        expect(Object.keys(s.compiled)).toEqual(['4', '6', '11'])
+    })
+    it('the same mark twice on a line is said once', () => {
+        const s = land_see([{ probe: 1, mainkey: 'Ripple', line: '11' }, { probe: 1, mainkey: 'Ripple', line: '11' }])
+        expect(s.marks[11]).toHaveLength(1)
+        expect(s.compiled).toEqual({})
+    })
+})
+
+describe('see_heat — the measured half', () => {
+    const s = land_see([
+        { def: 1, method: 'Fish', line: '3' },
+        { call: 1, method: 'Fish_swim', via: 'Fish', line: '4' },
+        { def: 1, method: 'Fish_swim', line: '9' },
+        { call: 1, method: 'Fish_rest', via: 'Fish_swim', line: '11' },
+    ])
+    it('a def counts every run of its method; a call only its own caller → callee', () => {
+        const h = see_heat(s.sites, [
+            { from: 'Fish', to: 'Fish_swim', n: 5 },
+            { from: 'Pond_think', to: 'Fish_swim', n: 2 },
+            { from: null, to: 'Fish', n: 3 },
+        ])
+        expect(h).toEqual({ 3: 3, 4: 5, 9: 7 })     // line 11 never ran — absent, not 0
+    })
+    it('an empty tally says nothing ran', () => {
+        expect(see_heat(s.sites, [])).toEqual({})
+    })
+})
+
+describe('see_caught — a catch pinned to its def line', () => {
+    const s = land_see([{ def: 1, method: 'Fish_swim', line: '9' }, { call: 1, method: 'Fish_swim', via: 'Fish', line: '4' }])
+    it('the def line says kept of seen, and each occasion in words', () => {
+        const c = see_caught(s.sites, [
+            { fn: 'Fish_swim', when: 'w:Pond/Ripple', kept: 1, seen: 5, occ: [{ n: 1, chain: ['Fish', 'Pond_think'], matched: 'Ripple:big', step: '3' }] },
+            { fn: 'Nowhere', kept: 0, seen: 0, occ: [] },
+        ])
+        expect(Object.keys(c)).toEqual(['9'])
+        expect(c[9]).toMatchObject({ fn: 'Fish_swim', kept: 1, seen: 5, ended: false })
+        expect(c[9].say).toContain('kept 1 of 5 calls')
+        expect(c[9].say).toContain('#1 at step 3 — called by Fish ← Pond_think — matched Ripple:big')
+    })
+})

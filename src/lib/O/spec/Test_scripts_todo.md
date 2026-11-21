@@ -99,6 +99,7 @@ Need `~/chromelibs` (see the eye memory).  Each mints its own identity in its ow
 | `LinkKinds.spec.ts` | the markdown doc-link collector in `compile.ts` |
 | `SectResolve.spec.ts` | how a `§` link resolves (the reader half) |
 | `OathJoin.spec.ts` | the oath constellation: `story_swear` sites collected + joined |
+| `LandSee.spec.ts` | the hacker room's rung 2, "see" (`land_see.ts`): marks per line off the `%Map` rows, in words, and each .g line's compiled form at its offset from the def |
 
 **Vyto geometry** — `VytoFocus` (nobody is swallowed, pure function), `VytoFoldLadder` (where a wall falls), `VytoGauge` (a box can
  fall), `VytoPane` (the folio's geometry), `VytoPile` (the hand's law), `VytoSeat` (the seat partition).

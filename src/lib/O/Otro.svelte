@@ -10,6 +10,7 @@
     import { onDestroy, onMount } from "svelte";
     import NaviScroll from "./ui/NaviScroll.svelte";
     import { boot_param } from "$lib/boot";
+    import Butler from "./ui/Butler.svelte";
     import BootGate from "./ui/BootGate.svelte";
     import SwarmStandup from "./ui/SwarmStandup.svelte";
     import ArriveFace from "./ui/ArriveFace.svelte";
@@ -45,6 +46,9 @@
     const BOOT_ROLE_OF: Record<string, string> = { radio: 'player', land: 'hacker' }
     const ground_boot_role = (g: string) => BOOT_ROLE_OF[g.toLowerCase()] ?? g.toLowerCase()
     const on_player = ground_boot_role(boot_param('G') || '') === 'player'
+    // a player page arriving with an invite (`?Iz=` in the query or the anchor — boot.ts has already put back a pending one) mounts
+    //  the Butler in its invite-only dress: the door, the name, the seal (AtheoryArrive_todo §0, 2026-11-21: /Radio never landed one)
+    const invite_landing = on_player && (!!boot_param('Iz') || (() => { try { return /(^#|&)Iz=/.test(location.hash || '') } catch { return false } })())
     let guts = $state(false)
     // ?B=<Book> auto-activates a Story Book under the default A=Auto (the Library/Story owner) —
     //  ?B=Editron boots the editor as a Book, ?B=PereStaple the test runner, etc.  Auto reads
@@ -209,6 +213,8 @@
      than S"): on /Radio only the Door's InvitePanel stood the station, so with the Radio the main cell nobody could reach a friend until
      the Door was tapped (measured: the station socket opened at 40.9s, the instant of the tap).  SwarmStandup's header is that warning. -->
 {#if on_player}<SwarmStandup {H} />{/if}
+<!-- …and an arriving invite is landed by the Butler, BigSoundland's one door (InvitePanel inside it), lifting once it resolves -->
+{#if H && invite_landing}<Butler {H} invite_only />{/if}
 
 <NaviScroll {H} {houses}>
     {#snippet children({ scrollToHouseIdx, scrollToHouseIp, childrenOf })}

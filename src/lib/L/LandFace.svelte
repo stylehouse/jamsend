@@ -9,6 +9,7 @@
     import LandGlyph from "./LandGlyph.svelte"
     import TapesFace from "./TapesFace.svelte"
     import { LAND_SECTIONS } from "./land_map"
+    import { see_heat, see_caught, type Seen, type SeeCatch } from "./land_see"
     import { GROUNDS } from "$lib/A/grounds.gen.js"
     const SECS = ['I', 'II', 'III', 'IV', '—']
     // the measuring twins, by the Ground they measure
@@ -53,7 +54,7 @@
                 const n = String(r.sc.Pane), code = !!r.sc.code
                 const b = !code && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
                 return { n, doc: String(r.sc.doc), code, moved: built[String(r.sc.doc)] ?? '', line: Number(r.sc.line) || 1, at: r.sc.at ? String(r.sc.at) : '',
-                    text: String(r.c.text ?? ''), focus: new Set<string>(r.o({ Focus: 1 }).map((x: any) => String(x.sc.Focus))), chain: b?.chain ?? [], error: b?.error ?? (!code && !lw ? 'no A:Lagoon standing yet' : ''), lit: lit(n) }
+                    text: String(r.c.text ?? ''), see: r.sc.see ? (r.c.see ?? null) : null, focus: new Set<string>(r.o({ Focus: 1 }).map((x: any) => String(x.sc.Focus))), chain: b?.chain ?? [], error: b?.error ?? (!code && !lw ? 'no A:Lagoon standing yet' : ''), lit: lit(n) }
             })
             const layout = String(w?.o({ Layout: 1 })[0]?.sc.Layout ?? 'grid')
             const weave = w?.o({ Weave: 1 })[0]?.sc ?? null
@@ -116,6 +117,27 @@
         const seen = new Set<string>()
         return view.areas.map((a) => ({ title: a.title, hue: a.hue, sec: a.sec, docs: a.cites.filter((c) => /\.(g|svelte|ts)$/.test(c) && !seen.has(c) && (seen.add(c), true)) }))
     })
+    // a seeing pane's measured half: how many times each line ran, off this tab's Electrode tally (lossless, on the top House's .c), and
+    //  each catch commissioned here pinned to its def — the live commission (kept/seen) with the occasions landed on w:Electrode's %Catch rows.
+    //   null while the tap has counted and caught nothing, so the pane says how to arm it
+    function see_heat_of(see: Seen) {
+        const top = (H as any)?.top_House?.()
+        const T = top?.c?.electrode
+        const ran = T?.tally?.size ? see_heat(see.sites ?? [], T.tally.values()) : {}
+        const ew = top?.o?.({ A: 'Electrode' })[0]?.o?.({ w: 'Electrode' })[0]
+        const catches: SeeCatch[] = []
+        for (const row of (ew?.o?.({ Catch: 1 }) ?? []) as any[]) {
+            const fn = String(row.sc.Catch), live = T?.catches?.get?.(fn)
+            catches.push({ fn, when: live?.when ?? row.sc.when, kept: Number(live?.kept ?? row.sc.kept) || 0, seen: Number(live?.seen ?? row.sc.seen) || 0,
+                ended: !live, occ: (row.o({ Caught: 1 }) as any[]).map((c) => ({ n: Number(c.sc.Caught), step: c.sc.step, from: c.sc.from, ...(c.c.occ ?? {}) })) })
+        }
+        for (const [fn, live] of (T?.catches ?? new Map()) as Map<string, any>) {
+            if (!catches.some((x) => x.fn === fn)) catches.push({ fn, when: live.when, kept: live.kept, seen: live.seen, occ: [] })
+        }
+        const caught = see_caught(see.sites ?? [], catches)
+        if (!Object.keys(ran).length && !Object.keys(caught).length) return null
+        return { ran, caught }
+    }
     // the open panes, placed — a pane's number tags it; its aim is its one method
     let pane_things = $derived(new Map(view.panes.map((p) => [p.doc, { tag: '#' + p.n, groups: p.at ? [{ mark: '', methods: [p.at] }] : [] }])))
     function to_pane(doc: string, m?: string) {
@@ -323,7 +345,7 @@
             {#each view.panes as p (p.n)}
                 {#if p.code}
                     <LandPane n={p.n} doc={p.doc} text={p.text} line={p.line} at={p.at} moved={p.moved} tint={tint(p.doc)} home={home(p.doc)} onclose={() => run(`:pane close ${p.n}`)}
-                        onfold={() => run(`:pane fold ${p.n}`)} />
+                        onfold={() => run(`:pane fold ${p.n}`)} see={p.see} heat={p.see ? () => see_heat_of(p.see) : null} onfollow={(m) => run(`:pane open ${m} --reuse --code`)} onsee={() => run(`:pane see ${p.n}${p.see ? ' off' : ''}`)} />
                 {:else}
                     <LandMember n={p.n} doc={p.doc} chain={p.chain} at={p.at} moved={p.moved} tint={tint(p.doc)} home={home(p.doc)} lit={p.lit} error={p.error}
                         focus={p.focus} glyph={glyph_areas} onreach={(m) => (typeof H?.Land_reach === 'function' ? H.Land_reach(m, p.doc) : null)}
