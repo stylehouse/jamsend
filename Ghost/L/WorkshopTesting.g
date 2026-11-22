@@ -36,16 +36,16 @@ WorkshopStaple_gw(w):
 //   caught exactly that (one stray step shifted every snapshot: a petal at step 7 the rules never grow).  Frozen (last = ∞),
 //    Garden's own gate returns on every tick, and only these hand steps move it.
 WorkshopStaple_step(gw):
-    gw.c.last = 0
+    this.Garden_clock(gw).sc.last = '0'
     this.Garden(null, gw)
-    gw.c.last = Infinity
+    this.Garden_clock(gw).sc.last = 'Infinity'
 
 // what the garden holds, said plainly: Kind:name[petals] in order
 WorkshopStaple_say(gw):
     let bits = []
     for (const p of gw.o()) {
         let mk = Object.keys(p.sc)[0]
-        if (mk === 'self' || mk === 'see' || mk === 'req') continue
+        if (mk === 'self' || mk === 'see' || mk === 'req' || mk === 'Clock') continue
         let petals = p.o({ Petal: 1 }).length
         bits.push(mk + ':' + p.sc[mk] + (petals ? '[' + petals + ']' : ''))
     }
@@ -66,7 +66,7 @@ WorkshopStaple_stand(w):
         let old = this.o({ A: 'Garden' })[0]
         if (old) this.drop(old)
         let gw = this.i({ A: 'Garden' }).i({ w: 'Garden' })
-        gw.c.last = Infinity
+        this.Garden_clock(gw).sc.last = 'Infinity'
         w.c.stood = typeof this.Garden === 'function' && !!this.WorkshopStaple_gw(w) ? 1 : 0
     })
 

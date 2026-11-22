@@ -1,14 +1,22 @@
 # The land page — a guide
 
-`/Desk?G=Land` — the code as a place you assemble views of.  This is the manual for what is BUILT (2026-11-10); the plans and
- rulings behind it are in `Wordland_todo.md` §0 ("ANSWERED", "THE WEAVE").  The code: `Ghost/L/LandPage.g` (the think, the `pane`
-  and `slice` verbs), `src/lib/L/LandFace.svelte` (the page), `LandMember.svelte` (a doc as its objects), `LandPane.svelte` (a doc
-   as CodeMirror).
+`/Desk?G=Land` — the code as a place you assemble views of.  This is the manual for what is BUILT (2026-11-22); the plans and
+ rulings behind it are in `Wordland_todo.md` §0 ("ANSWERED", "THE WEAVE", and the 2026-11-20/22 hacker-room-ladder entries).  The
+  code: `Ghost/L/LandPage.g` (the think, and every `pane`/`slice`/`ask` verb), `src/lib/L/LandFace.svelte` (the page, the hole, the
+   cells).  Four kinds of pane: `LandMember.svelte` (a doc as its objects), `LandPane.svelte` (a doc as CodeMirror — plain, seeing,
+    or playing), `LandFind.svelte` (a search), `LandCalls.svelte` (a call graph) — behind the last two, two pure readers,
+     `src/lib/L/land_see.ts` and `src/lib/L/land_calls.ts`.  The creations you can play live under `Ghost/Play/` (`Ants.g`,
+      `Garden.g`, `Pond.g`).
 
 ## 0. Before you start
 
-- **Open it on a tab with your folder** (FSA granted).  Without one, Atlas has nothing to read: the Atlas card says
-   *"no A:Wormhole nav — grant FSA on this tab"* and every pane verb answers *"no repo on this tab"*.
+- **A folder helps, but a tab no longer needs one.**  A tab with your repo folder granted (FSA) reads it directly, through
+   Atlas's own nav.  A tab with none — no FSA granted, maybe not even on this box — now reads the SAME code from the server that
+    served the page instead (`Atlas_origin_nav`, `Ghost/L/Atlas.g:238`; mounted once in the background, read-only; landed
+     2026-11-18).  Either way Atlas ends up with a nav and the Atlas card fills in; only a server with no such route (a static
+      host, no running dev server behind it) is left stuck at *"no A:Wormhole nav — grant FSA on this tab"*.  Grant a folder
+       anyway if you have one: it reads the FRESHER tree — vite doesn't watch `wormhole/`, so the server-origin copy (like the
+        shipped one) can lag a Ground toc until the dev server restarts.
 - **Wait for the census.**  The Atlas card reads `mapped / docs`; panes and wires come from that map.  If it sits short of
    full, type `:atlas_refresh` in the command line.
 - It is **read-only** (role hacker): nothing here writes your code.  It also forgets: panes and slices are rows on the page and
@@ -32,6 +40,7 @@
 | **Ground** line | the Ground in view (`%Aim`, default Land) and what it stands on (`Land ← Glass ← Core`); its .g count; the **build** (plain, or the electrode flavour — and whether a measuring twin `Hacky/<Name>` exists); the **tap** (Electrode armed or not); the **census** (Atlas mapped/docs); the reader.  An area wearing a Ground in the chain is ringed; a pane whose doc that Ground loads shows **⌂** |
 | **Exercise** | every Book whose run was measured and kept.  The name runs `lagoon join --book` (declared vs measured, as text); **⇄** weaves it into the wires (§3) |
 | the command line | `:verb args`, Enter or **run**.  `:verbs` lists every verb this tab has |
+| **the cells** | the hole's own quick buttons, grouped by what they're for — **👁 look** (see, graph, arrange), **⚑ catch & count** (arm the tap, catch, reset), **🧭 the land** (open the land's own methods, the oath, `:verbs`), **⚙ under the hood** (folded — a runner's tapes, Electrode's hangs/film, link rot), **▶ play** (one button per creation under `Ghost/Play/`), and — once a creation is open — its OWN **🐜 \<Name\> — things to try** cell (§2i) |
 | the seek box | a method, a phrase, or `doc:Heist` — hits list as you type |
 | **slices** | the record of your looking (§4) |
 | the weave bar | which Book colours the wires, and the tally |
@@ -40,7 +49,8 @@
 The quickest view: **press an area** — its busiest docs open as members, its main functions in focus (bold; beads without one
  fold to a line — press to open) and each member scrolls to them.  Then **press a def**: its REACH shows over the member — who calls
   it and what it calls, by file; press a file or a method there to pull it in as a member aimed at it, or **{ } read** for the code.
-   ✺ erupts a whole member's neighbourhood; ⇄ weaves a Book.
+   ✺ erupts a whole member's neighbourhood; ⇄ weaves a Book.  Or skip the typing entirely and **press a cell** — every button there
+    is just a `:verb args` line, the same ones you'd type.
 
 **The glyph** is the common frame of reference: a tiny Everything — sections, area cells in their hues, one tick per code file —
  with whatever is in question MAGNIFIED where it sits (methods stemmed), its cell stretching to hold it.  Above the panes it places the
@@ -69,6 +79,9 @@ The quickest view: **press an area** — its busiest docs open as members, its m
 A worked example: `:pane open Ghost/L/LandPage.g` → ✺ on pane 1 (LiesFunk, Atlas, Electrode arrive) → ⇄ beside AtlasStaple →
  read the wires → press `Atlas_nav` in the Atlas member to read it.
 
+Once a code pane is open, four more things ride the same panes: **seeing** what each line does, **playing** a creation live,
+ **finding** text, and the **call graph** — §2c through §2h.
+
 ## 2b. Where to start — patches the one kept Exercise points at
 
 AtlasStaple's run (397 flows) is mostly NOT Atlas: it is a Book booting and standing its Ground.  The busiest cross-doc traffic:
@@ -80,6 +93,155 @@ AtlasStaple's run (397 flows) is mostly NOT Atlas: it is a Book booting and stan
 - **The Lies knot** — `:pane open src/lib/O/Lies.svelte src/lib/O/LiesLies.svelte src/lib/O/LiesFunk.svelte`, ✺ on LiesLies.  The
    biggest knot in the run (the include door, the channel, Peeroleum) — the machinery the Lies|Lang analysis decided not to carry.
 - **The req machine under it all** — `:pane open src/lib/O/Hovercraft.svelte src/lib/O/Text.svelte`, ✺ on Hovercraft.
+
+## 2c. Seeing a pane — what each line does (rung 2 of the hacker room's ladder)
+
+Press **👁** on a code pane's bar, or type `:pane see <n|all> [off]` — `all` means every pane that isn't a find or calls pane.
+ Atlas's `%Map` for that doc (mapped right then, if the census hasn't reached it yet) becomes a gutter glyph on each line, a wash
+  on the line itself, and the full sentence on hover.  A trailing `off` (or the same 👁 again) turns it back to plain code.
+
+| glyph | kind | means |
+|---|---|---|
+| ▶ | def | a method begins |
+| ✓ | proves | an oath or a description |
+| ✚ | mint | makes a particle |
+| ? | probe | asks whether a particle is there |
+| ↷ | elvisto | leaves a call for later |
+| ◁ | o_elvis | reads news left for it |
+| → | call | calls a method |
+| ◇ | controlflow | the program chooses here — a branch or a loop |
+
+A line can carry more than one mark; the gutter shows the first by this order, the tooltip all of them.  The legend under the
+ pane's bar counts how many lines of each kind are on screen.
+
+**Under a `.g` line, dim:** what it compiles to, wherever that differs from the sugar — `req%ok = 1` becomes `req.sc.ok = 1`.
+ This needed no change to the compiler: inside a method, the `.go` line sits at the same offset from the `def` as the `.g` line
+  does (measured on `Gardener.g`: 222 body lines, 0 offset) — so "what this line becomes" is just the `.go` line at that same
+   offset.  Only a `.g` pane carries this row; `.svelte`/`.ts` show the glyphs with no "becomes" line.
+
+## 2d. The tap, gold counts, and following a call
+
+Arm the page's own tap — `:electrode arm`, or the ⚑ cell's first button — and a seeing pane starts lighting up: a gold column
+ beside the glyph gutter counts how many times each line has run (a `def` line counts every run of its method; a `call` line
+  counts only that one caller→callee pair), and the line itself washes gold on a log scale against the busiest line on screen,
+   so a once-run line still shows.  The count is read off Electrode's lossless tally once a second and redrawn only when it
+    moved.  House class methods (`top_House` and the like) stay dark — they're not in the coated bag.
+
+Click a lit **→** (a call glyph) and the pane **follows** it to where the program goes — `:pane open <callee> --reuse --code`:
+ the same pane scrolls there if the callee lives in it, a new one opens beside it if not.  Each follow joins the current slice
+  as an Act, so a walk through the running program is kept as a trail you can come back to (§4).
+
+`:electrode reset` zeroes the counts (the tap keeps counting from where it is); `:electrode disarm` stops it; `:electrode top`
+ lists the hottest calls so far, whether or not anything is seeing.
+
+## 2e. The catch — stop the program when X, on the code itself
+
+`:catch <method> --when=<query> [--k=N]` keeps the first N calls to that method whose particle tree matches the query (the same
+ shape as `o()` — a bare key is a presence wildcard; `w:Ants/Anteater` means "a `w:Ants` holding an `Anteater`").  On a seeing
+  pane the method's `def` line carries a red **⚑kept/seen** instead of (or beside) its gold count; hover it for each kept
+   occasion — who called it (the chain of callers, or "from outside the tap"), at what step, and which row of the query matched.
+
+`:catch` alone lists what's standing and what each has kept so far; `:catch --off` (or `:catch <method> --off`) ends one or all
+ of them — an ended catch's ⚑ stays on screen, dimmed, as its own history.
+
+Worked example, on Ants (§2f): `:catch Ants_danger --when=w:Ants/Anteater --k=3` stops on the anteater's next three arrivals;
+ `:catch e_Ants_fed --k=5` catches five meals and who brought each.
+
+## 2f. Playing a creation
+
+`:pane play <Name>` (or the ▶ cell, one button per file under `Ghost/Play/`) loads that creation if it isn't already
+ (`Ghost/Play/<Name>.g`, compiled to `src/lib/gen/Play/<Name>.go`), stands its own world (`A:<Name>/w:<Name>`) on the top House,
+  opens its doc seeing, arms the tap if it wasn't armed, and gives it a **heart** — a plain interval a few times a second that
+   runs its think, independent of this page's own clock.  A call-graph pane (§2h) opens beside it too, unless one is open already.
+
+The pane's own bar says so in one line — **"● \<Name\> running here, in this tab"**, its beat, and what its world holds right
+ now by kind (`Fish ×12 · Egg ×2 …`), read live, once a second.  The controls:
+- **⏸ / ▶** pauses and resumes it
+- **⏭** steps it exactly one beat, pausing first
+- **↺ counts** zeroes the gold counts (the tap keeps counting from now)
+
+**Pause is a particle, not a withheld heartbeat.**  The page's own think walks every world standing on the top House, so simply
+ not calling this one's think wouldn't stop it.  What actually holds a creation still is a `%Paused,steps` particle minted IN
+  THE CREATION'S OWN WORLD — the creation reads it at the top of its own think (both Ants.g and Pond.g do; it's the first thing
+   a newcomer reading the file sees).  Closing the pane rests the creation the same way: the heart notices no pane holds its
+    `%Play` row any more, stands a `%Paused` if there wasn't one already, and stops its own interval.
+
+**Runs in THIS tab, never a runner.**  A played creation has nothing to do with the relay or a Book — its world and its heart
+ live on this page's own top House, so reloading the tab ends it, and no other tab (runner or otherwise) ever sees it.
+
+Garden and Pond don't carry this quite identically under the hood: Pond's own clock moved onto rows (`%Clock,beat,born`, an age
+ on every egg/fish's `.sc`) so `%Paused` is the only thing holding it still; **Garden still keeps a `w.c` clock** (re-checked in
+  the code while writing this guide, `Ghost/Play/Garden.g` — `w.c.last`/`w.c.beat` are both still there) because its Book
+   (`WorkshopStaple`) drives it through `gw.c.last` — converting it needs a re-record of that Book alongside the code change.
+    Check the file before assuming it now matches Pond and Ants; a later session may be mid-conversion.
+
+## 2g. Find — Ctrl+Shift+F, and ⤢ everywhere
+
+Inside a code pane, select some text and press **Ctrl+Shift+F** — with nothing selected it takes the word under the cursor —
+ to open **the find pane**; there's only one, like an editor's search panel.  It opens scoped to that doc (`:pane find <words>
+  --in=<doc>` is the same, from the hole), listing every line that holds the words, case aside, with the words lit; press a hit
+   to open the code there.
+
+**⤢ everywhere** widens the search past that one file — the reader's seek (`Lagoon_seek`): every method by that name, then
+ every mention — the same answer the seek box gives.  **⤡ just this file** narrows it back.  Panes grew wider (min 640px, 64vh)
+  to give the hit list room.
+
+Worth knowing if you hit it on an old build: the find pane used to answer *"no A:Lagoon standing yet"* forever when asked with
+ an empty query at mount — fixed; an empty box now says nothing rather than complaining forever.
+
+## 2h. The call graph — every call a creation (or any doc) makes, live
+
+`:pane calls <Name|doc> [--every=ms]` opens one graph pane per doc — a bare `Name` means `Ghost/Play/<Name>.g` — and it also
+ opens automatically beside a played creation (§2f) unless one is open already.  It's a fresh Cytoscape render (dagre layout,
+  caller above callee), none of the old Cyto machinery.
+
+- **Nodes** are methods — a diamond for one that answers an event (`e_…`); size and the number beside the name scale (log) with
+   how often it has run.
+- **Arrows** are calls, caller to callee, labelled with a count, thicker for more:
+  - solid = declared (Atlas found the call in the code) and measured
+  - **dotted "unrun"** = declared but never measured yet
+  - **dashed purple "later"** = an `elvisto` — a call left for later, drawn to its `e_` handler
+  - a just-moved arrow **flashes** gold for a moment
+- **⟵ outside** is one grey node: calls into the doc the tap can't attribute to a caller — the page's own think, a dispatch —
+   never invented, only "couldn't see".
+- Tap a node to open its method in the code.
+
+Nothing here is measured unless the tap is armed (`:electrode arm`) — unarmed, only the declared structure (nodes, and
+ solid/dotted/dashed arrows all reading zero) shows.
+
+**Under the hood, it's a Seem view on the scheduler, not a poll from the component** (owner: "make the dump a proper Seem view
+ on the scheduler" — the `/Radio` arrival's shape).  Each calls pane stands its own small compartment under `A:Land`:
+
+```
+A:Land  %TheAAttend:run
+  A:Calls_<pane> / w:Calls
+    %Of:<doc>                  ← what it graphs
+    %Every,ms:<n>               ← THE EXPLICIT FREQUENCY it reads this tab's runner at (--every=, min 100ms)
+    %Wake,ms:<n>                 ← when the next reading is due
+    %TheAIO:tally → %TheAHeard   ← each reading taken, as three plain strings (ran, flows, kinds)
+    %Method:<name>,ran,kind      ← what the last reading's MOVE made of it
+    %Flow:<caller>,to,n,declared,later
+    %TheAView:graph              ← the Stuffica view LandCalls actually draws
+```
+
+Three parts, each doing exactly one thing: **the edge senses** (on the clock, at `%Every`) — reads Atlas's declared calls plus
+ Electrode's tally, and tapes a reading only when it says something NEW (a quiet program tapes nothing); **the move decides**
+  (sync, off the reading alone) — rebuilds the `%Method`/`%Flow` rows and sets the next `%Wake`; **the view commits** — walked
+   because the run moved it, but committed only if what it SHOWS changed.  So the bar's own line — *"⟳ read every 1s · 30
+    readings · 30 commits"* — can show more readings than commits (a reading that found nothing new to tape), and a paused or
+     quiet creation stops climbing on both counts.
+
+## 2i. Writing a creation's own buttons
+
+Any file under `Ghost/Play/` gets its own cell of quick buttons (**🐜 \<Name\> — things to try**) for free, once it's opened on
+ the page: LandFace reads every `:verb args…` phrase sitting in that file's OWN leading `//` comment block — the header, before
+  the first blank line or line of code — and turns each into a button (`tries_of`, `src/lib/L/LandFace.svelte`).  A bare
+   `:watch X`, the cave's own convention, is read as this page's `:pane play X`.  A line doesn't need to start with `:` at all —
+    ordinary prose ("try changing OLD_AT and watch the colony explode") just stays prose, not a button.
+
+So writing a creation's "things to try" IS writing its buttons.  `Ghost/Play/Ants.g`'s header is the model: a catch, a find, an
+ align, a calls graph, `:electrode top`, each its own line — and the tuning constants listed as plain sentences underneath, not
+  buttons.
 
 ## 3. Reading the wires honestly
 
@@ -93,8 +255,8 @@ AtlasStaple's run (397 flows) is mostly NOT Atlas: it is a Book booting and stan
 
 ## 4. Slices — the record of your looking
 
-- Every deliberate act (open, close, align, weave, erupt) joins the **current slice**: its acts in order are the slice's
-   *reason*, the docs it held are its *matter*.  Hover a slice chip for both.
+- Every deliberate act (open, close, align, weave, erupt, see, play, find, calls) joins the **current slice**: its acts in
+   order are the slice's *reason*, the docs it held are its *matter*.  Hover a slice chip for both.
 - **✂ cut** — your next act begins a new slice.  A quiet of two minutes cuts one by itself, drawn **dashed**: a suggestion.
 - **⊕** on a chip merges it into the slice before it (undoing a wrong cut).  The **✂ menu** on a chip splits it before one of
    its acts.
@@ -113,8 +275,14 @@ AtlasStaple's run (397 flows) is mostly NOT Atlas: it is a Book booting and stan
 | `:pane area <title>` | an area's busiest docs as members, its main functions in focus (`--k=N`) |
 | `:pane aim <Ground>` · `:pane ghosts [Ground]` | the Ground in view · open a Ground's own .g as members |
 | `:pane align <method>` · `:pane arrange grid\|row\|column` · `:pane close <n>\|all` | layout |
+| `:pane see <n\|all> [off]` | §2c — what each line does, and what a `.g` line becomes |
+| `:pane play <Name>` · `:pane pause [n]` · `:pane step [n]` | §2f — a creation under `Ghost/Play/`, living while a pane shows it |
+| `:pane find <words> [--in=<doc>]` · `:pane widen` | §2g — Ctrl+Shift+F does the first for you; widen is ⤢ |
+| `:pane calls <Name\|doc> [--every=ms]` | §2h — the call graph |
 | `:slice cut\|merge\|split\|go` | §4 |
-| `:lagoon join --book=<Book>` · `:lagoon oath` · `:electrode top` · `:atlas_refresh` · `:verbs` | the reader, the tap, the census |
+| `:electrode arm\|disarm\|reset\|top` | §2d — the tap |
+| `:catch <method> --when=<query> [--k=N]` · `:catch` · `:catch --off` | §2e — keep, list, or end a catch |
+| `:lagoon join --book=<Book>` · `:lagoon oath` · `:atlas_refresh` · `:verbs` | the reader, the census |
 | `:tapes` · `:ask tapes --to=<pub> [--n=k] [--grep=Radio]` | THE CURSOR (Theory.g, 2026-11-19): every Atheory compartment on this tab, or on another (a runner; a music page once socklog-armed) — what arrived on each tape and what its move decided, drawn as rows, not JSON.  `runner_ask tapes --player=<pub>` is the same from a shell |
 
 ## 6. Not built yet
@@ -124,3 +292,24 @@ AtlasStaple's run (397 flows) is mostly NOT Atlas: it is a Book booting and stan
 - Wires inside one doc; a slice marking which docs are new vs carried; slices into commits / a slideshow.
 - The far view: the methods and flows as a map on the glass (Vyto), panes as its scopes.
 - Writing: needs the page to hold the write seat over a relay channel — the same channel that would let it drive a runner.
+- **The rung as a row**: nothing here yet gates 👁 (see), the tap, or a catch behind a `%Grant` from a control tower — every
+   hacker tab on this page can do all of it today; the ladder (Wordland_todo §0) is an owner concept, not a built gate.
+- **A mint/probe tap**: Electrode counts GHOST method calls, not a particle mint or probe (those run as plain C methods) — so a
+   `✚`/`?` glyph never gets a gold count, a catch, or a graph node.  Counting those would be its own tap, Wordland_todo §0 (e).
+
+## 7. What's verified, what's owed
+
+Actually watched run, not just read off the code: rung 2's gutter and legend, and the catch pinned to its line (gate
+ `scripts/LandSee.spec.ts`, cases 6 and 7); a played creation's pause/step cycle (seen headless: beat 20 → paused at 20, ⏭ → 21);
+  the call graph's declared+measured merge and its Seem-compartment cadence (seen headless: 30 readings in 30 seconds at a 1s
+   `%Every`); and the find pane's mount-time empty-query fix.
+
+Owed, or taken a little on faith, so you don't mistake either for settled:
+- **The Ctrl+Shift+F keypress itself.**  What was proven is the verb it calls — `:pane find`, run directly and watched land.
+   The actual key combination landing through CodeMirror's keymap, in a real browser, under a real selection, wasn't
+    separately watched in the eye; it's reasoned from the keymap binding (`src/lib/L/LandPane.svelte`), not observed.
+- **Garden.g's clock.**  §2f says Garden still keeps a `w.c` clock while Pond and Ants carry theirs on rows — true of the code
+   at the moment this guide was written, and exactly the kind of fact a later session changes without touching this prose.
+    Read the file before trusting the claim, especially if `git status` shows it already mid-edit.
+- **The rung and the mint tap** (§6) are owner concepts with no code behind them yet — don't go looking for a `%Grant` check
+   or a C-method tally; there isn't one.

@@ -7,7 +7,8 @@ Snap:H
         saw:garden,steps:13,at:Seed:rose 1 / Sprout:rose 1 / Flower:rose 1 / Flower:rose 1[5] Seed:tulip 2
     A:Garden
       w:Garden
-        Flower:rose 1
+        Clock,beat:13,dontSnap,last:Infinity,born:2
+        Flower:rose 1,age:6
           Petal:1
           Petal:2
           Petal:3

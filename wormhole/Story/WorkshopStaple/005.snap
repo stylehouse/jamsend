@@ -9,7 +9,8 @@ Snap:H
         req:heart_wait,finished
     A:Garden
       w:Garden
-        Flower:tulip 2
+        Clock,beat:24,dontSnap,last:Infinity,born:2
+        Flower:tulip 2,age:5
           Petal:1
           Petal:2
           Petal:3

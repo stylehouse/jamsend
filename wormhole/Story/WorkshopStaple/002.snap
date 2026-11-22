@@ -6,3 +6,4 @@ Snap:H
         req:stand_wait,finished
     A:Garden
       w:Garden
+        Clock,beat:0,dontSnap,last:Infinity

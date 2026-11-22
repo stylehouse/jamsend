@@ -33,6 +33,7 @@ const DEF_KIND: Record<string, string> = {
 }
 
 function say_of(r: any): SeeMark | null {
+    if (r.def && r.method === 'IMPORT') return { g: '▶', k: 'def', say: 'the imports — what this file borrows from elsewhere, and its constants' }
     if (r.def) return { g: '▶', k: 'def', say: `${r.method} begins here${r.kind && DEF_KIND[r.kind] ? ' — ' + DEF_KIND[r.kind] : ''}` }
     if (r.proves) {
         if (r.sworn) return { g: '✓', k: 'proves', say: `swears: “${r.sentence}”` }

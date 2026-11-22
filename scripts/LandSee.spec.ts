@@ -104,3 +104,59 @@ describe('see_caught — a catch pinned to its def line', () => {
         expect(c[9].say).toContain('#1 at step 3 — called by Fish ← Pond_think — matched Ripple:big')
     })
 })
+
+import { calls_graph, call_stems, OUTSIDE } from '../src/lib/L/land_calls'
+describe('calls_graph — declared and measured on one graph', () => {
+    const rows = [
+        { def: 1, method: 'Pond', line: '3' },
+        { def: 1, method: 'Pond_step', line: '9' },
+        { def: 1, method: 'e_Pond_fed', kind: 'e', line: '20' },
+        { def: 1, method: 'Pond_rest', line: '30' },
+        { call: 1, method: 'Pond_step', via: 'Pond', line: '5' },
+        { call: 1, method: 'Pond_rest', via: 'Pond_step', line: '11' },
+        { call: 1, method: 'top_House', via: 'Pond', line: '4' },          // not in this doc — no arrow
+        { elvisto: 1, method: 'Pond_fed', via: 'Pond_step', line: '12' },
+    ]
+    it('declares every def and every call between them; an elvisto is a dashed arrow to its e_ handler', () => {
+        const g = calls_graph(rows, [])
+        expect(g.nodes.map((x) => x.id)).toEqual(['Pond', 'Pond_step', 'e_Pond_fed', 'Pond_rest'])
+        expect(g.edges.map((e) => [e.id, e.n, e.later])).toEqual([['Pond>Pond_step', 0, false], ['Pond_step>Pond_rest', 0, false], ['Pond_step>e_Pond_fed', 0, true]])
+    })
+    it('measured calls thicken their arrows; a caller the tap cannot see is OUTSIDE', () => {
+        const g = calls_graph(rows, [
+            { from: null, to: 'Pond', n: 10 }, { from: 'Pond', to: 'Pond_step', n: 4 },
+            { from: null, to: 'e_Pond_fed', n: 2 }, { from: 'Elsewhere_x', to: 'Pond_rest', n: 1 }, { from: 'Pond', to: 'top_House', n: 9 },
+        ])
+        expect(g.nodes.find((x) => x.id === 'Pond')?.ran).toBe(10)
+        expect(g.nodes.find((x) => x.id === OUTSIDE)).toBeTruthy()
+        const by = Object.fromEntries(g.edges.map((e) => [e.id, e.n]))
+        expect(by['Pond>Pond_step']).toBe(4)
+        expect(by[OUTSIDE + '>Pond']).toBe(10)
+        expect(by[OUTSIDE + '>e_Pond_fed']).toBeUndefined()             // a call left for later by ONE method here is that method's…
+        expect(by['Pond_step>e_Pond_fed']).toBe(2)                      // …so its arrivals ride the dashed arrow
+        expect(by[OUTSIDE + '>Pond_rest']).toBe(1)
+        expect(g.ran).toBe(17)                                          // top_House is not this doc's
+    })
+    it('a call left for later by two methods stays from outside — which one left it is not known', () => {
+        const two = [...rows, { def: 1, method: 'Pond_other', line: '40' }, { elvisto: 1, method: 'Pond_fed', via: 'Pond_other', line: '41' }]
+        const by = Object.fromEntries(calls_graph(two, [{ from: null, to: 'e_Pond_fed', n: 3 }]).edges.map((e) => [e.id, e.n]))
+        expect(by[OUTSIDE + '>e_Pond_fed']).toBe(3)
+        expect(by['Pond_step>e_Pond_fed']).toBe(0)
+    })
+})
+
+describe('call_stems — the creation said once, as its glyph', () => {
+    it('strips the doc stem and an event\'s e_, keeps a lone word whole', () => {
+        const s = call_stems(['Ants', 'Ants_turn', 'e_Ants_fed', 'helper', OUTSIDE], 'Ghost/Play/Ants.g')
+        expect(s.get('Ants_turn')).toEqual({ stem: 'Ants', glyph: '🐜', rest: 'turn', event: false })
+        expect(s.get('e_Ants_fed')).toEqual({ stem: 'Ants', glyph: '🐜', rest: 'fed', event: true })
+        expect(s.get('Ants')!.rest).toBe('think')
+        expect(s.get('helper')).toEqual({ stem: '', glyph: '', rest: 'helper', event: false })
+        expect(s.get(OUTSIDE)!.stem).toBe('')
+    })
+    it('a first word two methods share is a stem even off the doc', () => {
+        const s = call_stems(['Atlas_nav', 'Atlas_map_one', 'Land_tell'], 'Ghost/L/LandPage.g')
+        expect(s.get('Atlas_map_one')!.rest).toBe('map_one')
+        expect(s.get('Land_tell')).toMatchObject({ stem: '', rest: 'Land_tell' })    // one Land_ alone, and the doc is LandPage: kept whole
+    })
+})

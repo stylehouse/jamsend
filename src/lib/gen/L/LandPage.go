@@ -7,6 +7,7 @@ import LandFace from "$lib/L/LandFace.svelte"
 import { ground_include, ground_closure, ground_loads } from "$lib/A/ground"
 import { land_map } from "$lib/L/land_map"
 import { land_see } from "$lib/L/land_see"
+import { calls_graph } from "$lib/L/land_calls"
 import DOCINDEX from "$lib/O/spec/DocIndex.md?raw"
 // the hand-kept map, shipped with the code for a folderless page (a page with a folder reads the wormhole — fresher: vite's
 //  watcher ignores wormhole/, so this copy can lag until the server restarts, as Ground's shipped tocs do)
@@ -20,7 +21,8 @@ const LAND_SLICE_GAP_MS = 120000
 const LAND_ERUPT_K = 3
 // how many of an area's docs open when it is pressed (the ones holding most of its main functions)
 const LAND_AREA_K = 4
-const LAND_PLAY_MS = 300          // a played creation's heart — its own clock decides what a beat means (the Workshop's HEART_MS)
+const LAND_CALLS_EVERY = 1000     // how often a calls pane takes its dump from this tab's runner, unless --every= says
+const LAND_PLAY_MS = 100          // a played creation's heart — fine enough that its OWN clock (STEP_MS) is the step it takes: at 300 a 700ms gate stepped every 900
 // what a hacker page may ask a runner (Land_ask): reading, running a Book ON THE RUNNER, and a catch there (Electrode's — capture
 //  on the runner, written nowhere; the Gardener commissions it) — never accept|reload|declare|poke
 const LAND_ASK_OPS = ['ping', 'state', 'steps', 'run', 'snap', 'minisnap', 'console', 'rungos', 'tapes', 'sees', 'catch']
@@ -31,7 +33,7 @@ const LAND_ASK_MS = 20000
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_L_LandPage(): string { return '277c8833f72da58b~g1' },
+    Ghostmeta_Ghost_L_LandPage(): string { return 'af846da373defdf0~g1' },
 
 // LandPage.g — the land as a page: /Desk?I=<who>&G=Land, the code landscape (spec/Wordland_todo.md §0).  Waft:Everything's land
 //  What wears `main:Land,role:hacker`, so the derived Ground/Land carries Main:Land and Role:hacker, Auto stands A:Land/w:Land on
@@ -225,7 +227,7 @@ async Land_verb(w, line) {
 verbs_Land() {
     let H = this
     return [
-        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
+        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play|pause|step|find|widen|calls <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
           desc: 'panes — docs side by side as members (their objects) or CodeMirror (code n) · wires between them · weave <Book> colours the wires by its Exercise · see n|all — what each line does, and what a .g line becomes · play <Name> — a creation under Ghost/Play, living while you look at it',
           read: (w, a) => H.Land_pane_read(a),
           land: (w, a, got) => H.Land_pane_land(a, got) },
@@ -517,9 +519,103 @@ Land_pane_land(a, got) {
             this.Electrode_arm(ew)
             armed = true
         }
-        this.Land_play_heart(got.name, got.doc, cw)
+        let prow = p.oai({ Play: got.name })
+        if (prow.sc.paused) delete prow.sc.paused
+        let held = cw.o({ Paused: 1 })[0]
+        if (held) cw.drop(held)
+        this.Land_play_heart(got.name, cw)
+        // …and its call graph beside it, unless one stands already (the graph comes with play — owner: "I don't see the graph")
+        let gp = w.o({ Pane: 1 }).find((x) => x.sc.calls === got.doc)
+        if (!gp) {
+            let gn = 0
+            for (const x of w.o({ Pane: 1 })) gn = Math.max(gn, Number(x.sc.Pane) || 0)
+            gp = w.i({ Pane: '' + (gn + 1), doc: '(calls)', calls: got.doc })
+        }
+        if (this.Land_calls_stand(gp, Number(this.Land_calls_w(gp)?.o({ Every: 1 })[0]?.sc.ms) || LAND_CALLS_EVERY)) {
+            this.Land_calls_sense(gp)
+            this.Land_calls_clock(gp)
+        }
         said = { playing: got.name, pane: p.sc.Pane, tap: armed ? 'armed now — the lines that run will light' : (ew ? 'already armed' : 'no Electrode here — no glow'),
             stop: 'close the pane (:pane close ' + p.sc.Pane + ') and it rests' }
+    } else if (verb === 'calls') {
+        // a CALL GRAPH pane: a doc's methods as nodes, its calls as arrows — declared (Atlas) and measured (Electrode), drawn live by
+        //  LandCalls.svelte.  `calls <Name|doc>`: a bare Name means the creation Ghost/Play/<Name>.g.  One graph per doc
+        let what = String(a.args && a.args[1] ? a.args[1] : a.name ?? '').trim()
+        if (!what) return { error: 'calls of what? — :pane calls Ants (a creation) or :pane calls Ghost/L/LandPage.g' }
+        let doc = what.indexOf('/') >= 0 ? what : 'Ghost/Play/' + what + '.g'
+        let cp = w.o({ Pane: 1 }).find((x) => x.sc.calls === doc)
+        if (!cp) {
+            let n = 0
+            for (const x of w.o({ Pane: 1 })) n = Math.max(n, Number(x.sc.Pane) || 0)
+            cp = w.i({ Pane: '' + (n + 1), doc: '(calls)', calls: doc })
+        }
+        let had = this.Land_calls_w(cp)
+        let every = Math.max(100, Number(a.every) || Number(had?.o({ Every: 1 })[0]?.sc.ms) || LAND_CALLS_EVERY)
+        if (!this.Land_calls_stand(cp, every)) return { error: 'no A:Land to hold the graph' }
+        if (cp.c.clock) {
+            clearTimeout(cp.c.clock)
+            cp.c.clock = null
+        }
+        this.Land_calls_sense(cp)
+        this.Land_calls_clock(cp)
+        cp.bump_version?.()
+        let armed = !!(this.Electrode_T && this.Electrode_T().armed)
+        said = { calls: doc, pane: cp.sc.Pane, every: every + 'ms', tap: armed ? 'armed — arrows thicken as calls happen' : 'unarmed — only the declared calls show; :electrode arm to see them run' }
+    } else if (verb === 'find' || verb === 'widen') {
+        // ONE find pane (an editor's search panel): `find <words> [--in=<doc>]` looks in that doc; `widen` lets it look everywhere
+        //  (the reader's seek, over every doc).  The hits are the face's to draw — read off the source pane's text, or Lagoon_seek
+        let fp = w.o({ Pane: 1 }).find((x) => x.sc.find != null)
+        if (verb === 'widen') {
+            if (!fp) return { error: 'no find pane — Ctrl+Shift+F in a pane, or :pane find <words>' }
+            if (fp.sc.all) {
+                delete fp.sc.all
+            } else {
+                fp.sc.all = 1
+            }
+            fp.bump_version?.()
+            said = { find: fp.sc.find, where: fp.sc.all ? 'everywhere' : (fp.sc.in || 'everywhere') }
+        } else {
+            let words = (a.args || []).slice(1).join(' ').trim()
+            if (!words) return { error: 'find what? — :pane find <words> [--in=<doc>]' }
+            if (!fp) {
+                let n = 0
+                for (const x of w.o({ Pane: 1 })) n = Math.max(n, Number(x.sc.Pane) || 0)
+                fp = w.i({ Pane: '' + (n + 1), doc: '(find)', find: words })
+            }
+            fp.sc.find = words
+            if (a.in) {
+                fp.sc.in = String(a.in)
+                if (fp.sc.all) delete fp.sc.all
+            } else {
+                if (fp.sc.in) delete fp.sc.in
+                fp.sc.all = 1
+            }
+            fp.bump_version?.()
+            said = { find: words, pane: fp.sc.Pane, where: fp.sc.in || 'everywhere' }
+        }
+    } else if (verb === 'pause' || verb === 'step') {
+        // pause toggles a played creation's beat; step gives it exactly one beat (pausing it first)
+        let n = a.args && a.args[1] ? String(a.args[1]) : String(a.name ?? '')
+        let p = n ? w.o({ Pane: n })[0] : w.o({ Pane: 1 }).find((x) => x.o({ Play: 1 })[0])
+        let row = p?.o({ Play: 1 })[0]
+        if (!row) return { error: 'no creation is playing in pane ' + (n || '(any)') + ' — :pane play <Name>' }
+        let name = String(row.sc.Play)
+        let cw = this.top_House().o({ A: name })[0]?.o({ w: name })[0]
+        if (!cw) return { error: 'the ' + name + ' world is gone — :pane play ' + name }
+        let held = cw.o({ Paused: 1 })[0]
+        if (verb === 'step') {
+            row.sc.paused = 1
+            if (!held) held = cw.i({ Paused: 1 })
+            held.sc.steps = '' + (Number(held.sc.steps || 0) + 1)
+        } else if (row.sc.paused) {
+            delete row.sc.paused
+            if (held) cw.drop(held)
+        } else {
+            row.sc.paused = 1
+            if (!held) cw.i({ Paused: 1 })
+        }
+        p.bump_version?.()
+        said = { creation: name, pane: p.sc.Pane, state: verb === 'step' ? 'stepped once (paused)' : row.sc.paused ? 'paused' : 'running' }
     } else if (verb === 'see') {
         // rung 2, see: each pane's reading rides its .c (derived from Atlas's rows, never snapped); %Pane,see says it is on
         if (got.error) return { error: got.error }
@@ -587,7 +683,7 @@ Land_pane_land(a, got) {
     let wires = this.Land_wires(w)
     if (wires) said.wires = wires
     // a deliberate act that changed what is held is an Act in the current slice (Trail); a seek hit only moving a pane is a glance
-    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area', 'see', 'play'].indexOf(verb) >= 0) {
+    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area', 'see', 'play', 'find', 'calls'].indexOf(verb) >= 0) {
         let rest = a.args && a.args.length > 1 ? a.args.slice(1).join(' ') : String(a.name ?? '')
         this.Land_slice_note(w, (verb + ' ' + rest).trim(), a.reuse ? 1 : 0)
     }
@@ -605,7 +701,7 @@ async Land_see_read(a) {
     let off = !!a.off || args[args.length - 1] === 'off'
     let want = args.filter((x) => x !== 'off')
     let panes = w.o({ Pane: 1 })
-    let which = want.length === 0 || want[0] === 'all' ? panes : panes.filter((p) => want.indexOf(String(p.sc.Pane)) >= 0)
+    let which = (want.length === 0 || want[0] === 'all' ? panes : panes.filter((p) => want.indexOf(String(p.sc.Pane)) >= 0)).filter((p) => p.sc.find == null && p.sc.calls == null)
     if (!which.length) return { error: 'see which pane? — :pane see <n|all> [off]' }
     if (off) return { panes: which.map((p) => ({ n: String(p.sc.Pane), off: 1 })) }
     let nav = this.Atlas_nav ? this.Atlas_nav() : null
@@ -652,6 +748,167 @@ async Land_see_doc(nav, aw, doc, have_text) {
     return { rows: rows, text: text, gen: gen == null ? null : String(gen), unmapped: map ? null : doc + (d.sc.error ? ' (' + d.sc.error + ')' : '') }
 
 },
+// THE CALL GRAPH AS A COMPARTMENT — a Seem view on the scheduler (owner 2026-11-22: "make the dump a proper Seem view on the scheduler";
+//  the /Radio arrival's shape, RadioPage.g "THE ARRIVAL ON ROWS").  Each calls pane stands one compartment under A:Land, which holds it
+//   (%TheAAttend:run — Housing's run loop moves what is under it, by pulse, never thought or pumped):
+//
+//      A:Land  %TheAAttend:run
+//        A:Calls_<pane> / w:Calls
+//          %TheAIO:tally,heard,takes,keep:4
+//            %TheAHeard:7,take:7,ms:21500,ran:Ants=146 Ants_step=55 …,flows:Ants>Ants_step=55:d …,kinds:e_Ants_fed=e
+//          %TheASynapse:tally,sum:latest       ← a reading is whole: the newest wins
+//          %Of:Ghost/Play/Ants.g               ← what it graphs
+//          %Every,ms:500                       ← THE EXPLICIT FREQUENCY: how often the edge reads this tab's runner
+//          %Wake,ms:22000                      ← the move asks for its next reading by then
+//          %Method:Ants,ran:146 · %Flow:Ants,to:Ants_step,n:55,declared      ← what the move made of the reading
+//          %TheAView:graph · %TheASeem:graph (Method, Flow)                    ← the Stuffica view LandCalls draws
+//
+//   - THE EDGE SENSES (Land_calls_sense, on the clock): the graph read off Atlas (declared) and Electrode's tally (measured) — land_calls.ts —
+//      said as three plain strings, and TAPED (TheA_io) only when it changed: a quiet program is no news, so nothing runs and nothing commits.
+//   - THE MOVE DECIDES (Calls_woken, sync, its own rows only, from the reading alone): the %Method / %Flow rows, and the next %Wake.
+//   - THE VIEW COMMITS (Theory TheA_edge → Stuffica_commit, after the run): walked because the run moved it, committed only if what it shows
+//      changed — one bump of the page's handle; LandCalls reads Stuffica_points, nothing else.
+//  A view is NOT deep here, on purpose: a deep Seem reading its own compartment walks into the points it is making (Theory TheA_seem_source,
+//   the 2026-10-25 freeze) — so a Flow is a row beside its Method (%Flow:<caller>,to:<callee>), not under it.
+
+// the compartment for a calls pane, stood once: its tape, its synapse, what it graphs, its frequency, its view
+Land_calls_stand(cp, every) {
+    let top = this.top_House()
+    let LA = top.o({ A: 'Land' })[0]
+    if (!LA) return null
+    LA.oai({ TheAAttend: 'run' })
+    let name = 'Calls_' + cp.sc.Pane
+    let cw = LA.oai({ A: name }).oai({ w: 'Calls' })
+    cw.oai({ TheAIO: 'tally' }, { keep: 4 })
+    cw.oai({ TheASynapse: 'tally' }, { sum: 'latest' })
+    let of = cw.o({ Of: 1 })[0]
+    if (!of) {
+        cw.i({ Of: String(cp.sc.calls) })
+    } else if (of.sc.Of !== cp.sc.calls) {
+        of.sc.Of = String(cp.sc.calls)
+    }
+    let ev = cw.o({ Every: 1 })[0]
+    if (!ev) ev = cw.i({ Every: 1 })
+    ev.sc.ms = '' + every
+    if (this.Stuffica_view) this.Stuffica_view(cw, 'graph', ['Method', 'Flow'], this.Land_w()?.c.ui)
+    cp.sc.compartment = name
+    return cw
+
+},
+Land_calls_w(cp) {
+    let LA = this.top_House().o({ A: 'Land' })[0]
+    let CA = LA && cp.sc.compartment ? LA.o({ A: String(cp.sc.compartment) })[0] : null
+    return CA ? CA.o({ w: 'Calls' })[0] : null
+
+},
+// THE EDGE: read the graph and tape it if it says something new; the knock lets the House's run loop move the compartment
+Land_calls_sense(cp) {
+    let cw = this.Land_calls_w(cp)
+    if (!cw || !this.TheA_io) return null
+    let top = this.top_House()
+    let doc = String(cw.o({ Of: 1 })[0]?.sc.Of || cp.sc.calls)
+    let d = top.o({ A: 'Atlas' })[0]?.o({ w: 'Atlas' })[0]?.o({ Doc: doc })[0]
+    let map = d?.o({ Map: 1 })[0]
+    if (!map) {
+        cp.sc.waiting = 'Atlas has not mapped ' + doc + ' yet'
+        return null
+    }
+    if (cp.sc.waiting) delete cp.sc.waiting
+    let T = top.c.electrode
+    let g = calls_graph(map.o({}).map((r) => r.sc), T && T.tally ? T.tally.values() : [])
+    // a reading is three strings, space-separated — so a name with a space in it (⟵ outside) rides with a no-break space
+    let id = (x) => String(x).replace(/ /g, '\u00a0')
+    let r = {
+        ran: g.nodes.map((x) => id(x.id) + '=' + x.ran).join(' '),
+        flows: g.edges.map((e) => id(e.from) + '>' + id(e.to) + '=' + e.n + ':' + (e.declared ? 'd' : '') + (e.later ? 'l' : '')).join(' '),
+        kinds: g.nodes.filter((x) => x.kind).map((x) => id(x.id) + '=' + x.kind).join(' '),
+    }
+    let tape = cw.o({ TheAIO: 'tally' })[0]
+    let last = tape ? tape.o({ TheAHeard: 1 }).slice(-1)[0] : null
+    if (last && last.sc.ran === r.ran && last.sc.flows === r.flows && last.sc.kinds === r.kinds) return null
+    let heard = this.TheA_io(String(cp.sc.compartment), 'tally', { ms: Math.round(performance.now()), ...r })
+    this.knock?.('calls', 'Land')
+    return heard
+
+},
+// THE CLOCK: time arrives when the compartment waits for it — the next reading at its %Wake, or one %Every from now.  It stops, and the
+//  compartment goes, when its pane closes.  The timer's handle rides cp.c: a runtime ref, not state
+Land_calls_clock(cp) {
+    if (cp.c.clock) return
+    let cw = this.Land_calls_w(cp)
+    if (!cw) return
+    let every = Number(cw.o({ Every: 1 })[0]?.sc.ms) || LAND_CALLS_EVERY
+    let wake = Number(cw.o({ Wake: 1 })[0]?.sc.ms) || 0
+    // a %Wake still ahead and sooner than a whole %Every is the move's ask; one already past is the LAST reading's (the move that answers
+    //  this one hasn't run yet) — so wait the frequency, or the clock would read again at once and the cadence would race ahead of %Every
+    let due = wake - Math.round(performance.now())
+    let ms = wake && due > 0 ? Math.max(50, Math.min(every, due)) : every
+    let H = this
+    cp.c.clock = setTimeout(() => {
+        cp.c.clock = null
+        let w = H.Land_w()
+        if (!w || !w.o({ Pane: 1 }).includes(cp)) {
+            let LA = H.top_House().o({ A: 'Land' })[0]
+            let CA = LA && cp.sc.compartment ? LA.o({ A: String(cp.sc.compartment) })[0] : null
+            if (CA) LA.drop(CA)
+            return
+        }
+        H.Land_calls_sense(cp)
+        H.Land_calls_clock(cp)
+    }, ms)
+
+},
+// THE MOVE — the reading made into rows, from the reading alone: a %Method per node (ran, kind), a %Flow per arrow (to, n, declared, later),
+//  only what moved rewritten, what is gone dropped; and the next %Wake, one %Every after this reading
+Calls_woken(w, synapse, pulse) {
+    let s = pulse.sc
+    let kinds = {}
+    for (const kv of String(s.kinds || '').split(' ')) {
+        if (!kv) continue
+        let at = kv.lastIndexOf('=')
+        kinds[kv.slice(0, at)] = kv.slice(at + 1)
+    }
+    let keep = new Set()
+    for (const kv of String(s.ran || '').split(' ')) {
+        if (!kv) continue
+        let at = kv.lastIndexOf('=')
+        let id = kv.slice(0, at)
+        let ran = kv.slice(at + 1)
+        keep.add(id)
+        let m = w.o({ Method: id })[0]
+        if (!m) {
+            m = w.i({ Method: id, ran: ran })
+            if (kinds[id]) m.sc.kind = kinds[id]
+        } else if (m.sc.ran !== ran) {
+            m.sc.ran = ran
+        }
+    }
+    for (const m of w.o({ Method: 1 })) {
+        if (!keep.has(m.sc.Method)) w.drop(m)
+    }
+    let seen = new Set()
+    for (const f of String(s.flows || '').split(' ')) {
+        if (!f) continue
+        let fm = /^(.+)>(.+)=(\d+):(d?)(l?)$/.exec(f)
+        if (!fm) continue
+        seen.add(fm[1] + '>' + fm[2])
+        let row = w.o({ Flow: fm[1], to: fm[2] })[0]
+        if (!row) {
+            row = w.i({ Flow: fm[1], to: fm[2], n: fm[3] })
+            if (fm[4]) row.sc.declared = 1
+            if (fm[5]) row.sc.later = 1
+        } else if (row.sc.n !== fm[3]) {
+            row.sc.n = fm[3]
+        }
+    }
+    for (const row of w.o({ Flow: 1 })) {
+        if (!seen.has(row.sc.Flow + '>' + row.sc.to)) w.drop(row)
+    }
+    let every = Number(w.o({ Every: 1 })[0]?.sc.ms) || LAND_CALLS_EVERY
+    for (const old of w.o({ Wake: 1 })) w.drop(old)
+    w.i({ Wake: 1, ms: '' + (Number(s.ms || 0) + every) })
+
+},
 // Land_play_read — `:pane play <Name>`, the read half: a creation under Ghost/Play loaded onto this tab (its .go — the Workshop's
 //  own load), and its doc read for seeing.  The land half stands its world, opens it seeing, arms the tap and gives it a heart.
 async Land_play_read(a) {
@@ -671,22 +928,36 @@ async Land_play_read(a) {
 
 },
 // A CREATION LIVES WHILE YOU LOOK AT IT: a targeted think a few times a second (the Workshop's heart), stopping itself the moment no
-//  pane shows its doc or its world is gone — closing the pane is how you stop it
-Land_play_heart(name, doc, cw) {
+//  pane holds its %Play row or its world is gone — closing the pane is how you stop it.  PAUSE IS A PARTICLE IN THE CREATION'S WORLD
+//   (%Paused, its `steps` a budget ⏭ adds to): the page's own thinks walk every world on the top House, so a beat withheld here would
+//    not hold it — the creation reads %Paused itself (Ants.g's first lines).  The interval's handle rides cw.c — a runtime ref, not state
+Land_play_heart(name, cw) {
     if (cw.c.heart) return
     let H = this
     let top = this.top_House()
     cw.c.heart = setInterval(() => {
         let still = top.o({ A: name })[0]?.o({ w: name })[0] === cw
-        let w = H.Land_w()
-        let looked = !!w && w.o({ Pane: 1 }).some((p) => p.sc.doc === doc)
-        if (!still || !looked) {
+        let row = H.Land_play_row(name)
+        if (!still || !row) {
+            // the pane closed: the creation rests — a %Paused in its world, or the page's own thinks would keep it going
+            if (still && !cw.o({ Paused: 1 })[0]) cw.i({ Paused: 1 })
             clearInterval(cw.c.heart)
             delete cw.c.heart
             return
         }
         top.i_elvisto(name + '/' + name, 'think')
     }, LAND_PLAY_MS)
+
+},
+// the %Play row a pane holds for a creation, if any pane does
+Land_play_row(name) {
+    let w = this.Land_w()
+    if (!w) return null
+    for (const p of w.o({ Pane: 1 })) {
+        let row = p.o({ Play: name })[0]
+        if (row) return row
+    }
+    return null
 
 },
 // Land_weave_read — a Book's kept Exercise (Electrode_exercise's toc), outside Atime: the caller→callee pairs it measured

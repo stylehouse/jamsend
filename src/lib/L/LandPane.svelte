@@ -9,17 +9,19 @@
     //    Both ride one Compartment, so 👁 turns them on and off without a new view.
     import { onMount } from "svelte"
     import { EditorView, basicSetup } from "codemirror"
-    import { EditorState, Compartment, RangeSetBuilder } from "@codemirror/state"
-    import { Decoration, WidgetType, GutterMarker, gutter } from "@codemirror/view"
+    import { EditorState, Compartment, RangeSetBuilder, Prec } from "@codemirror/state"
+    import { Decoration, WidgetType, GutterMarker, gutter, keymap } from "@codemirror/view"
     import { lang, lang_for_path } from "$lib/O/lang/lang"
     import { SEE_KINDS, type Seen, type SeeCaught } from "$lib/L/land_see"
     //  THE MEASURED HALF: `heat` (LandFace's, off Electrode's tally — land_see see_heat) says how many times each line ran; asked once a
     //   second while seeing (a face reading live .c, the Butler's honest poll), redrawn only when a count moved.  Arm the tap (:electrode arm)
     //    and the page's own code lights as it runs.
-    let { n, doc, tint = '', home = false, text, line = 1, at = '', moved = '', see = null, heat = null, onclose, onfold, onsee, onfollow }: {
+    let { n, doc, tint = '', home = false, text, line = 1, at = '', moved = '', see = null, heat = null, onclose, onfold, onsee, onfollow, onfind, play = null, world = null, onpause, onstep, onreset }: {
         n: string, doc: string, tint?: string, home?: boolean, text: string, line?: number, at?: string, moved?: string, see?: Seen | null,
         heat?: (() => { ran: Record<number, number>, caught: Record<number, SeeCaught> } | null) | null, onclose?: () => void, onfold?: () => void, onsee?: () => void,
-        onfollow?: (method: string) => void
+        onfollow?: (method: string) => void, onfind?: (q: string) => void,
+        play?: { name: string, paused: boolean } | null, world?: (() => { census: [string, number][], beat: string, house: string } | null) | null,
+        onpause?: () => void, onstep?: () => void, onreset?: () => void
     } = $props()
     let ran: Record<number, number> = $state({})
     let caught: Record<number, SeeCaught> = $state({})
@@ -40,6 +42,26 @@
     let ran_lines = $derived(Object.keys(ran).length)
     let caught_n = $derived(Object.keys(caught).length)
     const seeing = new Compartment()
+    // RUNNING HERE — a played creation's bar reads its world once a second: where it runs (this tab), its beat, what it holds by kind
+    let live: { census: [string, number][], beat: string, house: string } | null = $state(null)
+    $effect(() => {
+        const wf = world
+        if (!wf) { live = null; return }
+        const ask = () => { live = wf() }
+        ask()
+        const iv = setInterval(ask, 1000)
+        return () => clearInterval(iv)
+    })
+    // Ctrl+Shift+F — find: the selection, else the word under the cursor, opened as the find pane (in this doc; ⤢ there widens it)
+    const find_keys = Prec.highest(keymap.of([{ key: 'Mod-Shift-f', run: (v) => {
+        if (!onfind) return false
+        const sel = v.state.selection.main
+        let q = v.state.sliceDoc(sel.from, sel.to).trim()
+        if (!q) { const wd = v.state.wordAt(sel.head); if (wd) q = v.state.sliceDoc(wd.from, wd.to) }
+        if (!q || q.includes('\n')) return false
+        onfind(q)
+        return true
+    } }]))
 
     class SeeGlyph extends GutterMarker {
         g: string; k: string; say: string
@@ -144,7 +166,7 @@
             if (dead) return
             view = new EditorView({
                 parent: el,
-                state: EditorState.create({ doc: text, extensions: [basicSetup, exts, EditorState.readOnly.of(true), seeing.of([])] }),
+                state: EditorState.create({ doc: text, extensions: [basicSetup, exts, EditorState.readOnly.of(true), seeing.of([]), find_keys] }),
             })
         })()
         return () => { dead = true; view?.destroy(); view = null }
@@ -179,6 +201,18 @@
         {#if onfold}<button type="button" title="fold back to the member" onclick={onfold}>▤</button>{/if}
         {#if onclose}<button type="button" title="close this pane" onclick={onclose}>×</button>{/if}
     </div>
+    {#if play}
+        <div class="play" class:paused={play.paused}>
+            <span class="where" title="this creation runs IN THIS TAB — its heart beats here a few times a second, not on a runner; close the pane and it rests">{play.paused ? '⏸' : '●'} {play.name} {play.paused ? 'paused' : 'running'} here, in this tab</span>
+            {#if live?.beat}<span class="beat" title="the creation's own step count">beat {live.beat}</span>{/if}
+            {#if live}<span class="census" title={'what its world holds right now, by kind: ' + live.census.map(([k, c]) => k + (c > 1 ? ' ×' + c : '')).join(' · ')}>{#each live.census as [k, c]}<span>{k}{c > 1 ? ' ×' + c : ''}</span>{/each}</span>{/if}
+            <span class="ctl">
+                {#if onpause}<button type="button" title={play.paused ? 'run it again' : 'pause it — the numbers stop winding up'} onclick={onpause}>{play.paused ? '▶' : '⏸'}</button>{/if}
+                {#if onstep}<button type="button" title="one step, then pause — walk it a beat at a time" onclick={onstep}>⏭</button>{/if}
+                {#if onreset}<button type="button" title="zero the gold counts (the tap keeps counting from now)" onclick={onreset}>↺ counts</button>{/if}
+            </span>
+        </div>
+    {/if}
     {#if see}
         <div class="legend">{#each legend as x}{#if see.count[x.k]}<span class="see-{x.k}" title="{see.count[x.k]} on this doc">{x.g} {x.legend}</span>{/if}{/each}{#if Object.keys(see.compiled).length}<span class="see-go">⟶ what the line becomes</span>{/if}{#if caught_n}<span class="see-caught" title="a catch (:catch <fn> --when=<query>) — hover its ⚑ for each call it kept">⚑ {caught_n} caught</span>{/if}{#if ran_lines}<span class="see-ran" title="lines that ran since the tap was armed — the count beside each">● {ran_lines} line{ran_lines === 1 ? "" : "s"} ran</span>{:else if heat}<span class="quiet" title="arm the tap (:electrode arm) and the lines that run here will light up with how often">○ nothing measured — :electrode arm</span>{/if}</div>
     {/if}
@@ -217,6 +251,17 @@
     .pane :global(.see-ran) { color: #ffd76a; font-size: 10px }
     .cm :global(.see-hot) { background: rgba(255, 200, 80, calc(var(--heat, 0) * 0.22)); box-shadow: inset 3px 0 0 rgba(255, 210, 90, var(--heat, 0)) }
     .legend .quiet { opacity: .6 }
+    /* ONE LINE, always (owner: "keeps breaking across lines and moving the editor down") — the census clips behind the buttons */
+    .play { display: flex; flex-wrap: nowrap; gap: 4px 12px; align-items: baseline; padding: 4px 8px; white-space: nowrap; overflow: hidden; background: #1b2a12; border-bottom: 1px solid #36501f; font: 12px ui-monospace, monospace; color: #d8f0b0 }
+    .play .where { color: #9ff07a; font-weight: bold }
+    .play.paused { background: #2a2412 }
+    .play.paused .where { color: #f0d27a }
+    .play .beat { color: #ffd76a }
+    .play .where, .play .beat { flex: none }
+    .play .census { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #b8d0a0 }
+    .play .census span + span::before { content: ' · '; opacity: .5 }
+    .play .ctl { flex: none; margin-left: auto; display: flex; gap: 4px; padding-left: 8px; background: inherit; box-shadow: -10px 0 10px -4px #1b2a12 }
+    .play .ctl button { margin-left: 0; border: 1px solid #4a6a2a; border-radius: 4px; padding: 0 6px; font-size: 13px }
     .pane :global(.see-caught) { color: #ff7a7a; font-size: 10px; font-weight: bold; cursor: help }
     .pane :global(.see-caught.ended) { opacity: .6 }
     .pane :global(.see-go) { color: #6f8f80; font-style: italic; font-size: .9em }

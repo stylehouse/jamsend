@@ -21,7 +21,7 @@ const NAMES = ['Ada', 'Bo', 'Cy', 'Dot', 'Eli', 'Fen', 'Gus', 'Hal', 'Ivy', 'Jo'
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_Play_Ants(): string { return '1b6f96a4b5f02d38~g1' },
+    Ghostmeta_Ghost_Play_Ants(): string { return 'c7e14a8767f96370~g1' },
 
 // Ants.g — a colony that finds its way by smell.  Watch it on the land page: type  :pane play Ants  into the hole.
 //
@@ -34,10 +34,16 @@ const NAMES = ['Ada', 'Bo', 'Cy', 'Dot', 'Eli', 'Fen', 'Gus', 'Hal', 'Ivy', 'Jo'
 //   ↷ leaves a call for later, ▶ a method begins, ◇ the program chooses.  The gold numbers are how many times a line has run.
 //    Click a → and you follow the program to the method it calls.
 //
+//  ⏸ on the pane stands a %Paused particle in the colony's world, and the first lines of Ants() read it — that is all a pause is.
+//
 //  Things to try:
 //   · catch the anteater arriving:   :catch Ants_danger --when=w:Ants/Anteater --k=3
 //     (each time it is caught, hover the red ⚑ to see who called it and what it found)
-//   · catch the queen being fed by a carrier named after a fruit:   :catch e_Ants_fed --k=5
+//   · catch the queen being fed — five meals, and who brought each:   :catch e_Ants_fed --k=5
+//   · every line that talks about scent:   :pane find Scent --in=Ghost/Play/Ants.g
+//   · go to where the queen eats — a call that was left for later arrives here:   :pane align e_Ants_fed
+//   · the busiest methods in the colony so far:   :electrode top
+//   · the whole colony as a graph — who calls whom, and how often:   :pane calls Ants
 //   · RAIN_EVERY — make it rain more often: do the ants still find their food?
 //   · SCENT_LASTS — a scent that lasts forever: what happens when a food pile runs out?
 //   · EGGS_PER_MEAL — a hungrier queen: does the anteater come sooner?
@@ -45,15 +51,38 @@ const NAMES = ['Ada', 'Bo', 'Cy', 'Dot', 'Eli', 'Fen', 'Gus', 'Hal', 'Ivy', 'Jo'
 //  (these numbers were tuned so the colony rises and falls and the anteater comes about every twenty-five seconds)
 //   · a second queen, or a beetle that steals food from the carriers — the colony is yours.
 
-// every beat: if it is time for a step, take one
+// every beat: if it is time for a step, take one.  The colony keeps its clock and its counts on one row you can see —
+//  %Colony — rather than hidden away; dontSnap because it changes every step and no test needs its exact numbers
 Ants(A, w) {
+    let colony = this.Ants_colony(w)
     let now = Date.now()
-    if (w.c.last && now - w.c.last < STEP_MS) {
+    if (colony.sc.last && now - Number(colony.sc.last) < STEP_MS) {
         return
     }
-    w.c.last = now
-    w.c.beat = (w.c.beat || 0) + 1
+    // A PAUSE IS A PARTICLE: while %Paused stands in the world the colony holds still — unless it was given steps to take (⏭)
+    let paused = w.o({ Paused: 1 })[0]
+    if (paused) {
+        let steps = Number(paused.sc.steps || 0)
+        if (steps <= 0) return
+        paused.sc.steps = '' + (steps - 1)
+    }
+    colony.sc.last = '' + now
+    colony.sc.beat = '' + (Number(colony.sc.beat || 0) + 1)
     this.Ants_step(w)
+
+},
+// the colony's own row: its clock (beat, last) and its counters (born, scents)
+Ants_colony(w) {
+    let colony = w.o({ Colony: 1 })[0]
+    if (!colony) colony = w.i({ Colony: 1, beat: '0', dontSnap: 1 })
+    return colony
+
+},
+// one step older — every ant, egg and scent carries its age where you can read it
+Ants_older(x) {
+    let age = Number(x.sc.age || 0) + 1
+    x.sc.age = '' + age
+    return age
 
 },
 // one step of the colony: the queen is there, every ant takes a turn, eggs grow, the weather happens, danger looks in
@@ -66,8 +95,7 @@ Ants_step(w) {
         this.Ants_born(w)
     }
     for (const ant of w.o({ Ant: 1 })) {
-        ant.c.age = (ant.c.age || 0) + 1
-        if (ant.c.age >= OLD_AT) {
+        if (this.Ants_older(ant) >= OLD_AT) {
             w.drop(ant)
         } else {
             this.Ants_turn(w, ant)
@@ -99,7 +127,7 @@ Ants_wander(w, ant) {
 },
 // a scent leads to food — follow the freshest one there
 Ants_follow(w, ant) {
-    let freshest = w.o({ Scent: 1 }).reduce((a, b) => ((b.c.age || 0) < (a.c.age || 0) ? b : a))
+    let freshest = w.o({ Scent: 1 }).reduce((a, b) => (Number(b.sc.age || 0) < Number(a.sc.age || 0) ? b : a))
     let food = String(freshest.sc.to)
     if (!w.oa({ Food: food })) {
         // the pile is gone — the scent leads nowhere now, so it is wiped
@@ -119,8 +147,9 @@ Ants_take(w, ant, food) {
         pile.sc.left = '' + left
     }
     ant.sc.carrying = food
-    w.c.scents = (w.c.scents || 0) + 1
-    w.i({ Scent: '' + w.c.scents, to: food }).c.age = 0
+    let colony = this.Ants_colony(w)
+    colony.sc.scents = '' + (Number(colony.sc.scents || 0) + 1)
+    w.i({ Scent: colony.sc.scents, to: food, age: '0' })
 
 },
 // home with a bite: drop it, and leave the queen her meal — she eats it on her own turn, a moment later
@@ -134,32 +163,31 @@ Ants_home(w, ant) {
 e_Ants_fed(A, w, e) {
     let queen = w.o({ Queen: 1 })[0]
     if (!queen) return
-    queen.c.meals = (queen.c.meals || 0) + 1
+    let meals = Number(queen.sc.meals || 0) + 1
+    queen.sc.meals = '' + meals
     queen.sc.ate = String(e.sc.food)
-    if (queen.c.meals % EGGS_PER_MEAL === 0) {
-        w.i({ Egg: this.Ants_name(w) }).c.age = 0
+    if (meals % EGGS_PER_MEAL === 0) {
+        w.i({ Egg: this.Ants_name(w), age: '0' })
     }
 
 },
 // eggs grow up into ants; scents fade with age
 Ants_hatch(w) {
     for (const egg of w.o({ Egg: 1 })) {
-        egg.c.age = (egg.c.age || 0) + 1
-        if (egg.c.age >= HATCH_AT) {
+        if (this.Ants_older(egg) >= HATCH_AT) {
             let name = egg.sc.Egg
             w.drop(egg)
             w.i({ Ant: name })
         }
     }
     for (const s of w.o({ Scent: 1 })) {
-        s.c.age = (s.c.age || 0) + 1
-        if (s.c.age >= SCENT_LASTS) w.drop(s)
+        if (this.Ants_older(s) >= SCENT_LASTS) w.drop(s)
     }
 
 },
 // now and then it rains, and every trail is washed away
 Ants_weather(w) {
-    if (w.c.beat % RAIN_EVERY !== 0) return
+    if (Number(this.Ants_colony(w).sc.beat) % RAIN_EVERY !== 0) return
     for (const s of w.o({ Scent: 1 })) w.drop(s)
     w.oai({see: 'it rained — every scent washed away'})
 
@@ -192,8 +220,10 @@ Ants_born(w) {
 },
 // a name for a new ant or egg: a name and a number, so no two are ever confused
 Ants_name(w) {
-    w.c.n = (w.c.n || 0) + 1
-    return NAMES[(w.c.n - 1) % NAMES.length] + ' ' + w.c.n
+    let colony = this.Ants_colony(w)
+    let n = Number(colony.sc.born || 0) + 1
+    colony.sc.born = '' + n
+    return NAMES[(n - 1) % NAMES.length] + ' ' + n
 
 },
 

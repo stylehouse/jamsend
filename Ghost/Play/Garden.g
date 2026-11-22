@@ -11,7 +11,7 @@
 //   · GROW_MS — how fast the garden takes a step (smaller is faster)
 //   · SPROUT_AT / BLOOM_AT — how long a seed waits before it sprouts, and a sprout before it flowers
 //   · Garden_bloom — how many petals a flower grows, and when it drops a new seed
-//   · a new kind of thing: in Garden_grow, add  if (w.c.beat % 7 === 0) w.i({ Bee: 'buzz ' + w.c.beat })
+//   · a new kind of thing: in Garden_grow, add  if (this.Garden_clock(w).sc.beat % 7 === 0) w.i({ Bee: 'buzz ' + this.Garden_clock(w).sc.beat })
 //   · then teach the bees something to do — they are yours.
 
 IMPORT()
@@ -25,12 +25,32 @@ IMPORT()
 // every beat: if it is time for a step, take one
 Garden(A, w):
     let now = Date.now()
-    if (w.c.last && now - w.c.last < GROW_MS) {
+    let garden = this.Garden_clock(w)
+    if (garden.sc.last && now - Number(garden.sc.last) < GROW_MS) {
         return
     }
-    w.c.last = now
-    w.c.beat = (w.c.beat || 0) + 1
+    // a pause is a particle: while %Paused stands the garden holds still — unless it was given steps to take (⏭)
+    let paused = w.o({ Paused: 1 })[0]
+    if (paused) {
+        let steps = Number(paused.sc.steps || 0)
+        if (steps <= 0) return
+        paused.sc.steps = '' + (steps - 1)
+    }
+    garden.sc.last = '' + now
+    garden.sc.beat = '' + (Number(garden.sc.beat || 0) + 1)
     this.Garden_grow(w)
+
+// the garden's own row: its clock (beat, last) and how many it has named (born) — where you can see it, never hidden on .c
+Garden_clock(w):
+    let garden = w.o({ Clock: 1 })[0]
+    if (!garden) garden = w.i({ Clock: 1, beat: '0', dontSnap: 1 })
+    return garden
+
+// one step older — every plant carries its age where you can read it
+Garden_older(x):
+    let age = Number(x.sc.age || 0) + 1
+    x.sc.age = '' + age
+    return age
 
 // one step of the garden's life: every plant gets a step older, and some of them change
 Garden_grow(w):
@@ -41,10 +61,10 @@ Garden_grow(w):
         return
     }
     for (const p of plants) {
-        p.c.age = (p.c.age || 0) + 1
-        if (p.sc.Seed && p.c.age >= SPROUT_AT) {
+        let age = this.Garden_older(p)
+        if (p.sc.Seed && age >= SPROUT_AT) {
             this.Garden_become(w, p, 'Sprout')
-        } else if (p.sc.Sprout && p.c.age >= BLOOM_AT) {
+        } else if (p.sc.Sprout && age >= BLOOM_AT) {
             this.Garden_become(w, p, 'Flower')
         } else if (p.sc.Flower) {
             this.Garden_bloom(w, p)
@@ -57,10 +77,10 @@ Garden_bloom(w, flower):
     if (petals.length < 5) {
         flower.i({ Petal: String(petals.length + 1) })
     }
-    if (flower.c.age === 6 && this.Garden_plants(w).length < MAX_PLANTS) {
+    if (Number(flower.sc.age) === 6 && this.Garden_plants(w).length < MAX_PLANTS) {
         w.i({ Seed: this.Garden_name(w) })
     }
-    if (flower.c.age >= WILT_AT) {
+    if (Number(flower.sc.age) >= WILT_AT) {
         w.drop(flower)
     }
 
@@ -70,12 +90,15 @@ Garden_become(w, p, kind):
     w.drop(p)
     let next = {}
     next[kind] = name
-    w.i(next).c.age = 0
+    next.age = '0'
+    w.i(next)
 
 Garden_plants(w):
     return w.o({ Seed: 1 }).concat(w.o({ Sprout: 1 }), w.o({ Flower: 1 }))
 
 // a fresh name for a new seed: a flower's name and a number, so no two plants are ever confused
 Garden_name(w):
-    w.c.n = (w.c.n || 0) + 1
-    return NAMES[(w.c.n - 1) % NAMES.length] + ' ' + w.c.n
+    let garden = this.Garden_clock(w)
+    let n = Number(garden.sc.born || 0) + 1
+    garden.sc.born = '' + n
+    return NAMES[(n - 1) % NAMES.length] + ' ' + n

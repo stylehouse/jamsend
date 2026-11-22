@@ -5,11 +5,14 @@
     //    Land_verb → Verb_run, so a writing verb is refused here by name.  The room with docks and Langui is /BigWordland.
     import { untrack } from "svelte"
     import LandPane from "./LandPane.svelte"
+    import LandFind from "./LandFind.svelte"
+    import LandCalls from "./LandCalls.svelte"
     import LandMember from "./LandMember.svelte"
     import LandGlyph from "./LandGlyph.svelte"
     import TapesFace from "./TapesFace.svelte"
     import { LAND_SECTIONS } from "./land_map"
     import { see_heat, see_caught, type Seen, type SeeCatch } from "./land_see"
+    import { stem_glyph } from "./land_calls"
     import { GROUNDS } from "$lib/A/grounds.gen.js"
     const SECS = ['I', 'II', 'III', 'IV', '—']
     // the measuring twins, by the Ground they measure
@@ -52,9 +55,12 @@
             }
             const panes = (w?.o({ Pane: 1 }) ?? []).map((r: any) => {
                 const n = String(r.sc.Pane), code = !!r.sc.code
-                const b = !code && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
+                const b = !code && r.sc.find == null && !r.sc.calls && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
                 return { n, doc: String(r.sc.doc), code, moved: built[String(r.sc.doc)] ?? '', line: Number(r.sc.line) || 1, at: r.sc.at ? String(r.sc.at) : '',
-                    text: String(r.c.text ?? ''), see: r.sc.see ? (r.c.see ?? null) : null, focus: new Set<string>(r.o({ Focus: 1 }).map((x: any) => String(x.sc.Focus))), chain: b?.chain ?? [], error: b?.error ?? (!code && !lw ? 'no A:Lagoon standing yet' : ''), lit: lit(n) }
+                    text: String(r.c.text ?? ''), see: r.sc.see ? (r.c.see ?? null) : null,
+                    find: r.sc.find != null ? String(r.sc.find) : null, calls: r.sc.calls ? String(r.sc.calls) : null,
+                    graph: r.sc.calls ? graph_rows(r) : null, within: r.sc.in ? String(r.sc.in) : '', all: !!r.sc.all,
+                    play: r.o({ Play: 1 })[0] ? { name: String(r.o({ Play: 1 })[0].sc.Play), paused: !!r.o({ Play: 1 })[0].sc.paused } : null, focus: new Set<string>(r.o({ Focus: 1 }).map((x: any) => String(x.sc.Focus))), chain: b?.chain ?? [], error: b?.error ?? (!code && !lw ? 'no A:Lagoon standing yet' : ''), lit: lit(n) }
             })
             const layout = String(w?.o({ Layout: 1 })[0]?.sc.Layout ?? 'grid')
             const weave = w?.o({ Weave: 1 })[0]?.sc ?? null
@@ -124,6 +130,15 @@
         const top = (H as any)?.top_House?.()
         const T = top?.c?.electrode
         const ran = T?.tally?.size ? see_heat(see.sites ?? [], T.tally.values()) : {}
+        const catches = catches_now()
+        const caught = see_caught(see.sites ?? [], catches)
+        if (!Object.keys(ran).length && !Object.keys(caught).length) return null
+        return { ran, caught }
+    }
+    // the catches commissioned here: the live commission (kept/seen) with the occasions landed on w:Electrode's %Catch rows
+    function catches_now(): SeeCatch[] {
+        const top = (H as any)?.top_House?.()
+        const T = top?.c?.electrode
         const ew = top?.o?.({ A: 'Electrode' })[0]?.o?.({ w: 'Electrode' })[0]
         const catches: SeeCatch[] = []
         for (const row of (ew?.o?.({ Catch: 1 }) ?? []) as any[]) {
@@ -134,9 +149,52 @@
         for (const [fn, live] of (T?.catches ?? new Map()) as Map<string, any>) {
             if (!catches.some((x) => x.fn === fn)) catches.push({ fn, when: live.when, kept: live.kept, seen: live.seen, occ: [] })
         }
-        const caught = see_caught(see.sites ?? [], catches)
-        if (!Object.keys(ran).length && !Object.keys(caught).length) return null
-        return { ran, caught }
+        return catches
+    }
+    // a played creation's world, read live for its pane's bar: what it holds by kind (the first key of each row is what it IS), its beat
+    //  if a row keeps one (%Colony's), and where it runs — THIS tab, never a runner (the heart is LandPage.g Land_play_heart)
+    function world_of(name: string) {
+        const cw = M?.o?.({ A: name })[0]?.o?.({ w: name })[0]
+        if (!cw) return null
+        const by = new Map<string, number>()
+        let beat = ''
+        for (const r of cw.o({}) as any[]) {
+            const k = Object.keys(r.sc)[0]
+            if (!k || k === 'self') continue           // the House's own timekeeping row, not the creation's
+            by.set(k, (by.get(k) ?? 0) + 1)
+            if (!beat && r.sc.beat) beat = String(r.sc.beat)
+        }
+        return { census: [...by.entries()], beat, house: String(M?.name ?? 'this tab') }
+    }
+    // a calls pane's graph, read ONLY off its compartment's VIEW — the Stuffica points of w:Calls's `graph` Seem (LandPage.g "THE CALL GRAPH
+    //  AS A COMPARTMENT"): walked after a run that moved it, committed when what it shows changed, read here at that commit (untracked —
+    //   Stuffica_points reads the view's handle and nothing else).  Its frequency, readings and commits come off the same compartment's rows
+    function graph_rows(r: any) {
+        const cw = M?.o?.({ A: 'Land' })[0]?.o?.({ A: String(r.sc.compartment ?? '') })[0]?.o?.({ w: 'Calls' })[0]
+        const nodes: any[] = [], edges: any[] = []
+        let ran = 0
+        const pts = cw && typeof H?.Stuffica_points === 'function' ? H.Stuffica_points(cw, 'graph') as any[] : []
+        // the reading carried a name's spaces as no-break spaces (⟵ outside); the screen says them plain
+        const nm = (x: any) => String(x).replace(/\u00a0/g, ' ')
+        for (const pt of pts) {
+            if (pt.sc.TheATrace === 'Method') {
+                const n = Number(pt.sc.ran) || 0
+                nodes.push({ id: nm(pt.sc.of), kind: String(pt.sc.kind ?? ''), ran: n, line: 0 })
+                ran += n
+            } else if (pt.sc.TheATrace === 'Flow') {
+                edges.push({ id: nm(pt.sc.of) + '>' + nm(pt.sc.to), from: nm(pt.sc.of), to: nm(pt.sc.to), n: Number(pt.sc.n) || 0, declared: !!pt.sc.declared, later: !!pt.sc.later })
+            }
+        }
+        const caught: Record<string, { kept: number, seen: number, ended?: boolean }> = {}
+        for (const k of catches_now()) caught[k.fn] = { kept: k.kept, seen: k.seen, ended: k.ended }
+        return { nodes, edges, ran, caught, every: Number(cw?.o?.({ Every: 1 })[0]?.sc.ms) || 0, heard: Number(cw?.o?.({ TheAIO: 'tally' })[0]?.sc.heard) || 0,
+            commits: Number(cw?.o?.({ TheAView: 'graph' })[0]?.sc.commits) || 0, waiting: r.sc.waiting ? String(r.sc.waiting) : '' }
+    }
+    // the reader's seek, for a find pane widened to everywhere
+    function seek_of(q: string) {
+        const lw = M?.o?.({ A: 'Lagoon' })[0]?.o?.({ w: 'Lagoon' })[0]
+        if (!lw || typeof H?.Lagoon_seek !== 'function') return null
+        return H.Lagoon_seek(lw, q, 80)
     }
     // the open panes, placed — a pane's number tags it; its aim is its one method
     let pane_things = $derived(new Map(view.panes.map((p) => [p.doc, { tag: '#' + p.n, groups: p.at ? [{ mark: '', methods: [p.at] }] : [] }])))
@@ -154,9 +212,11 @@
     let seek: any = $state(null)
     let seek_t: any = null
     function ask_seek() {
+        // an empty seek says nothing — asked at mount it used to say "no A:Lagoon" forever, before the reader had even stood
+        if (!q.trim()) { seek = null; return }
         const lw = M?.o?.({ A: 'Lagoon' })[0]?.o?.({ w: 'Lagoon' })[0]
         if (!lw || typeof H?.Lagoon_seek !== 'function') { seek = { error: 'no A:Lagoon standing yet' }; return }
-        seek = q.trim() ? H.Lagoon_seek(lw, q.trim(), 60) : null
+        seek = H.Lagoon_seek(lw, q.trim(), 60)
     }
     $effect(() => {
         void q
@@ -220,7 +280,47 @@
     let tally = $derived(view.wires.reduce((t: any, x: any) => { t[x.state || 'declared'] = (t[x.state || 'declared'] ?? 0) + 1; return t }, {}))
 
     const hit = (doc: string, line: any, at?: string) => run(`:pane open ${doc}:${Number(line) || 1} --reuse${at ? ` --at=${at}` : ''}`)
-    const QUICK = [':lagoon oath', ':electrode top', ':pane open Lagoon_join Atlas_nav Land_tell', ':pane arrange row', ':verbs', ':tapes', ':ask tapes']
+    // THE CELLS — the quick verbs grouped by what they are FOR (owner 2026-11-22: "put them in cells of grouping for a topic… some are more
+    //  under the hood detaily things, some are more looking").  ▶ play lists every creation under Ghost/Play (off Atlas's census); each
+    //   creation on screen adds its own cell, its "things to try" lifted from its header comments (any `:verb …` written there).
+    type Cell = { k: string, title: string, tip: string, qs: { q: string, tip?: string }[], hood?: boolean }
+    const CELLS: Cell[] = [
+        { k: 'look', title: '👁 look', tip: 'how the panes show the code', qs: [
+            { q: ':pane see all', tip: 'every code pane says what each line does' }, { q: ':pane see all off', tip: 'plain code again' },
+            { q: ':pane calls', tip: 'a creation’s calls as a graph — arrows thicken as they run' }, { q: ':pane arrange grid' }, { q: ':pane arrange row' }, { q: ':pane arrange column' }, { q: ':pane close all' }] },
+        { k: 'catch', title: '⚑ catch & count', tip: 'watch the code run: count every call, catch the ones you care about', qs: [
+            { q: ':electrode arm', tip: 'start counting — the lines that run glow gold' }, { q: ':electrode top', tip: 'the busiest calls so far' },
+            { q: ':electrode reset', tip: 'zero the counts' }, { q: ':electrode disarm', tip: 'stop counting' },
+            { q: ':catch', tip: 'the catches standing, and what they kept' }, { q: ':catch --off', tip: 'end every catch' }] },
+        { k: 'land', title: '🧭 the land', tip: 'the code as a place — where things live, what they promise', qs: [
+            { q: ':pane open Lagoon_join Atlas_nav Land_tell', tip: 'three of the land’s own methods, side by side' },
+            { q: ':lagoon oath', tip: 'the sentences the tests swear, and where' }, { q: ':verbs', tip: 'every verb this page knows' },
+            { q: ':tapes', tip: 'what each compartment heard' }] },
+        { k: 'hood', title: '⚙ under the hood', tip: 'the detail a builder reaches for', hood: true, qs: [
+            { q: ':ask tapes', tip: 'a runner’s tapes, over this page’s wire' }, { q: ':ask ping', tip: 'is a runner there?' },
+            { q: ':electrode hangs', tip: 'calls that went in and never came out' }, { q: ':electrode film', tip: 'the last calls, in order' },
+            { q: ':lagoon rot', tip: 'links in the docs that point nowhere' }] },
+    ]
+    // every creation under Ghost/Play, to play here
+    let plays = $derived.by(() => {
+        void look.v
+        const aw = M?.o?.({ A: 'Atlas' })[0]?.o?.({ w: 'Atlas' })[0]
+        const got = ((aw?.o?.({ Doc: 1 }) ?? []) as any[]).map((d) => String(d.sc.Doc)).filter((d) => /^Ghost\/Play\/[A-Z]\w*\.g$/.test(d))
+        return [...new Set(got)].sort().map((d) => d.replace(/^Ghost\/Play\//, '').replace(/\.g$/, ''))
+    })
+    // a creation's own things to try: every `:verb …` its header comments write (single-spaced words; two spaces end it)
+    function tries_of(text: string) {
+        const out: string[] = []
+        for (const l of text.split('\n')) {
+            if (!/^\s*\/\//.test(l)) { if (out.length || l.trim()) break; continue }
+            const m = /(?:^|\s)(:[a-z][a-z_]*(?: (?! )[^\s)]+)*)/.exec(l.replace(/^\s*\/\/\s*/, ' '))
+            // the cave's :watch is this page's :pane play
+            if (m) out.push(m[1].replace(/[.,;]+$/, '').replace(/^:watch /, ':pane play '))
+        }
+        return [...new Set(out)]
+    }
+    let own = $derived(view.panes.filter((p) => /^Ghost\/Play\//.test(p.doc) && p.text).map((p) => { const name = p.doc.replace(/^.*\//, '').replace(/\.g$/, ''); return { name, qs: tries_of(p.text).filter((q) => q !== ':pane play ' + name) } })
+        .filter((x) => x.qs.length))
 </script>
 
 <div class="land">
@@ -297,8 +397,26 @@
         <form onsubmit={(e) => { e.preventDefault(); run() }}>
             <input bind:value={line} spellcheck="false" placeholder=":verb args" />
             <button disabled={busy}>{busy ? '…' : 'run'}</button>
-            {#each QUICK as q}<button type="button" class="q" disabled={busy} onclick={() => { line = q; run(q) }}>{q}</button>{/each}
         </form>
+        <div class="cells">
+            {#each own as c (c.name)}
+                <div class="cell own" title="things to try — written in {c.name}.g's own header"><b>{stem_glyph(c.name)} {c.name} — things to try</b>
+                    {#each c.qs as q}<button type="button" class="q" disabled={busy} onclick={() => { line = q; run(q) }}>{q}</button>{/each}</div>
+            {/each}
+            {#if plays.length}
+                <div class="cell play" title="creations under Ghost/Play — each runs HERE, in this tab, while a pane shows it"><b>▶ play</b>
+                    {#each plays as n}<button type="button" class="q" disabled={busy} title="play {n} here — it opens seeing, the tap armed" onclick={() => { line = ':pane play ' + n; run(line) }}>{n}</button>{/each}</div>
+            {/if}
+            {#each CELLS.map((c) => c.k !== 'look' ? c : { ...c, qs: c.qs.map((x) => x.q !== ':pane calls' ? x : { ...x, q: ':pane calls ' + (own[0]?.name ?? 'Ants') }) }) as c (c.k)}
+                {#if c.hood}
+                    <details class="cell hood"><summary title={c.tip}><b>{c.title}</b></summary>
+                        {#each c.qs as x}<button type="button" class="q" disabled={busy} title={x.tip ?? ''} onclick={() => { line = x.q; run(x.q) }}>{x.q}</button>{/each}</details>
+                {:else}
+                    <div class="cell" title={c.tip}><b>{c.title}</b>
+                        {#each c.qs as x}<button type="button" class="q" disabled={busy} title={x.tip ?? ''} onclick={() => { line = x.q; run(x.q) }}>{x.q}</button>{/each}</div>
+                {/if}
+            {/each}
+        </div>
         {#if answer?.tapes}<div class="scrollbig"><small>{answer.q}</small><TapesFace tapes={answer.tapes} /></div>
         {:else if answer}<pre class="scrollbig" class:bad={!answer.ok}>{answer.q}
 {answer.text}</pre>{/if}
@@ -343,9 +461,18 @@
         </div>
         <section class="panes scrollbig {view.layout}" bind:this={panes_el}>
             {#each view.panes as p (p.n)}
-                {#if p.code}
+                {#if p.calls}
+                    <LandCalls n={p.n} doc={p.calls} graph={p.graph} onpick={(m) => run(`:pane open ${m} --reuse --code`)} onverb={(q) => { line = q; run(q) }} onclose={() => run(`:pane close ${p.n}`)} />
+                {:else if p.find != null}
+                    <LandFind n={p.n} q={p.find} within={p.within} all={p.all} text={view.panes.find((x) => x.doc === p.within && x.text)?.text ?? ''}
+                        seek={seek_of} onhit={(doc, ln, m) => run(`:pane open ${doc}:${ln} --reuse --code${m ? ' --at=' + m : ''}`)}
+                        onwiden={() => run(':pane widen')} onclose={() => run(`:pane close ${p.n}`)} />
+                {:else if p.code}
                     <LandPane n={p.n} doc={p.doc} text={p.text} line={p.line} at={p.at} moved={p.moved} tint={tint(p.doc)} home={home(p.doc)} onclose={() => run(`:pane close ${p.n}`)}
-                        onfold={() => run(`:pane fold ${p.n}`)} see={p.see} heat={p.see ? () => see_heat_of(p.see) : null} onfollow={(m) => run(`:pane open ${m} --reuse --code`)} onsee={() => run(`:pane see ${p.n}${p.see ? ' off' : ''}`)} />
+                        onfold={() => run(`:pane fold ${p.n}`)} see={p.see} heat={p.see ? () => see_heat_of(p.see) : null} onfollow={(m) => run(`:pane open ${m} --reuse --code`)}
+                        onfind={(q) => run(`:pane find ${q} --in=${p.doc}`)}
+                        play={p.play} world={p.play ? () => world_of(p.play.name) : null}
+                        onpause={() => run(`:pane pause ${p.n}`)} onstep={() => run(`:pane step ${p.n}`)} onreset={() => run(':electrode reset')} onsee={() => run(`:pane see ${p.n}${p.see ? ' off' : ''}`)} />
                 {:else}
                     <LandMember n={p.n} doc={p.doc} chain={p.chain} at={p.at} moved={p.moved} tint={tint(p.doc)} home={home(p.doc)} lit={p.lit} error={p.error}
                         focus={p.focus} glyph={glyph_areas} onreach={(m) => (typeof H?.Land_reach === 'function' ? H.Land_reach(m, p.doc) : null)}
@@ -401,6 +528,17 @@
     input { flex: 1 1 260px; font: 12px ui-monospace, monospace; padding: 3px 6px; background: #0b1310; color: #cfe3d8; border: 1px solid #2c5547; border-radius: 4px }
     button { background: #1d3a2f; color: #cfe3d8; border: 1px solid #2c5547; border-radius: 4px; padding: 2px 8px; cursor: pointer }
     .q { font: 11px ui-monospace, monospace; opacity: .8 }
+    .cells { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 }
+    .cell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 4px; padding: 4px 6px; border: 1px solid #23453a; border-radius: 6px;
+        background: #0f1a15; max-width: 100% }
+    .cell > b, .cell summary b { font: 11px ui-monospace, monospace; color: #9fd8b8; margin-right: 4px; white-space: nowrap }
+    .cell.own { border-color: #6a5a20; background: #1a170c }
+    .cell.own > b { color: #f0d27a }
+    .cell.play { border-color: #3f6a24; background: #121c0c }
+    .cell.play > b { color: #9ff07a }
+    .cell.hood { opacity: .85 }
+    .cell.hood summary { cursor: pointer; list-style: none }
+    .cell.hood[open] { display: flex; flex-wrap: wrap; gap: 3px 4px }
     pre { max-height: 50vh; overflow: auto; font: 11px/1.35 ui-monospace, monospace; background: #0b1310;
         padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; word-break: break-word }
     pre.bad { background: #2a1414 }
@@ -427,7 +565,7 @@
     .weavebar { font-size: 12px; opacity: .85; margin: 6px 0 4px }
     .wv { background: none; border: none; color: #8fd3b0; cursor: pointer; padding: 0 2px }
     .wv.on { color: #6fe39a; text-shadow: 0 0 6px #6fe39a }
-    .panes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); grid-auto-rows: 52vh }
-    .panes.row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(380px, 1fr); overflow-x: auto }
+    .panes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(640px, 100%), 1fr)); grid-auto-rows: 64vh }
+    .panes.row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(min(600px, 90vw), 1fr); overflow-x: auto }
     .panes.column { grid-template-columns: 1fr; grid-auto-rows: 40vh }
 </style>

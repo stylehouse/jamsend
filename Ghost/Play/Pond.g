@@ -27,12 +27,32 @@ IMPORT()
 // every beat: if it is time for a step, take one
 Pond(A, w):
     let now = Date.now()
-    if (w.c.last && now - w.c.last < STEP_MS) {
+    let pond = this.Pond_clock(w)
+    if (pond.sc.last && now - Number(pond.sc.last) < STEP_MS) {
         return
     }
-    w.c.last = now
-    w.c.beat = (w.c.beat || 0) + 1
+    // a pause is a particle: while %Paused stands the pond holds still — unless it was given steps to take (⏭)
+    let paused = w.o({ Paused: 1 })[0]
+    if (paused) {
+        let steps = Number(paused.sc.steps || 0)
+        if (steps <= 0) return
+        paused.sc.steps = '' + (steps - 1)
+    }
+    pond.sc.last = '' + now
+    pond.sc.beat = '' + (Number(pond.sc.beat || 0) + 1)
     this.Pond_step(w)
+
+// the pond's own row: its clock (beat, last) and how many it has named (born) — where you can see it, never hidden on .c
+Pond_clock(w):
+    let pond = w.o({ Clock: 1 })[0]
+    if (!pond) pond = w.i({ Clock: 1, beat: '0', dontSnap: 1 })
+    return pond
+
+// one step older — every egg and fish carries its age where you can read it
+Pond_older(x):
+    let age = Number(x.sc.age || 0) + 1
+    x.sc.age = '' + age
+    return age
 
 // one step of the pond: eggs and fish grow, then the heron decides
 Pond_step(w):
@@ -43,18 +63,17 @@ Pond_step(w):
         return
     }
     for (const egg of w.o({ Egg: 1 })) {
-        egg.c.age = (egg.c.age || 0) + 1
-        if (egg.c.age >= HATCH_AT) {
+        if (this.Pond_older(egg) >= HATCH_AT) {
             let name = egg.sc.Egg
             w.drop(egg)
-            w.i({ Fish: name }).c.age = 0
+            w.i({ Fish: name, age: '0' })
         }
     }
     for (const fish of w.o({ Fish: 1 })) {
-        fish.c.age = (fish.c.age || 0) + 1
-        if (fish.c.age >= OLD_AT) {
+        let age = this.Pond_older(fish)
+        if (age >= OLD_AT) {
             w.drop(fish)
-        } else if (fish.c.age >= GROWN_AT && fish.c.age % LAY_EVERY === 0 && this.Pond_count(w) < CROWDED) {
+        } else if (age >= GROWN_AT && age % LAY_EVERY === 0 && this.Pond_count(w) < CROWDED) {
             w.i({ Egg: this.Pond_name(w) })
         }
     }
@@ -74,7 +93,7 @@ Pond_heron(w):
     }
     for (let k = 0; k < EATS && fish.length; k++) {
         // the oldest fish is the slowest — the heron always takes it
-        let oldest = fish.reduce((a, b) => ((b.c.age || 0) > (a.c.age || 0) ? b : a))
+        let oldest = fish.reduce((a, b) => (Number(b.sc.age || 0) > Number(a.sc.age || 0) ? b : a))
         heron.i({ Ate: oldest.sc.Fish })
         w.drop(oldest)
         fish = fish.filter(f => f !== oldest)
@@ -91,5 +110,7 @@ Pond_count(w):
 
 // a fresh name for a new egg: a fish's name and a number, so no two are ever confused
 Pond_name(w):
-    w.c.n = (w.c.n || 0) + 1
-    return NAMES[(w.c.n - 1) % NAMES.length] + ' ' + w.c.n
+    let pond = this.Pond_clock(w)
+    let n = Number(pond.sc.born || 0) + 1
+    pond.sc.born = '' + n
+    return NAMES[(n - 1) % NAMES.length] + ' ' + n
