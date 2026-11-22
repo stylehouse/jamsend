@@ -88,7 +88,7 @@
 
     **The liked half — BUILT 2026-11-11, this tab's side** (owner: *"that's a good feature, have that switched on... be working
      with Yay|Nay data"*).  Cell:Pooling's new tickbox "keeping [x] what you Yay (for a month)" declares a third compartment,
-      `%Pool,name:liked,take:liked,share:50,keep_days:30,lends` (`Ra_pool_liked_set`; poke `Ra_pool_liked_toggle`).  It is on at
+      `%Pool,name:liked,take:liked,share:50,keep_days:30,lends` (`Pool_liked_set`; poke `Pool_liked_toggle`).  It is on at
        the first yes like recent, then the human's.  Rules (`Pool_draw_tally`, `Pool_goal`):
      - **Draw:** a CURRENT Yay (a later Nay or Meh ends it; barred ids skip as ever), hearted in the last 30 days, that can
         arrive (held = press, or a mirror holds it).  Newest first.  The window needs `now_s`, which is only set on live pages, so
@@ -97,7 +97,7 @@
         drawn as "circulating" and then rolled away.
      - **Lends:** whatever room it leaves goes to the random draws, and comes back as Yays arrive (the roll trims the wander).
      - **Ages out:** past 30 days the track leaves the goal, and the roll lets it go like any other.
-     - **Recent off** now gives its share to rolling (`Ra_pool_drop_to_rolling`) instead of setting rolling to 100, which
+     - **Recent off** now gives its share to rolling (`Pool_drop_to_rolling`) instead of setting rolling to 100, which
         squashed liked to nothing.
     **And a real bug, found on the way:** a live page's heard Mag hangs on the Identity (`Heard_home_find`), but
      `Heard_tally`/`Heard_latest` climbed from the Mine shelf.  So the pool read `tally:0 latest:0` on every live page:
@@ -127,7 +127,7 @@
 
 **Built 2026-11-11 — items 3 and 4 (live pages only):**
 - **The file road** (Radio.g's `file` region): `Radio_file_road` says whether a record plays from a file here — `'lofi'` for a pooled
-   card whose file is under `pool/` (`Ra_pool_file_plays`), `'own'` for my own original (through `Ra_source_pcm`). The file is
+   card whose file is under `pool/` (`Pool_file_plays`), `'own'` for my own original (through `Ra_source_pcm`). The file is
     decoded whole into `rec.c.pcm` (the PCM registry, so the belt frees it), gained to the previews' loudness, and laid on the
      timeline in 2s slices by `Radio_file_tick`. `Radio_open` takes it when the PCM stands (the prime decodes the next track
       ahead) or when there are no chunks to play. A pooled track opens at 0:00; an own track lands where the chunk road's needle
@@ -139,8 +139,8 @@
           at 25s, a stage on every line (`📻 file road: … decoded in Nms`, `… stuck at <stage>`), let go when the listener leaves the
            track, no copy of the decode, an RMS gain instead of a second render. Re-run 17:07: a pool track decoded in 2.8s.
 - **The dial counts it**: `Ra_dial_next` takes a `playable` predicate, so a pooled card with its file needs no preview. The
-   census, `Ra_pool_whys` and `Ra_pool_report` agree (eed went "0/38 dialable" → "38 playable").
-- **The pocket encode is deleted** from `Ra_pool_previews_heal`. The carry stays, for Books: they play chunks.
+   census, `Pool_whys` and `Pool_report` agree (eed went "0/38 dialable" → "38 playable").
+- **The pocket encode is deleted** from `Pool_previews_heal`. The carry stays, for Books: they play chunks.
 - **A close-enough source is the %Lofi** (`Heist_lofi_near`): an Ogg Vorbis|Opus at ≤160k is served whole on a lofi ask.
    `Crate_meta_from_tags` now returns `codec` and `kbps`.
 - **Not yet:** item 2's at-rest reshape (the pool still mints its own `%Record,lofi`), and an own track's FIRST open after
@@ -220,19 +220,19 @@
        Vingas both hold `Mag:Pooling`.  Mixed fleet: an old peer mirrors the empty Mag harmlessly, but once it holds records an
         old peer's Ra_recs would count them as radio (a lofi card has no preview, so its dial skips it).
 - **The stream runs, both ends — BUILT 2026-11-11 night** (jumps ahead of 3–4, which have nothing to show on an empty Mag).
-   - **The reader asks** (`Ra_pooling_want_beat`, from the share beat's per-friend mirror loop; live pages with consent only).
+   - **The reader asks** (`Pool_pooling_want_beat`, from the share beat's per-friend mirror loop; live pages with consent only).
       Its cursor is the first page holding a card this tab hasn't taken: pooled, barred by a Nay/Meh, or **Passed**.  The
        horizon is the cursor plus enough pages to fill every compartment (cap sum ÷ 4, at least 2).  Wanting past `born` sends a
         **page want**: a plain `repli_want` with `stream:'page'`, id `Pooling`, `from_idx` = the page.  At most one per holder per 30s.
-   - **The holder generates** (`Repli_serve_want` branch → `Ra_pooling_wanted`).  It keeps each reader's furthest want on
+   - **The holder generates** (`Repli_serve_want` branch → `Pool_pooling_wanted`).  It keeps each reader's furthest want on
       `mag.c.readers` (runtime — a cursor is nobody else's business, and the Mag crosses to every friend), takes the max, and makes
-       up to 2 pages per want (`Ra_pooling_generate`).  A page is `Cloud,page:N` of 4 `%Card:<id>,title,artist,seconds`: its own
+       up to 2 pages per want (`Pool_pooling_generate`).  A page is `Cloud,page:N` of 4 `%Card:<id>,title,artist,seconds`: its own
         stock records no page names yet, hash-ranked by page.  It keeps 25 pages (older ones scroll off) and stales every
          caster's offer mark, so the next beat carries the page.  An old holder answers "no record for id", which is harmless.
    - **The pool draws from it**: `Pool_shared_rows` marks a paging holder's rows `pages` and the carded ones `paged` (plus rows for
       cards the radio shelf already rolled past); `Pool_draw_random` takes only `paged` rows from such a holder.  Every row still
        resolves holders, so a liked track that came by on the radio has a road.  The fill heists by id exactly as before.
-   - **Passed** (`Ra_pool_passed_mark`, from `Radio_pool_heard`): `%Passed:<original id>` on the SoundPooling home, the last 1000,
+   - **Passed** (`Pool_passed_mark`, from `Radio_pool_heard`): `%Passed:<original id>` on the SoundPooling home, the last 1000,
       bumped at most every 10 min.  The card's own `heard` stamp dies with an eviction or a reload; Passed is what remembers.
        The wander and the cursor both skip passed ids.
    - **Verified live:** eed asked Vingas, Vingas made 11 pages (cursor 1 + ⌈37/4⌉), they crossed, and eed's Provisions turned to
@@ -242,7 +242,7 @@
       path)` is deterministic, and `Heist_materialise_one` is idempotent per mode, so two sinks asking for one card share one
        transcode while the body is held.  What's lost is the RELEASE-after-serve: a later sink re-transcodes.  So owed: hold the lofi
         body of a card on a page some reader hasn't passed, within a memory budget (a browser holder can't hold 100 × 6 MB).
-       **BUILT 2026-11-11 23:06** (Heist_keep_beat's release sweep + Pool.g `Ra_pooling_hold_ids`/`Ra_pooling_hold_cap`): a served lofi
+       **BUILT 2026-11-11 23:06** (Heist_keep_beat's release sweep + Pool.g `Pool_pooling_hold_ids`/`Pool_pooling_hold_cap`): a served lofi
         whose card (`rec.sc.re || rec.sc.id`) is on one of my current-era pages is not released; the candidates are kept newest page
          first (the pages are made just ahead of the furthest reader) within 64MB in a browser / 512MB under node
           (`w.c.pooling_hold_cap`), the rest release as before.  The share beat hands the sweep its shelf (`w.c.pooling_shelf`).
@@ -252,16 +252,16 @@
      (b) **A holder reload — eras, BUILT 2026-11-11 night.**  `Mag:Pooling,era:<6 chars>`, minted per holder life
       (`Ra_pooling_publish`; a Mag published before eras gets one and drops its pages).  Pages are `Cloud,page:<era>-<n>,n:<n>`, so
        a reloaded holder's fresh page 1 never merges into the old page 1 at a mirror (Repli locates a page by its name).  The reader
-        reads only the current era (`Ra_pooling_pages`), drops the old (`Ra_pooling_shed`), counts `born` off its current pages
+        reads only the current era (`Pool_pooling_pages`), drops the old (`Pool_pooling_shed`), counts `born` off its current pages
          (a merge never deletes the old `born`), and re-asks at once.  What it pooled from the old life stays pooled.
          **LIVE 2026-11-11 22:20** (after the relay restart reloaded every tab): eed's mirror of Vingas (b8bc9a68) reads
           `Mag:Pooling,era:zd53ou,born:5` with pages `zd53ou-1…5` holding Cards; eed's own Mine Mag is `era:1oh5h0`, empty (nothing lent).
      (c) **The holder's cursor choosing the cards — BUILT 2026-11-11 night** (named so by the owner: "light cone" belongs elsewhere).
-      `Ra_pooling_cursor_picks` fills page N: **half liked** (my current Yays found on my stock shelf, newest heart first —
-       `Ra_pooling_liked_recs`), then **the wander** (`Ra_pooling_wander_beat`, detached off the share beat while anyone reads my
+      `Pool_pooling_cursor_picks` fills page N: **half liked** (my current Yays found on my stock shelf, newest heart first —
+       `Pool_pooling_liked_recs`), then **the wander** (`Pool_pooling_wander_beat`, detached off the share beat while anyone reads my
         pages: `Crate_nav_meander` over bases music|'', a two-page queue on `mag.c.wander`), then the rolling radio shelf as before.
          A wander card is named by its keep id `Heist_keep_id(me, base, path)` and carries `path` (+ `base`, + `why:wander|liked`).
-          The road for a track the holder never stocked: the sink's fill finds the card (`Ra_pooling_card_of`) and puts
+          The road for a track the holder never stocked: the sink's fill finds the card (`Pool_pooling_card_of`) and puts
            `seed_path`/`seed_base` on its keep → the describe ask carries them (`Heist_rummage_ask`'s seedHint) → the holder's
             `Heist_rummage_folder` self-certifies the seed by the same equation the want side uses → census, pick, materialise unchanged.
              **Owed:** a landed take keeps no path on its Card, so a Yay held only in the collection proper can't be paged yet (stamp
@@ -290,13 +290,13 @@
 
 `Ghost/M/Pool.g`, three regions (its header): **the island** `Pool_*` (pure policy: `Pool_facts` → `Pool_goal` → `Pool_diff` →
  `Pool_roll`; `Pool_policy_compare` runs it BESIDE the real pipeline and logs disagreements — it rules nothing yet), **the
-  quartermaster** `Ra_quarter_*`/`Ra_pool_*` (the steward that rules today: consent, budget, compartments, press/evict), **the fill
-   reach** `Ra_pool_fill_*` (a standing `%Reach` per pull, the holder's serve, the landing tail, the heals, `Ra_pool_fill_pump`).
+  quartermaster** `Pool_quarter_*`/`Pool_*` (the steward that rules today: consent, budget, compartments, press/evict), **the fill
+   reach** `Pool_fill_*` (a standing `%Reach` per pull, the holder's serve, the landing tail, the heals, `Pool_fill_pump`).
     The `Ra_` prefix is history; rename to `Pool_` when the island takes over, one sweep.
-- **Switching on** (`Ra_pool_start`): consent + budget (MB) + one compartment `rolling`, take `random`, from `crew` by default.
+- **Switching on** (`Pool_start`): consent + budget (MB) + one compartment `rolling`, take `random`, from `crew` by default.
    Compartments draw by `random` (friends' mirrored catalogs — the same Mags the radio dials), `radio` (caught off the radio),
-    `recent`, `latest`, or a tally (liked/kept). `Ra_pool_off` removes cards and files.
-- **The home**: `%SoundPooling` on the identity (`Ra_pool_home`), pool cards as `%Record` on its stock, files under `pool/` in OPFS.
+    `recent`, `latest`, or a tally (liked/kept). `Pool_off` removes cards and files.
+- **The home**: `%SoundPooling` on the identity (`Pool_home`), pool cards as `%Record` on its stock, files under `pool/` in OPFS.
 - **Landing**: every pull lands through `Heist_catalog_land`'s pool branch into `Ra_rec_pool` (the one catalog door).
 - **The steward** runs from `Radio_pool_steward` (Radio.g, ~once a minute, latched 120s); the fill pump rides the Reach pump (~5s).
 - **The face**: `PoolFace.svelte` (the 🏊 cell): on/off, MB, friends/crew, recent; a report of dialable / why not / files on disk.

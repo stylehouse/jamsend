@@ -731,12 +731,12 @@ async Ra_stock_peek(nav, name):
 Ra_home_self(w, pub):
     return this.Ra_home_shelf(w, w.oai({ Mine: 1, pub: pub }), pub, 'stock')
 // Ra_home_pool — the MATERIAL shelf of SoundPooling: MY pressed lofi copies, a paged `stock,pub` shelf
-//  UNDER the one `%SoundPooling,pub:<me>` home (Ra_pool_home_mint — the unison of 2026-09-04; it stood on
+//  UNDER the one `%SoundPooling,pub:<me>` home (Pool_home_mint — the unison of 2026-09-04; it stood on
 //   its own `%SoundPile,pub` home on the world floor before), its records rooted at `pool/…` OPFS paths.
 //    A DISTINCT shelf on purpose: identity is per-shelf, so a pool %Record (same id, path pool/…) is a
-//     different holding from the library %Record — a cache row, never a dupe.  Mints; Ra_pool_stock probes.
+//     different holding from the library %Record — a cache row, never a dupe.  Mints; Pool_stock probes.
 Ra_home_pool(w, pub):
-    let home = this.Ra_pool_home_mint(w, pub)
+    let home = this.Pool_home_mint(w, pub)
     let shelf = home.oai({ stock: 1, pub: pub })
     shelf.c.up = home
     return shelf
@@ -1094,8 +1094,8 @@ async Ra_press(w, nav, lib, shelf, origId, opts):
     if (!card.sc.body_hash) card.sc.body_hash = await sha256_hex(bytes)
     return { card: card }
 
-// THE QUARTERMASTER MOVED OUT (2026-09-17): the pool steward — Ra_quarter_* / Ra_pool_* (define · home · consent ·
-//  excuse · budget · caps · compartments · goal_pools · diff · roll · serve) and Ra_upgrade_scan — now live in
+// THE QUARTERMASTER MOVED OUT (2026-09-17): the pool steward — Pool_quarter_* / Pool_* (define · home · consent ·
+//  excuse · budget · caps · compartments · goal_pools · diff · roll · serve) and Pool_upgrade_scan — now live in
 //   Ghost/M/Pool.g beside the pure policy island, unchanged (a file move). Cross-ghost `this.` calls resolve as before.
 
 // Ra_rec_drop — the removal counterpart to Ra_rec_home: find the holding wherever it sits (flat or
@@ -1233,7 +1233,7 @@ Ra_pooling_publish(shelf):
     }
     if (mag) return mag
     // an ERA per holder life: pages are named `<era>-<n>`, so a reloaded holder's fresh page 1 never merges into the old page 1
-    //  at a reader's mirror (Repli locates a page by its name) — the reader keeps the current era's pages (Ra_pooling_pages)
+    //  at a reader's mirror (Repli locates a page by its name) — the reader keeps the current era's pages (Pool_pooling_pages)
     mag = shelf.i({ Mag: 'Pooling', era: Math.random().toString(36).slice(2, 8) })
     mag.c.up = shelf
     return mag
@@ -1281,8 +1281,8 @@ Ra_rec_pooled(rec):
     //  climb short — took a ♥ under MY pub, and the haul skipped it as my own music)
     let M = this.top_House ? this.top_House() : null
     let rw = M && M.c ? M.c.radio_w : null
-    if (rw && rec.sc.id && this.Ra_pool_stock && this.Radio_pub) {
-        let shelf = this.Ra_pool_stock(rw, this.Radio_pub(rw) || 'me')
+    if (rw && rec.sc.id && this.Pool_stock && this.Radio_pub) {
+        let shelf = this.Pool_stock(rw, this.Radio_pub(rw) || 'me')
         if (shelf && this.Ra_rec_find(shelf, { Record: 1, id: String(rec.sc.id) }) === rec) return true
     }
     return false
@@ -2997,7 +2997,7 @@ Ra_head_whole(rec):
 // Ra_heads_on — are head runs made at all?  OFF unless the top House says `ra_heads` (owner 2026-11-09: "I don't think we need
 //  to generate them, we have radiostock cached to fit that role").  A head opens a track at 0:00, and Radio_hbase only ever
 //   uses one after a play-to-the-end (or for a pooled card) — yet every friend's tab asked its holder for the head of EVERY
-//    mirror record (Ra_restock_beat, 4 a beat) and every pool card (Ra_pool_heads_heal), and heads live on .c, so each daemon
+//    mirror record (Ra_restock_beat, 4 a beat) and every pool card (Pool_heads_heal), and heads live on .c, so each daemon
 //     boot re-encoded ~80 of them (a median 47% of a song each) for nobody.  Off, a track opens where its radiostock does.
 Ra_heads_on():
     let M = this.top_House ? this.top_House() : null
@@ -4440,4 +4440,4 @@ async Ra_term_stream_beat(w, rx, mine, theirs, rec):
     return { done: p.head >= p.total ? 1 : 0, head: here }
 //#endregion
 
-// THE POOL-FILL REACH MOVED OUT (2026-09-17): Ra_pool_fill_* / heal / cull / pump — Ghost/M/Pool.g.
+// THE POOL-FILL REACH MOVED OUT (2026-09-17): Pool_fill_* / heal / cull / pump — Ghost/M/Pool.g.

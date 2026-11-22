@@ -164,7 +164,7 @@ Built exactly as the brief below says, in `Ghost/S/Swarm.g`:
 
 **Still owed (the owner's seams):**
  - **the DOER BINDING** (§5 step 3) — ~~stub only~~ **LANDED 2026-09-03 for `for:serve`** (see
-    SoundPooling_todo §0 "FIRST LIVE SOUNDPOOLING INCREMENT"): `Swarm_reach_pump` → `Ra_pool_fill_pump`
+    SoundPooling_todo §0 "FIRST LIVE SOUNDPOOLING INCREMENT"): `Swarm_reach_pump` → `Pool_fill_pump`
      (knob-gated `w.c.reach_on`) → serve from the Cave's OWN library via Siphon_pull/Heist_catalog_land,
       tri-state honoured, Book-gated by MusuPoolFill.  The live two-tab flip of `w.c.reach_on` remains
        the human-gated proof ("book on the phone, laptop serves it"); the cross-device BYTE lane (the

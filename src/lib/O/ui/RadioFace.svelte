@@ -62,7 +62,7 @@
             const ident = (H as any)?.Swarm_live_self?.()
             const targets = ident ? ((H as any)?.Heard_trove_siblings?.(ident) ?? []) : []
             return {
-                copy: !!(w && (H as any)?.Ra_pool_consent?.(w)),
+                copy: !!(w && (H as any)?.Pool_consent?.(w)),
                 folder: !!((H as any)?.Crate_nav?.()),
                 hand: !!(w && (H as any)?.Heard_hand_on?.(w, me)),
                 to: targets.length ? String(targets[0].name) : '',
@@ -85,12 +85,12 @@
         return () => clearInterval(iv)
     })
 
-    // consent + want, read live (Ra_pool_consent / Radio_pool_wanted) so the source chip can say "needs setup"
-    let pool_ok = $derived.by(() => { void H?.version; try { const w = n?.c?.w; return !!(w && (H as any)?.Ra_pool_consent?.(w)) } catch { return false } })
+    // consent + want, read live (Pool_consent / Radio_pool_wanted) so the source chip can say "needs setup"
+    let pool_ok = $derived.by(() => { void H?.version; try { const w = n?.c?.w; return !!(w && (H as any)?.Pool_consent?.(w)) } catch { return false } })
     // READY vs CARDS (owner 2026-09-05: "SoundPooling claims to have four but it says empty when I click next").
     //  A booked want mints its card at once; the bytes land later or never.  The dial plays only `ready`, so that
     //   is the number every surface here shows — `cards` rides beside it so "4 asked, 0 here yet" is sayable.
-    let pool_c = $derived.by(() => { void H?.version; try { const w = n?.c?.w; const pub = (H as any)?.Radio_pub?.(w) || 'me'; return (H as any)?.Ra_pool_census?.(w, pub) ?? { cards: 0, ready: 0 } } catch { return { cards: 0, ready: 0 } } })
+    let pool_c = $derived.by(() => { void H?.version; try { const w = n?.c?.w; const pub = (H as any)?.Radio_pub?.(w) || 'me'; return (H as any)?.Pool_census?.(w, pub) ?? { cards: 0, ready: 0 } } catch { return { cards: 0, ready: 0 } } })
     let pool_n = $derived(pool_c.ready)
     let pool_wanted = $derived.by(() => { void H?.version; try { const w = n?.c?.w; return !!(w && (H as any)?.Radio_pool_wanted?.(w, null)) } catch { return false } })
 
@@ -118,57 +118,21 @@
     })
     let menu = $state(false)
     let srcwrap: HTMLDivElement | undefined = $state()
-    // A CHOSEN SOURCE SHOULD BE HEARD (owner 2026-09-22: "when I change the source it should hit the
-    //  next track button for me, so the sounds transition") — picking a row is a real request to hear
-    //   the new source NOW, not merely a label change for whenever the current track happens to end.
-    //    `changed` is captured as the FIRST thing each handler does, before any ghost-function call —
-    //     Radio_own_set mutates `own` and aim_to('') is often composed right after it (the "any friend"
-    //      row), so checking post-mutation state would read the ALREADY-CLEARED flag and miss the skip.
-    //  Radio_skip is the exact ⏭ button's own verb — its "blend, don't cut" crossfade is what makes the
-    //   switch a transition rather than a hard cut, and it also carries the ⏭ button's early-skip-is-a-
-    //    Meh side effect (Radio_meh_ms, 20s) on whatever was playing.  Deliberately not suppressed here:
-    //     a source-driven skip is the same act a manual ⏭ would be, and diverging would be a second,
-    //      inconsistent skip behaviour rather than one.
-    // A CHOICE IS AN ARRIVAL NOW (2026-11-19, AtheoryArrive_todo §7 rung 3): Radio_press says the press once and Radio.g decides it
-    //  (Dial_decide — the `changed` capture below is its rule, made from one reading before anything mutates), on /Radio as a move on
-    //   A:Dial.  The bodies below are the fallback for a tab whose Radio.go predates it.
+    // A CHOSEN SOURCE SHOULD BE HEARD (owner 2026-09-22: "when I change the source it should hit the next track button for me,
+    //  so the sounds transition"), and A CHOICE IS AN ARRIVAL (2026-11-19, AtheoryArrive_todo §7 rung 3): the face says the press
+    //   once (Radio_press) and Dial.g decides it — Dial_decide reads whether the choice changed anything BEFORE anything mutates,
+    //    then sets the aim and skips with ⏭'s own crossfade.  The face no longer carries its own copy of those rules (the fallback
+    //     for a tab whose Radio.go predated Dial_decide went 2026-11-22: a page loads its face and its ghosts from one server).
     const press = (p: Record<string, string>) => {
-        const R = H as any
-        if (typeof R?.Radio_press !== 'function') return false
-        try { R.Radio_press(n, p); H?.bump_version?.() } catch {}
-        menu = false
-        return true
-    }
-    const aim_to = (pub: string) => {
-        if (press({ press: 'aim', pub })) return
-        const changed = !!face.own || face.source === 'pool' || String(n?.sc?.aim || '') !== pub
-        try { (H as any)?.Radio_aim_set?.(n, pub); if (changed) (H as any)?.Radio_skip?.(n); H?.bump_version?.() } catch {}
+        try { (H as any)?.Radio_press?.(n, p); H?.bump_version?.() } catch {}
         menu = false
     }
-    // the pool is the one row that is not a holder, so it goes through the old flip rather than the aim —
-    //  and only when we are not already there (Radio_source_next is a toggle, not a setter).
-    const aim_pool = () => {
-        if (press({ press: 'pool' })) return
-        const changed = face.source !== 'pool'
-        try { if (changed) { (H as any)?.Radio_source_next?.(n); (H as any)?.Radio_skip?.(n) } ; H?.bump_version?.() } catch {}
-        menu = false
-    }
-    // your own shelf, as a row (owner 2026-09-06: "LOCAL isn't in the source list") — a setter, not the flip.
-    const aim_own = () => {
-        if (press({ press: 'own' })) return
-        const changed = !face.own
-        try { (H as any)?.Radio_own_set?.(n, 1); if (changed) (H as any)?.Radio_skip?.(n); H?.bump_version?.() } catch {}
-        menu = false
-    }
-    // ROAMING IS A CHOICE TOO (see the menu row below) — a dedicated handler, not Radio_own_set(n,0)
-    //  composed inline with aim_to(''), so `changed` can be captured before EITHER mutation runs.
-    const aim_any = () => {
-        if (press({ press: 'any' })) return
-        const changed = !!face.own || face.source === 'pool' || !!n?.sc?.aim
-        try { (H as any)?.Radio_own_set?.(n, 0) } catch {}
-        try { (H as any)?.Radio_aim_set?.(n, ''); if (changed) (H as any)?.Radio_skip?.(n); H?.bump_version?.() } catch {}
-        menu = false
-    }
+    const aim_to = (pub: string) => press({ press: 'aim', pub })
+    const aim_pool = () => press({ press: 'pool' })
+    // your own shelf, as a row (owner 2026-09-06: "LOCAL isn't in the source list")
+    const aim_own = () => press({ press: 'own' })
+    // ROAMING IS A CHOICE TOO (the menu row below)
+    const aim_any = () => press({ press: 'any' })
     // CLICK ANYWHERE ELSE CLOSES THE MENU (owner 2026-09-22).  window-level so it also catches a click
     //  on another chip, the graph behind the glass, or anywhere outside this face — `srcwrap.contains`
     //   is the one check that keeps a click ON the chooser (a row, the chip itself) from closing it out
@@ -176,7 +140,7 @@
     const outside_close = (e: MouseEvent) => { if (menu && srcwrap && !srcwrap.contains(e.target as Node)) menu = false }
     // more than one place to listen from ⇒ the press is a chooser; else it stays the old flip.
     let chooser = $derived(sources.length + (pool_ok ? 1 : 0) > 1)
-    const chip_press = () => { if (chooser) { menu = !menu } else if (!press({ press: 'flip' })) { try { (H as any)?.Radio_source_next?.(n) } catch {} } }
+    const chip_press = () => { if (chooser) { menu = !menu } else press({ press: 'flip' }) }
     // THE DIG CHIP WAITS 2s (owner 2026-11-12: *"every time I hit next-track, the 'looking for a friend to play...' briefly
     //  spuriously appears"*) — a Next passes through 'digging' for the moment it takes to dial; only a dig that LASTS is news.
     //   A plain variable (not state): the 1s `tick` re-derives it.

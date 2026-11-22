@@ -49,15 +49,15 @@ Waft:Ghost/Music/Ality,desc:the music pipeline — rastock racast raterm — sto
     Point,method:Pool_facts,desc:everything the policy decides on — gathered once a pass
     Point,method:Pool_policy,desc:the pure goal→diff→roll — decides nothing yet
     Point,method:Pool_policy_compare,desc:the live diff vs the pure one — said once per shape
-    Point,method:Ra_pool_define,desc:a pool — who owns it
-    Point,method:Ra_pool_stock,desc:what the pool holds
-    Point,method:Ra_pool_consent,desc:who consented to pool
-    Point,method:Ra_pool_budget,desc:bytes allowed
-    Point,method:Ra_pool_census,desc:count the pool
-    Point,method:Ra_quarter_goal_pools,desc:the quarter — how much each source should give — per compartment off one tally
-    Point,method:Ra_pool_fill_book,desc:book a fill
-    Point,method:Ra_pool_fill_homes,desc:where a fill comes from and lands
-    Point,method:Ra_pool_fill_verdict,desc:did the fill land
+    Point,method:Pool_define,desc:a pool — who owns it
+    Point,method:Pool_stock,desc:what the pool holds
+    Point,method:Pool_consent,desc:who consented to pool
+    Point,method:Pool_budget,desc:bytes allowed
+    Point,method:Pool_census,desc:count the pool
+    Point,method:Pool_quarter_goal_pools,desc:the quarter — how much each source should give — per compartment off one tally
+    Point,method:Pool_fill_book,desc:book a fill
+    Point,method:Pool_fill_homes,desc:where a fill comes from and lands
+    Point,method:Pool_fill_verdict,desc:did the fill land
     Doc:src/lib/O/ui/PoolFace.svelte
   What:the terminal,desc:the listener end — pcm admission and the fly — the spool and the stream open — the dial picks the next
     Doc:Ghost/M/Ra.g
@@ -73,23 +73,31 @@ Waft:Ghost/Music/Ality,desc:the music pipeline — rastock racast raterm — sto
     Point,method:Radio_ensure,desc:the radio particle
     Point,method:Radio_toggle,desc:play pause
     Point,method:Radio_skip,desc:next
-    Point,method:Radio_like,desc:the heart — love toggles the Heard take
+    Point,method:Radio_like,desc:the heart — always loves — a second press re-affirms
+    Doc:Ghost/M/Dial.g
     Point,method:Radio_sources,desc:where music can come from
     Point,method:Radio_source_next,desc:rotate the source
+    Point,method:Dial_decide,desc:a choice of source decided once
     Point,method:Radio_dial_remote,desc:dial a friend
     Point,method:Radio_dial_pool,desc:dial the pool
     Point,method:Radio_lineup_fill,desc:fill the lineup
     Point,method:Radio_playable,desc:can this card play now
+    Doc:Ghost/M/Playhead.g
+    Point,method:Radio_pump_tick,desc:the listen loop
+    Point,method:Radio_open,desc:a track starts
+    Point,method:Radio_can_play,desc:which road a track takes — the rule
     Point,method:Radio_hbase,desc:prepend the head run
     Point,method:Radio_dec_open,desc:open the decoder
     Doc:src/lib/O/ui/RadioFace.svelte
   What:the stoker and the riffle,desc:what warms the next play — churn preheat cull — a card dealt from a shelf
-    Doc:Ghost/M/Radio.g
+    Doc:Ghost/M/Stoker.g
     Point,method:Stoker_ensure,desc:the stoker particle
     Point,method:Stoker_churn,desc:the beat
     Point,method:Stoker_preheat,desc:warm the next
     Point,method:Stoker_cull,desc:drop the cold
     Point,method:Stoker_mag_draw,desc:draw from a Mag
+    Point,method:Stoker_hunger,desc:the listeners cursor — who is running out
+    Doc:Ghost/M/Riffle.g
     Point,method:Riffle_ensure,desc:the riffle
     Point,method:Riffle_deal_shelf,desc:deal a card off a shelf
     Point,method:Riffle_deal_deep,desc:deal from deep

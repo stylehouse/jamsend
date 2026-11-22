@@ -12,7 +12,7 @@ import { APP_DATA_DIR } from "$lib/app_data_dir"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_N_Repli(): string { return '4ab181f0f4c01d8f~g1' },
+    Ghostmeta_Ghost_N_Repli(): string { return '006865f620fd5a7c~g1' },
 
 // Repli.g — the PAGINATED STREAMING C** REPLICATION protocol.  Extracted from Ghost/Story/MusuTesting.g's
 //  //#region repli (the Radiobuddies regroup — spec: src/lib/O/spec/Radiobuddies_handover.md): shared,
@@ -1134,9 +1134,9 @@ async Repli_serve_want(w, pier, frame) {
     if (!lib) { this.Repli_serve_miss(w, h, 'no serve source for this pier'); return }
     if (!this.Repli_allowed(w, h.from, h.to)) { this.Repli_serve_miss(w, h, 'consent refused — grant revoked or wrong peer'); return }
     // A PAGE WANT (SoundPooling_todo §0.a.7): a reader's cursor nearing the end of my Pooling Mag — not a record's bytes.  The
-    //  holder generates ahead (Ra_pooling_wanted, Pool.g); the new page crosses on the next offer.  An old holder never reaches here.
+    //  holder generates ahead (Pool_pooling_wanted, Pool.g); the new page crosses on the next offer.  An old holder never reaches here.
     if (h.stream === 'page') {
-        if (typeof this.Ra_pooling_wanted === 'function') { try { this.Ra_pooling_wanted(w, lib, String(h.from || ''), +(h.from_idx || 0)) } catch (er) {} }
+        if (typeof this.Pool_pooling_wanted === 'function') { try { this.Pool_pooling_wanted(w, lib, String(h.from || ''), +(h.from_idx || 0)) } catch (er) {} }
         return
     }
     let rec = this.Repli_find_record(w, h.id, lib)

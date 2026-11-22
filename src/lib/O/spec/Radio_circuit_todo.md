@@ -60,7 +60,7 @@ The owner, 2026-09-04: *"think long and hard about the datasplatter behind Radio
 | `Heist_newly_mirror/_newly_keep/_newly_ids` + the `%Hauls>%Newly>%Fresh` dontSnap mirror | `Heard_landed_ids` (the Mag is durable AND in memory, so there is nothing to mirror) |
 | `Radio_heard_cap/_heard_add` + `radio.c.heard` | `Radio_heard(radio)` → `Heard_set` |
 | `Radio_unlike` + the ♥ toggle | `Heard_take`'s own ±10s window |
-| `Ra_quarter_tally`'s %Jam walk; the `liked/kept/latest` policies' %Jam reads | `Heard_tally` (take 3 · keep 2 · mire 1) / `Heard_latest` (the last %Cloud page IS the last sitting) |
+| `Pool_quarter_tally`'s %Jam walk; the `liked/kept/latest` policies' %Jam reads | `Heard_tally` (take 3 · keep 2 · mire 1) / `Heard_latest` (the last %Cloud page IS the last sitting) |
 | `Jam_grab`'s keeper copy | `Ra_rec_copy` (the useful half, re-homed; the ledger half was the cursed part) |
 | `MusuLikeHaul` (Book + fixtures) | `MusuHeard` |
 
@@ -104,7 +104,7 @@ The owner, 2026-09-04: *"think long and hard about the datasplatter behind Radio
  - `MusuReap` — `lufs` −7.33→−7.38 and `gain` −6.67→−6.62 moved, and every Preview chunk moved with them.
  Not from this work, on strong but non-bisected evidence: the whole `Ghost/` diff has **zero** matches for
   `Ra_encode_open|Ra_transcode_advance|Ra_transcode_ensure|nat.encode|Ra_bitrate|Ra_seg_secs|configure(`,
-   and its `Ra.g` edits are confined to `Ra_home_*`/`Ra_pool_*`. A month of commits touched `Ra.g`/`Radio.g`
+   and its `Ra.g` edits are confined to `Ra_home_*`/`Pool_*`. A month of commits touched `Ra.g`/`Radio.g`
     while these fixtures sat untouched since **2026-08-08** — these two Books are simply the only thing that
      noticed. Note `Ra.g` has TWO encode paths, native `nat.encode` (2464, 3260) and WebCodecs
       `AudioEncoder` (320/333); both take `gain.db`, so `lufs → gain → bytes → cid`. **Bisect it.**
@@ -247,7 +247,7 @@ The owner, 2026-09-04: *"think long and hard about the datasplatter behind Radio
           every accept and require `"ok":true` with no `gaps` (memory + Story_hygiene_todo).
 5b. ✅ **The SoundPooling unison — LANDED 2026-09-05** (SoundPooling_todo §0): one `%SoundPooling,pub:<me>`
     home holding consent · compartments · `%Provisions` · the material shelf. `%Pools` and `%SoundPile` are
-     gone as mainkeys; faces read through `Ra_pool_stock`/`Ra_pool_provisions`, probed. Gated by the four
+     gone as mainkeys; faces read through `Pool_stock`/`Pool_provisions`, probed. Gated by the four
       Pool Books + SwarmReboot + MusuHeard (residuals read: exactly the move) — re-sworn with `--allow`.
 6. **Hygiene, when someone owns it:** six Books' COMMITTED toc diges disagree with their own snaps
     (`SwarmBody` **22/23**, the `%Want` W1 gate) — no runner needed to fix, see `Story_hygiene_todo.md` §0.
@@ -276,7 +276,7 @@ This section cooks that into a shape. §9.1 is what already exists (do not rebui
 ### 9.1 ALREADY BUILT — the whole hand road
 
 **The ♥ is one intent with three roads**, and `RadioFace`'s long-press sheet already names all three:
- `copy` (a pool copy this device can play, gated on `Ra_pool_consent`) · `folder` (the real file, here,
+ `copy` (a pool copy this device can play, gated on `Pool_consent`) · `folder` (the real file, here,
   gated on `Crate_nav`) · `hand` (the real file, fetched by a linked device, gated on `Heard_hand_on`).
    A body with several roads takes them all; the sheet's one sentence is the explanation.
 
@@ -293,7 +293,7 @@ This section cooks that into a shape. §9.1 is what already exists (do not rebui
 
 ### 9.2 THE POOL HAS TWO POPULATIONS, and love only governs one
 
-A pool compartment declares a `take` policy (`Ra_pool_define`: `%Pool,name,take,cap`). eed's is
+A pool compartment declares a `take` policy (`Pool_define`: `%Pool,name,take,cap`). eed's is
  `Pool,name:random,take:random,cap:25` — **the pool fills by random draw. Its contents are try-outs, not
   loves.** Love can also copy into it (the `copy` road). So the shelf holds two kinds:
 
@@ -305,14 +305,14 @@ A pool compartment declares a `take` policy (`Ra_pool_define`: `%Pool,name,take,
 **The bite:** if loved and random share ONE compartment and ONE cap, loving 25 tracks fills the pool and
  **discovery dies silently**. The pool stops being a way to meet music and becomes a small library.
 **The shape that avoids it:** loved gets its OWN compartment with its own share of the budget —
- `Ra_pool_recent_set` is the exact precedent (a second compartment taking half the budget, and when it
+ `Pool_recent_set` is the exact precedent (a second compartment taking half the budget, and when it
   goes the rolling one takes the room back so the number the human typed always means the same thing).
 
 ### 9.3 UNLOVE MAY FREE A CACHE, NEVER A POSSESSION
 
 The roads differ in kind and the rule falls out of that:
 - the **pool copy is a CACHE** — derived, re-fetchable, sized by a budget the human set. Unlove may
-   delete it (`Ra_pool_unfile` already removes the card AND the file; nothing calls it from unlove).
+   delete it (`Pool_unfile` already removes the card AND the file; nothing calls it from unlove).
 - the **file in your music folder is a POSSESSION** — it is yours, it is in a folder you chose, and no
    press of a heart should ever delete it. Unlove stops the ASKING; it does not reach into the library.
 
@@ -436,7 +436,7 @@ Order chosen so each step is provable alone and none of them strands the next:
     `MusuHeard`. This is the whole of the owner's "attention" ask.
 2. **the listing on `take_got`** — one frame field, and it gives `unseen` something worth showing.
 3. **`take_off`** — the retraction. Needs §9.9.3 and §9.9.4 answered first.
-4. **unlove → `Ra_pool_unfile`** — needs §9.9.1, and it is the only step that deletes; do it last and
+4. **unlove → `Pool_unfile`** — needs §9.9.1, and it is the only step that deletes; do it last and
     alone, where a mistake is obvious.
 
 ---
@@ -882,7 +882,7 @@ Two policy facts, once: **berth is per-share** — a crewmate mounting the same 
 
      | | who decides what is in it | how a thing leaves |
      |---|---|---|
-     | `SoundPile,pub:<me>` | the machine, by policy (`%Pool,name,take,cap`) | the machine, by budget — eviction (`Ra_quarter` press·pull·**evict**) |
+     | `SoundPile,pub:<me>` | the machine, by policy (`%Pool,name,take,cap`) | the machine, by budget — eviction (`Pool_quarter` press·pull·**evict**) |
      | `Mag:heard,pub:<me>` | you heard it — or **you pressed ♥** | a hearing ages out at `heard_ttl`; a **heart only ever leaves by your ✕** |
 
      Concretely the pile holds transcoded LOFI copies of friends' tracks in OPFS under `pool/…`
@@ -900,16 +900,16 @@ Two policy facts, once: **berth is per-share** — a crewmate mounting the same 
      | `SoundPile,pub:<me>` | **one, keyed by ME** | a DESTINATION, not a way-station: bytes land and stay until evicted |
 
      The pile sits BESIDE the mirrors, not in front of them — the dial reads it as one more contributor
-      pool alongside each `%Them` and my own shuffle. And it is not fed only by them: `Ra_quarter_diff`
+      pool alongside each `%Them` and my own shuffle. And it is not fed only by them: `Pool_quarter_diff`
        decides per track `held[id] ? 'press' : 'pull'` — **press** = transcode from MY OWN library,
         **pull** = fetch through a friend's mirror. Both roads end in the same pile.
      **Is the pooled material tracked, and should the home just be called `SoundPooling`?** It is tracked,
       and the pile IS the tracking — no second ledger: each pooled track is a `%Record` on the pile's own
        stock shelf (`id:<lofi enid>, of:<orig id>, grade:ogg128, path:pool/…`), which is both the holding
         and the record of it (identity-is-per-shelf: a pool %Record is a DIFFERENT holding from the library
-         one, never a dupe), and `Ra_quarter` reads exactly that shelf for `pooled[]`.
+         one, never a dupe), and `Pool_quarter` reads exactly that shelf for `pooled[]`.
      But the FEATURE is three parts in three places — the **declaration** (`%Pools > %Pool,name,take,cap`
-      on the identity), the **activity** (`Ra_quarter`, the steward), and the **material** (the pile). Name
+      on the identity), the **activity** (`Pool_quarter`, the steward), and the **material** (the pile). Name
        the material after the feature and a reader seeing `SoundPooling,pub:c0de` in a snap will go looking
         for the compartments underneath it and not find them. `-ing` names an activity; a mainkey names a
          thing. **Recommendation: `SoundPile` for the material, and the feature name stays free.**

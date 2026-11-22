@@ -24,6 +24,7 @@ import { test, expect } from 'vitest'
 import { mount } from 'svelte'
 import { TheC } from '../src/lib/Stuff.svelte'
 import Ra from '../src/lib/gen/M/Ra.go'
+import Pool from '../src/lib/gen/M/Pool.go'   // the pool's own methods (Pool_*), split out of Ra.g 2026-09-17
 import Heist from '../src/lib/gen/M/Heist.go'
 import Repli from '../src/lib/gen/N/Repli.go'
 
@@ -37,7 +38,7 @@ async function stub_house() {
         top_House() { return H },
         Radio_trace(_n: any, _m: any) {},
     }
-    for (const Ghost of [Ra, Repli, Heist]) mount(Ghost, { target: document.body, props: { H } })
+    for (const Ghost of [Ra, Pool, Repli, Heist]) mount(Ghost, { target: document.body, props: { H } })
     for (let i = 0; i < 80 && typeof H.Heist_keep_pool_go !== 'function'; i++) await sleep(25)
     return H
 }
@@ -73,7 +74,7 @@ test('THE REACH STORM: browsed husks are not pool candidates — only what a hol
     // the shape that produced 17 refusals out of 18: a described folder's siblings sitting in the mirror.
     for (let i = 0; i < 6; i++) browsed(stock, 'browsed' + i, 'seedfolder')
 
-    const out = H.Ra_pool_sources(w)
+    const out = H.Pool_sources(w)
     expect(out.length).toBe(2)
     expect(out.map((r: any) => r.id).sort()).toEqual(['real1', 'real2'])
     expect(out.every((r: any) => r.from === 'holder')).toBe(true)
@@ -86,7 +87,7 @@ test('a mirror with no stock shelf is skipped without minting one — a read nev
     const w = world()
     const bare = w.i({ Theirs: 1, pub: 'quiet' })
     bare.c.up = w
-    expect(H.Ra_pool_sources(w)).toEqual([])
+    expect(H.Pool_sources(w)).toEqual([])
     expect(bare.o({ stock: 1 }).length).toBe(0)      // probe-first: the draw did not mint a shelf
 })
 

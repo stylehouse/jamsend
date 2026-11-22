@@ -677,8 +677,8 @@ Page_yay_name(w, id):
         let r = (stock && this.Ra_rec_find) ? this.Ra_rec_find(stock, { Record: 1, id: id }) : null
         if (r && r.sc.title) { found = r; break }
     }
-    if (!found && this.Ra_pool_stock && this.Radio_pub) {
-        let shelf = this.Ra_pool_stock(w, this.Radio_pub(w) || 'me')
+    if (!found && this.Pool_stock && this.Radio_pub) {
+        let shelf = this.Pool_stock(w, this.Radio_pub(w) || 'me')
         if (shelf) {
             found = this.Ra_recs(shelf).find((r) => (String(r.sc.id) === id || String(r.sc.of || '') === id) && r.sc.title) || null
         }

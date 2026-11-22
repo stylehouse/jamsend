@@ -318,7 +318,7 @@ export class NodeWormholeNav {
 
     // bin_rm — bin_read's DELETING twin, and the one verb this nav was missing (2026-09-09).  It arrived on
     //  the browser navs with SoundPooling on 2026-09-03 and the parity list at the top of this file — written
-    //   before that — never grew it, so the DAEMON could not delete: `Ra_pool_unfile` guards with
+    //   before that — never grew it, so the DAEMON could not delete: `Pool_unfile` guards with
     //    `typeof nav.bin_rm !== 'function'` and simply says *"this nav has no bin_rm"*, once per path. The
     //     card went, the bytes stayed, and the always-on node's pool grew without bound while its own log
     //      politely explained why. A capability absent from ONE backend is invisible until that backend is

@@ -13,6 +13,7 @@ Waft:Ghost/Everything,desc:READ THIS FIRST — one Waft per area of the program 
   What:the music,desc:Ghost/Music/Ality — Ra Radio Pool Sound Crate Orig — stock cast term — the pool,FromWhat:Waft:Ghost/Music/Ality,ground:Music
     Doc:Ghost/M/Ra.g
     Doc:Ghost/M/Radio.g
+    Doc:Ghost/M/Dial.g
     Doc:src/lib/O/spec/Radio_todo.md
   What:the cave,desc:Ghost/Music/Cave — Heist Heard — the keep the Mag the hand road,FromWhat:Waft:Ghost/Music/Cave,ground:Cave
     Doc:Ghost/M/Heist.g

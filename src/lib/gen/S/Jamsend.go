@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_S_Jamsend(): string { return '9be1c291ec4960dc~g1' },
+    Ghostmeta_Ghost_S_Jamsend(): string { return '06c67db558caf946~g1' },
 
 // Jamsend.g — the music between friends, loaded ON TOP of the friends layer (Swarm.g).  Split out of Swarm.g
 //  2026-11-16 (AtheoryNexus_todo §0.0 E, "Identity drawn together" — the owner: an app-indifferent level, "and the
@@ -25,7 +25,7 @@
 //#region stash — the music pillars of the reload stash (the rest of the stash is Swarm.g's)
 // ── %Pool is the SEVENTH pillar (2026-09-03, SoundPooling) ──────────────────────────────────────
 //  A %Pool compartment is a DECLARATION — "keep this much of this kind of music on this device" — and on a
-//   live tab it homes on the identity (Ra_pool_home), which means it rides the account snap … and a PHONE
+//   live tab it homes on the identity (Pool_home), which means it rides the account snap … and a PHONE
 //    has no folder, so it never writes one.  Without this pillar every pool a phone declares dies at the
 //     next boot: the steward re-derives an empty composition and the circulation stream silently stops on
 //      exactly the device SoundPooling exists for.  Same disease as the crew cert and the standing reach,
@@ -45,7 +45,7 @@ Swarm_restash_pools(ident, from, st0) {
         if (p.sc.share) { e.share = String(p.sc.share) }
         rows.push(e)
     }
-    // the consent rides the pillar too (Ra_pool_consent): a phone that said yes must not be asked again
+    // the consent rides the pillar too (Pool_consent): a phone that said yes must not be asked again
     //  after every reload — and one that never said yes must not wake up pooling.
     let consent = shelf ? shelf.o({ Consent: 1 })[0] : null
     if (!rows.length && !consent) {
@@ -1385,8 +1385,8 @@ async Swarm_share_beat(w, ident) {
     // …and the release sweep holds the bodies those pages name (Heist_keep_beat, owed (a)) — it needs the shelf
     w.c.pooling_shelf = stock
     // …and the holder's cursor wanders my collection for the next pages while anyone is reading them — DETACHED: a meander is
-    //  several directory hops, and this beat has a 600ms busy budget (Ra_pooling_wander_beat guards its own re-entry)
-    if (typeof this.Ra_pooling_wander_beat === 'function') { this.Ra_pooling_wander_beat(w, stock).catch(() => {}) }
+    //  several directory hops, and this beat has a 600ms busy budget (Pool_pooling_wander_beat guards its own re-entry)
+    if (typeof this.Pool_pooling_wander_beat === 'function') { this.Pool_pooling_wander_beat(w, stock).catch(() => {}) }
     // THE AUTO-LEND (GrantBorrowing): while I'm the Captain, every online Cave holds a live loan per friend.
     // A SIBLING TAB RECEIVES, IT DOES NOT CAST (2026-11-12): its shelf IS the primary tab's shelf, and an offer from <prepub>_N
     //  would stand a second mirror of me at every friend (Theirs,pub:<prepub>_N).  So it greets and wants — its own lane — and
@@ -1475,7 +1475,7 @@ async Swarm_share_beat(w, ident) {
         await this.Ra_mag_warm(w, shelf)
         if (!hungry) await this.Ra_restock_beat(w, shelf, 2)
         // the pool reads this friend's Lofi stream: ask for the next pages when its cursor nears the end (Pool.g)
-        if (typeof this.Ra_pooling_want_beat === 'function') { try { await this.Ra_pooling_want_beat(w, rw, shelf, String(home.sc.pub)) } catch (er) {} }
+        if (typeof this.Pool_pooling_want_beat === 'function') { try { await this.Pool_pooling_want_beat(w, rw, shelf, String(home.sc.pub)) } catch (er) {} }
     }
     w.c.beat_split.warm = Date.now() - pmark
     // ── the FULL-LENGTH leg: the radio is playing a FRIEND's record — keep the wire ahead of

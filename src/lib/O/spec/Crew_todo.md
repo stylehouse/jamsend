@@ -451,11 +451,11 @@ The grant-cert core is BUILT + PROVEN (committed `063d790c "Grant:Crew"`): minte
          already wears `pier:` as a property). Owed on top: Charter-as-signed-export not yet wired. (The Crew UI now reads /Crew and
           `Swarm_crew_tidy` prunes — §0.0.)
 3. ✅ **SoundPooling over the crew — FIRST INCREMENT LANDED (2026-09-03, Book `MusuPoolFill` 6/6).**
-    The pool-fill is a booked `%Reach,to:Cave,of:<id>,for:serve` (`Ra_pool_fill_book`), served by the
-     Cave from its OWN library (`Ra_pool_fill_serve` → `Siphon_pull` → `Ra_press` →
+    The pool-fill is a booked `%Reach,to:Cave,of:<id>,for:serve` (`Pool_fill_book`), served by the
+     Cave from its OWN library (`Pool_fill_serve` → `Siphon_pull` → `Ra_press` →
       `Heist_catalog_land(mardir:'pool')` — zero new transport, the Siphonation-proven chain), landed
-       Captain-side off the crew mirror (`Ra_pool_fill_land`), all under one knob-gated tick
-        (`Swarm_reach_pump` → `Ra_pool_fill_pump`, `w.c.reach_on`). Honest refusal stands as
+       Captain-side off the crew mirror (`Pool_fill_land`), all under one knob-gated tick
+        (`Swarm_reach_pump` → `Pool_fill_pump`, `w.c.reach_on`). Honest refusal stands as
          `state:refused,why:not_in_library` on both sides. OWED: the live cross-device BYTE lane (the
           Mag-travels shape — a live fill currently ends Cave-side with the Captain's reach standing
            'arrived' awaiting transport); the booking gesture (owner-gated glass); then
@@ -1426,7 +1426,7 @@ The §0 A½ symptom checks out. `Swarm_share_granted` → `Swarm_pier_live(p,'Mu
 carries `link:1, post:Cave` + `Grant:Crew` and no `Grant:Music`, and the stamp arm fires only for `My<Post>`
 features, so `'Music'` reads **false** **[code]**. Downstream `Swarm_gossip_music` (3714), the share-beat
 offer loop (4534), `Swarm_offer_to` (3951) and `Swarm_ive_got_tally` (3836) all skip the mate → no
-`%Theirs` crate → `Ra_pool_fill_homes` returns `from:null` and the fill reach stands 'arrived' forever
+`%Theirs` crate → `Pool_fill_homes` returns `from:null` and the fill reach stands 'arrived' forever
 (Ra.g:4410) **[code]**. One missing grant explains the whole dead byte lane.
 
 **A** — at `Swarm_hello`'s link arm (2606-2645) mint a second atom beside `crewgrant`, pass it as `myGrant`

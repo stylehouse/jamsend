@@ -200,7 +200,7 @@ export class RemoteWormholeNav {
     }
 
     // bin_rm — bin_read's DELETING twin over the wire, completing the parity this file's header claims
-    //  (2026-09-09).  Without it a remote nav could WRITE a pool it could never sweep: `Ra_pool_unfile`
+    //  (2026-09-09).  Without it a remote nav could WRITE a pool it could never sweep: `Pool_unfile`
     //   probes `typeof nav.bin_rm` and, finding nothing, drops the card and leaves the bytes — the disk
     //    grows and the log calmly explains why, forever.
     //  `false` means the file was not there (a sweep is not an error); an OLD far end that does not know

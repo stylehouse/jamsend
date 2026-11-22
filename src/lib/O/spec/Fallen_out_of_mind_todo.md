@@ -84,7 +84,7 @@ Before anyone starts, the numbers, so the decision rests on facts rather than dr
 |---|---|---|
 | **mint sites** | **1** | `Heist.g:1359` — `rec.sc.husk = 1`, the describe census |
 | **the un-mint** | 1 | `Heist.g:1543` — `delete rec.sc.husk`, where a materialise makes it real |
-| **product readers** | **1** | `Ra.g:1687` — `Ra_pool_sources` skipping browsed husks |
+| **product readers** | **1** | `Ra.g:1687` — `Pool_sources` skipping browsed husks |
 | **committed fixtures carrying a husk `%Record`** | **0** | — |
 
 **Zero fixture blast radius**, which inverts the usual cost shape. 93 snap files match the word `husk` and

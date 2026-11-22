@@ -1562,7 +1562,7 @@ Sounditron_facts(w, ctx):
     try {
         let sident = MH && MH.Swarm_live_self ? MH.Swarm_live_self() : null
         if (sident && MH.Swarm_peering) { f.piers = (MH.Swarm_peering(sident)?.o({ Pier: 1 }) ?? []).length }
-        if (sident && this.Ra_pool_consent_of) { f.pool_consent = this.Ra_pool_consent_of(sident) ? 1 : 0 }
+        if (sident && this.Pool_consent_of) { f.pool_consent = this.Pool_consent_of(sident) ? 1 : 0 }
         // pool_seen — the owner 2026-09-15: "the minicell:Pooling appears after the first Love": consent OR any take
         f.pool_seen = f.pool_consent
         if (hd && !f.pool_seen && this.Heard_mag_find && this.Heard_cards) {
@@ -2751,7 +2751,7 @@ Sounditron_music_why(w):
     if (M.Ra_recs && M.Ra_home_self && M.Radio_pub) own = M.Ra_recs(M.Ra_home_self(w, M.Radio_pub(w) || 'me')).length
     // THE POOL IS OWN MUSIC TOO (2026-11-12, InkRogogo: an empty share folder but 39 playable pool tracks gave up
     //  saying "my own shelf is empty").  The radio dials source:pool, so the pool's records count here.
-    if (!own && M.Ra_recs && M.Ra_pool_shelf_live) { let ps = M.Ra_pool_shelf_live(w); if (ps) own = M.Ra_recs(ps).length }
+    if (!own && M.Ra_recs && M.Pool_shelf_live) { let ps = M.Pool_shelf_live(w); if (ps) own = M.Ra_recs(ps).length }
     if (!friend && !own) return 'nothing to play — no friend preview stood and my own shelf is empty'
     let probe = w.c.audio_probe
     // THE GESTURE TEST COMES FIRST AND IGNORES `s` (2026-08-10).  It used to live INSIDE the
@@ -3550,13 +3550,13 @@ Sounditron_witness(w):
     let self = this.Sounditron_self(w)
     // THE POCKET, SNAP-VISIBLE (2026-09-05).  The camera (e_story_resnap) is the owner's instrument for
     //  "what changed", and it could not see the pool: the stock shelf is dontSnap and the pooling home hangs
-    //   on the Identity outside this Run.  Ra_pocket_mirror keeps one %Pocket cell here — beside Census and
+    //   on the Identity outside this Run.  Pool_pocket_mirror keeps one %Pocket cell here — beside Census and
     //    Audio, the same legibility idiom — absent while nothing is pooled, so a poolless runner's fixtures
     //     never move and the cell's first appearance is itself the first legible change.
-    if (typeof this.Ra_pocket_mirror === 'function') {
+    if (typeof this.Pool_pocket_mirror === 'function') {
         let topP = this.top_House ? this.top_House() : null
         let rwP = (topP && topP.c && topP.c.radio_w) ? topP.c.radio_w : w
-        try { this.Ra_pocket_mirror(rwP, w) } catch (er) {}
+        try { this.Pool_pocket_mirror(rwP, w) } catch (er) {}
     }
     // the meander's finds mint HERE (Atime; the wander itself was detached): the track name is
     //  the mainkey VALUE so a pane reads as the music, the directory a quiet facet.

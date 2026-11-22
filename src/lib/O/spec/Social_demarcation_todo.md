@@ -907,7 +907,7 @@ Each of these needs a person, because each is a decision about what is TRUE rath
      mainkey for the scratch catalog · keep `%Record` with mandatory `total`).
 4. **Invite-as-rendezvous** (§8.10, `Crew_todo §6`) — the weld is ONE token field (`to`); the ceremony's own
     Book is green again so it is safe ground. Design first: consent must not become a third ask.
-5. ~~**`Ra_pool_fill_homes`** picks the Cave with no liveness~~ — **DONE 2026-09-08 night, and it moved NO
+5. ~~**`Pool_fill_homes`** picks the Cave with no liveness~~ — **DONE 2026-09-08 night, and it moved NO
     fixture.** `Swarm_body_pick` / `Swarm_body_for` take an optional clock; given one they prefer a `%Body`
      we have actually HEARD from. The signal already existed — `%Body.heard` is stamped on every inbound
       sibling frame (`Swarm.g:1469`) — and nothing had ever read it. This is the precise line §1 is about.
@@ -975,7 +975,7 @@ Crew,soul:eed831f1…
   mate:631300e8…                     ← still crew
 ```
 
-`Ra_pool_fill_homes` asks `Swarm_body_for(ident,'Cave')` for the crew Cave and draws circulation from
+`Pool_fill_homes` asks `Swarm_body_for(ident,'Cave')` for the crew Cave and draws circulation from
  it. eed's Cave was a browser window closed several sessions earlier. So every want, every reach and
   every `ws SEND` went to a ghost — six reaches still `dispatched` from 12:11 the previous night —
    while the daemon (alive, 40 records, Music granted both ways, a Pier on both sides) was never
@@ -1140,7 +1140,7 @@ First run against the daemon (2026-09-07): **3 piers, 3 kept, 0 retired** — An
    granted Music, and it does not. The safety direction is the one that matters — the new predicate retires
     nobody the old reading kept, so the door cannot drop a live friend.
 ⚠ Worth an owner's eye, surfaced by the census and not previously noticed: **the daemon holds eed as a
- Music FRIEND with its Crew grant revoked.** `Ra_pool_sources`'s `crewish()` therefore ranks eed as a
+ Music FRIEND with its Crew grant revoked.** `Pool_sources`'s `crewish()` therefore ranks eed as a
   friend, not crew — which is a live input to pool candidate ranking and to "a Cave pools by default".
 
 **GATED, without a runner — `scripts/MembershipDoor.spec.ts`, 7/7 green.** The door is pure logic over
@@ -1236,7 +1236,7 @@ The substrate offers four things upward. Apps consume all four, mostly by reachi
 SP owns **no transport**. It rides Repli twice, both times *through Heist*:
 
 - **catalog** — `Ra_offer_stock` ships each Mag as a husk fragment → `Repli_merge` dedups far-side →
-   mints the `%Theirs` mirror that `Ra_pool_sources` draws candidates from.
+   mints the `%Theirs` mirror that `Pool_sources` draws candidates from.
 - **bytes** — `%Heist,into:pool` → `Heist_keep_step` → `Repli_register_caster`/`_rx` → chunk wants.
 
 This is the intended shape ("no second lane") and it is why a Pier-level or presence-level fault
@@ -1267,9 +1267,9 @@ Each of these currently treats a retired Pier as a peer:
 - **`Swarm_boast_floor` / `ive_got`** — boasts a collection at peers who revoked.
 - **the share beat's offer loop** — gated on `Swarm_pier_live(p,'Music')`, so this one is **correct**;
    it is the model for the rest.
-- **`Ra_pool_sources`** — reads `%Theirs` mirrors, which are minted from offers; inherits whatever
+- **`Pool_sources`** — reads `%Theirs` mirrors, which are minted from offers; inherits whatever
    membership decided upstream.
-- **`Ra_pool_fill_homes`** — `Swarm_body_for(ident,'Cave')`, the crew Cave. **No liveness check at
+- **`Pool_fill_homes`** — `Swarm_body_for(ident,'Cave')`, the crew Cave. **No liveness check at
    all** — this is the one that cost two days.
 - **Reach addressing** — `Swarm_reach_addr` resolves a role or an address with no liveness question.
 
@@ -1304,7 +1304,7 @@ Two vocabularies face each other across one frontier. The LEFT army knows *who m
    Heist_materialise_one ....... mints .........▶ keep-id record       ◄── THE TWIN BUG LIVED HERE
    Repli_find_record ........... resolves ......▶ keep-id (husk|full)  ◄── THE SILENT SERVE LIVED HERE
    w.c.rummage_libs (APP state)  lifetime ruled by ▶ reload / era      (a SOCIAL event wipes app memory)
-   Ra_pool_fill_homes .......... picks .........▶ Body,post:Cave       (app booking reaches for a device)
+   Pool_fill_homes .......... picks .........▶ Body,post:Cave       (app booking reaches for a device)
 ```
 
 **Five places the treaty leaks** — each one a spot where an app decision cannot be made without a
@@ -1316,7 +1316,7 @@ Two vocabularies face each other across one frontier. The LEFT army knows *who m
 2. **`keep-id`** folds a social fact (`pub`) into an app identity (`sha256(pub|base|path)`). The id a
     track is pulled by is half-social by construction.
 3. **`Repli_serve_want`** reaches into `Grant`/pier (social) *mid-serve*, on every chunk want.
-4. **`Ra_pool_fill_homes`** picks the crew Cave — a social body — with no liveness question. This is the
+4. **`Pool_fill_homes`** picks the crew Cave — a social body — with no liveness question. This is the
     one that cost two days.
 5. **A pick's binding** (`blag {re:seed}` vs `wire {id}`) depends on whether a *real describe* ran —
     a live/social precondition. Get it wrong and the pull chases the opus preview forever (the 52/54
@@ -1479,7 +1479,7 @@ Today: `booked → dispatched → serving → arrived → landed`, plus `refused
    in a snap exactly like a reach to a peer that is merely slow.
 
 → **Owed:** on dispatch, if the target resolves to no live pier and no crew body, mark
-   `state:dead, why:'no such body any more'`. It is already the shape `Ra_pool_fill_land` uses for its
+   `state:dead, why:'no such body any more'`. It is already the shape `Pool_fill_land` uses for its
     other misses (`why` stamped on the row, said once). eed has six rows that want this right now.
 
 ### 4.2 `since`, and timestamping generally

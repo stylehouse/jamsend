@@ -11,7 +11,7 @@ import { APP_DATA_DIR } from "$lib/app_data_dir"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Heist(): string { return '93b4ed0b2ded0ee4~g1' },
+    Ghostmeta_Ghost_M_Heist(): string { return '2026d450d2a62409~g1' },
 
 // Heist.g — the HEIST engine: %Caper,at:<pier> — the rsync job creator over Repli (Radio_todo §0
 //  2026-07-11 + §10 rung 1).  The rest of Radio+Piracy points MUSIC at a listener; the heist points
@@ -368,8 +368,8 @@ Heist_xfer_breach(rec, reason, job) {
         row.c.up = job
         // A GIVE-UP MUST END IN A REMEMBERED STATE (2026-09-12, SoundPooling_todo §0 "always gets up again? no").
         //  For a POOL keep the "re-rummage re-mints it" road re-armed itself forever (breach #124, a landing every
-        //   five seconds): the reach that booked it stood 'arrived', so Ra_pool_fill_land minted a fresh keep each
-        //    pass.  Refuse that reach — terminal, so Ra_pool_fill_wants skips it — with the reason on its row; the
+        //   five seconds): the reach that booked it stood 'arrived', so Pool_fill_land minted a fresh keep each
+        //    pass.  Refuse that reach — terminal, so Pool_fill_wants skips it — with the reason on its row; the
         //     next sit-down's goal may still name the track, but nobody re-books a refused holder for it.
         try {
             let keep = job.c && job.c.keep ? job.c.keep : null
@@ -1180,7 +1180,7 @@ async Heist_catalog_land(nav, mardir, job, own_lib, mir, rec, rel, size, held) {
         //    start 1-2 thirds of the way".  Opening at 0:00 needs the %Prehead/hseq run in FRONT of the
         //     offer, and if the source already holds a whole one, this is the free moment to take it.
         //  Almost always a no-op at landing time (the source's head is fetched lazily, so it usually is
-        //   not there yet) — Ra_pool_heads_heal is what actually asks for it and carries it later.  This
+        //   not there yet) — Pool_heads_heal is what actually asks for it and carries it later.  This
         //    call exists so the ONE case where it IS already in hand costs nothing extra.  Declines a
         //     lofi|grade rendition itself, exactly like the preview carry above.
         if (typeof this.Ra_rec_heads_carry === 'function') { this.Ra_rec_heads_carry(card, rec) }
@@ -1889,7 +1889,7 @@ async Heist_rummage_folder(w, nav, me, seed, hintPath, hintBase) {
         card = await this.Ra_stock_peek(nav, hit.name)
         how = 'radiostock'
     } else if (hintPath && this.Heist_want_path_ok(hintPath) && this.Heist_keep_id(me, hintBase || '', hintPath) === String(seed)) {
-        // A POOLING WANDER CARD (Ra_pooling_cursor_picks): I named it by its keep id off a wander, never stocked it.  The id
+        // A POOLING WANDER CARD (Pool_pooling_cursor_picks): I named it by its keep id off a wander, never stocked it.  The id
         //  re-derives from (me, base, path), which certifies the path is mine to describe — the same equation the want side uses.
         card = { path: String(hintPath), base: String(hintBase || '') }
         how = 'wander path'
@@ -1897,7 +1897,7 @@ async Heist_rummage_folder(w, nav, me, seed, hintPath, hintBase) {
     if (!card || !card.path) { card = this.Heist_seed_card_live(w, me, seed); if (card) { how = card.base === 'pool' ? 'pool shelf' : 'live shelf' } }
     // A PATH THE ASKER REMEMBERED for an id that is not path-derived (a stock content id — the pool copy's came_path, landed from MY
     //  served record): no equation certifies it, so the census below must find the file itself, or nothing is answered
-    // …or the remembered path sits in my POOL on disk, uncatalogued (a reload empties the pool shelf until Ra_pool_resurrect catches up)
+    // …or the remembered path sits in my POOL on disk, uncatalogued (a reload empties the pool shelf until Pool_resurrect catches up)
     if ((!card || !card.path) && hintPath && this.Heist_want_path_ok(hintPath) && nav.dir_at) {
         let hp = String(hintPath).split('/').filter(Boolean)
         let nm = hp.pop()
@@ -1968,7 +1968,7 @@ Heist_seed_card_live(w, me, seed) {
     if (!stock) return null
     let rec = this.Ra_rec_find(stock, { Record: 1, id: String(seed) })
     if (rec && rec.sc.path && !rec.sc.husk) return { path: String(rec.sc.path), base: String(rec.sc.base || '') }
-    for (const c of (this.Ra_pooling_cards ? this.Ra_pooling_cards(stock) : [])) {
+    for (const c of (this.Pool_pooling_cards ? this.Pool_pooling_cards(stock) : [])) {
         if (String(c.sc.Card) !== String(seed) || !c.sc.path) continue
         if (this.Heist_keep_id(me, String(c.sc.base || ''), String(c.sc.path)) !== String(seed)) continue
         return { path: String(c.sc.path), base: String(c.sc.base || '') }
@@ -1976,7 +1976,7 @@ Heist_seed_card_live(w, me, seed) {
     // …AND MY POOL (2026-11-12, c58b's ♥ on "Groove G": Vingas only ever POOLED it, from Grav, then lent it to c58b's pool — so c58b's
     //  copy says came_from:Vingas, and Vingas looked only in its music folder and answered nothing, every 4s).  A pooled copy wears the
     //   original's id (or names it in `of:`) and its bytes sit at pool/<path> on this device: describe that, a one-track folder.
-    let pshelf = this.Ra_pool_shelf_live ? this.Ra_pool_shelf_live(rw) : null
+    let pshelf = this.Pool_shelf_live ? this.Pool_shelf_live(rw) : null
     if (pshelf) {
         let prec = this.Ra_rec_find(pshelf, { Record: 1, id: String(seed) }) || this.Ra_recs(pshelf).find((r) => String(r.sc.of || '') === String(seed))
         let files = rw && rw.c ? rw.c.pool_files : null
@@ -2422,7 +2422,7 @@ async Heist_keep_beat(w, ident) {
         // PAGED LOFIS ARE HELD (SoundPooling_todo §0.a.7 owed (a)): a lofi whose card is on one of my Pooling pages is about to be
         //  asked for again by the next reader of that page, so release-after-serve would buy a re-transcode per sink.  Collected
         //   here instead of released, then kept newest page first within the pooling budget; the rest release as before.
-        let pool_rank = (this.Ra_pooling_hold_ids && w.c.pooling_shelf) ? this.Ra_pooling_hold_ids(w.c.pooling_shelf) : {}
+        let pool_rank = (this.Pool_pooling_hold_ids && w.c.pooling_shelf) ? this.Pool_pooling_hold_ids(w.c.pooling_shelf) : {}
         let pool_cands = []
         for (const rl of w.c.rummage_libs) {
             if (rl && rl.c && (now - (rl.c.born || now)) < LIB_TTL) {
@@ -2479,7 +2479,7 @@ async Heist_keep_beat(w, ident) {
         // the paged holds: newest page first, while they fit the pooling budget; a body that doesn't fit releases now
         if (pool_cands.length) {
             pool_cands.sort((a, b) => (+a.c.pool_rank) - (+b.c.pool_rank))
-            let cap = this.Ra_pooling_hold_cap ? this.Ra_pooling_hold_cap(w) : 0
+            let cap = this.Pool_pooling_hold_cap ? this.Pool_pooling_hold_cap(w) : 0
             let pool_bytes = 0
             let kept = 0
             for (const rec of pool_cands) {
@@ -4972,7 +4972,7 @@ async Heist_haul_wipe(w, dir) {
 //  reading "282 tracks kept" after a day of breach re-landings: "delete everything it thinks it has done to
 //   start over").  Wipes the LEDGERS and the SCAFFOLDING, never the music: the Newlyadded berths (library
 //    and pool), every %Heist keep in the shop (Heist_keep_cancel, the proper abandon), the durable Heists
-//     berth those keeps re-hydrate from, and the pool's copies (Ra_pool_off — cards and files), then re-says
+//     berth those keeps re-hydrate from, and the pool's copies (Pool_off — cards and files), then re-says
 //      the same pool yes so the fill starts again clean.  Reachable as `runner_ask poke Heist_start_over`.
 async Heist_start_over(w) {
     let M = this.top_House ? this.top_House() : null
@@ -5003,11 +5003,11 @@ async Heist_start_over(w) {
     for (const r of this.Ra_recs(own).slice()) {
         if (r.sc.of || r.sc.grade) { try { await this.Ra_rec_drop(own, String(r.sc.id)) } catch (er) {} out.strays = out.strays + 1 }
     }
-    if (this.Ra_pool_consent && this.Ra_pool_consent(rw)) {
-        let mb = this.Ra_pool_budget(rw)
-        let who = this.Ra_pool_who(rw)
-        try { out.pool = await this.Ra_pool_off(rw) } catch (er) { console.log('🧹⚠ start over: pool off — ' + String(er).slice(0, 80)) }
-        if (mb > 0) { this.Ra_pool_start(rw, mb, Math.floor(Date.now() / 1000), who) }
+    if (this.Pool_consent && this.Pool_consent(rw)) {
+        let mb = this.Pool_budget(rw)
+        let who = this.Pool_who(rw)
+        try { out.pool = await this.Pool_off(rw) } catch (er) { console.log('🧹⚠ start over: pool off — ' + String(er).slice(0, 80)) }
+        if (mb > 0) { this.Pool_start(rw, mb, Math.floor(Date.now() / 1000), who) }
     }
     if (typeof this.Heist_haul_refresh === 'function') { try { this.Heist_haul_refresh(rw) } catch (er) {} }
     rw.bump()

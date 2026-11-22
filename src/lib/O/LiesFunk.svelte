@@ -3680,12 +3680,12 @@ await M.eatfunc({
                         // the pool REPORT (2026-09-05): a pure read that prints what decides whether a pooled
                         //  track can play — cards vs files on disk vs previews vs standing reaches.  Moves
                         //   nothing, seals nothing; the same console block the dial prints when the pool is dry.
-                        Ra_pool_report: 'w',
+                        Pool_report: 'w',
                         // let a body take itself out of circulation entirely (2026-09-06): a headless
                         //  machine that can never listen has no taste to curate a pool with.
-                        Ra_pool_excuse: 'w',
-                        // the pool's liked half on|off (2026-11-11, Ra_pool_liked_set): Yays kept for a month
-                        Ra_pool_liked_toggle: 'w',
+                        Pool_excuse: 'w',
+                        // the pool's liked half on|off (2026-11-11, Pool_liked_set): Yays kept for a month
+                        Pool_liked_toggle: 'w',
                         // FORGET EVERYTHING THE HEIST MACHINE THINKS IT HAS DONE (2026-09-12): ledgers, keeps, pool
                         //  copies — never the music.  A human-pressable reset for a polluted Haul.
                         Heist_start_over: 'w',
@@ -3746,7 +3746,7 @@ await M.eatfunc({
                 } else { ok = false; result = { error: `unknown op ${op} — not in the chain, and no loaded ghost registers it as a verb (the owner may not be loaded here — ghost_load it; \`runner_ask verbs\` lists what this tab has)` } }
             } catch (e) {
                 // the first two frames of the stack ride along: a bare `reading 'sc'` from a poke names
-                //  nothing (Ra_pool_report's arg-shape bug sat a week behind one), and the CLI is the
+                //  nothing (Pool_report's arg-shape bug sat a week behind one), and the CLI is the
                 //   only eye a headless tab has.
                 const st = String((e as Error).stack || '').split('\n').slice(1, 3).map((l) => l.trim()).join(' < ')
                 ok = false; result = { error: String((e as Error).message) + (st ? ` @ ${st}` : '') }

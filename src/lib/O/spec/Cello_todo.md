@@ -144,7 +144,7 @@ ONE pure function, no world reads inside it, fed by DECLARED FACTS gathered once
 | `piers` | `Swarm_peering(self).o({Pier})`.length |
 | `keeps`, `setups`, `pin` | shop `%Heist` minus `into:'pool'` |
 | `hauls_fresh` | newlyadded ledger <24h |
-| `pool_consent` | `Ra_pool_consent_of(self)` |
+| `pool_consent` | `Pool_consent_of(self)` |
 | `focus`, `focused_keep` | `Sounditron_focus_get` |
 | `amiss`, `show_diag` | Supervisor row, w.c |
 | `link` = none / surfaced / live | Swarm_link_fresh / _active |

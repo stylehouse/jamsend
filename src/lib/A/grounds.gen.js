@@ -93,6 +93,10 @@ export const GROUNDS = {
    "Ghost/M/Orig.g",
    "Ghost/M/Pool.g",
    "Ghost/M/Radio.g",
+   "Ghost/M/Dial.g",
+   "Ghost/M/Playhead.g",
+   "Ghost/M/Stoker.g",
+   "Ghost/M/Riffle.g",
    "Ghost/M/Sound.g",
    "Ghost/M/Crate.g"
   ]
@@ -235,6 +239,10 @@ export const GROUNDS = {
    "Ghost/M/Orig.g",
    "Ghost/M/Pool.g",
    "Ghost/M/Radio.g",
+   "Ghost/M/Dial.g",
+   "Ghost/M/Playhead.g",
+   "Ghost/M/Stoker.g",
+   "Ghost/M/Riffle.g",
    "Ghost/M/Sound.g",
    "Ghost/M/Crate.g"
   ],

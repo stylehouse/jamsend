@@ -63,18 +63,15 @@
 ### Pool (`Ghost/M/Pool.g`): SoundPooling: keep what played, lofi, and circulate it
 - **Front door:** `SoundPooling_todo.md`; how it straddles the two roads music moves by is `Radio_todo.md` §0.f.
 - **Debt: the card list and the files can disagree.**  Pooled tracks are entries in a list (the shelf) and files in `pool/`.
-   Each side heals the other: `Ra_pool_resurrect` adopts files with no card, the husk check drops cards with no file, and
+   Each side heals the other: `Pool_resurrect` adopts files with no card, the husk check drops cards with no file, and
     `w.c.pool_evicted` stops the two from undoing each other.  Every one of those exists because the two homes drift.
-- **Debt:** a missing preview is re-encoded from the whole file (`Ra_pool_previews_heal`), which takes seconds.  The pool Next
+- **Debt:** a missing preview is re-encoded from the whole file (`Pool_previews_heal`), which takes seconds.  The pool Next
    no longer waits on it when a replay is available (2026-11-16), but the encode still runs in the background.
 - **Owed (small):** a same-name landing skip; `base:'pool'`/`came_base` on pooled cards; the PoolFace zoom CSS (awaiting the owner).
 
-### Radio, RadioPage, Ra, Crate, Heard, Sound, Orig (`Ghost/M/`)
-- **Front door:** `Radio_todo.md` §0 (§0.d has every `Ghost/M` ghost in one sentence).
-- **Debt: the dial's rules are moving.**  The chooser's rules are moving out of RadioFace into `Dial_decide` (Atheory,
-   2026-11-19).  Older Radio.go bodies are kept as a fallback in the face until every tab runs the new one.
-- **Murk:** the file road (`Radio_file_*`) and the chunk road both play pooled tracks.  Which one a track takes, and why,
-   is spread over Radio.g's comments.
+### Radio (Radio, Playhead, Dial, Stoker, Riffle), RadioPage, Ra, Crate, Heard, Sound, Orig (`Ghost/M/`)
+- **Front door:** `Radio_todo.md` §0 (§0.d has every `Ghost/M` ghost in one sentence; §0.t is the 2026-11-22 tidy).
+- **Debt:** comments are ~40% of the radio family, much of it the story of past fixes; trimming it into `Radio_todo` is owed.
 - Otherwise unsurveyed.
 
 ### Heist (`Ghost/M/Heist.g`): ♥ → the whole album on disk

@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Heard(): string { return 'ea008bf0750c3836~g1' },
+    Ghostmeta_Ghost_M_Heard(): string { return 'c82f76ba2bdb141d~g1' },
 
 // Heard.g — THE HEARD MAG: what I heard, of whom, and what I took (Radio_circuit_todo.md).
 //  One Mag under my own identity — `%Mag:heard,pub:<me>` — holding one `%Card,id,pub` per track the
@@ -246,7 +246,7 @@ Heard_road_promote(w, mag, card) {
 },
 // Heard_pool_take — THE MACHINE'S OWN PRESS (rung 4): a pool fetch is a decision too, just not a human
 //  one — it deserves the SAME Card the heist reads from (Heard_clone_beat copies its listing + verdict
-//   up exactly as for a ♥, so a fetch failure becomes a real, re-askable memory — Ra_pool_fill_wants'
+//   up exactly as for a ♥, so a fetch failure becomes a real, re-askable memory — Pool_fill_wants'
 //    `landing_failed_at` check), on the MACHINE's page so nothing mistakes it for a sitting.  Idempotent
 //     by (id, pub), like Heard_take; a re-press (the SAME track pooled again after a prior verdict)
 //      re-arms exactly like a human re-press does (Heard_react_at floors past whatever's already there).
@@ -699,7 +699,7 @@ Heard_drop(w, me, card) {
     return 1
 },
 // Heard_barred_ids — {id:1} for every track whose CURRENT reaction is Nay or Meh, mine or any sibling's
-//  (rung 3): the pool's exclusion set, read once per steward pass (Ra_quarter).  Ids are ORIGINALS, the
+//  (rung 3): the pool's exclusion set, read once per steward pass (Pool_quarter).  Ids are ORIGINALS, the
 //   Mag's own id-space.
 Heard_barred_ids(w, me) {
     let out = {}
@@ -1036,7 +1036,7 @@ Heard_set(w, me) {
 //#endregion
 
 // Heard_tally — WHAT THIS LISTENER'S HISTORY SAYS ABOUT EACH TRACK, as id → {score, why, …}.  The pool
-//  steward's taste input (Ra_quarter_tally delegates here).  It read a %Jam ledger of %Spin/%Like/%Grab
+//  steward's taste input (Pool_quarter_tally delegates here).  It read a %Jam ledger of %Spin/%Like/%Grab
 //   rows until 2026-09-04 and scored Like 3 · Grab 2 · Spin 1; the same three signals live on the Card now
 //    and keep the same weights, with one deliberate change:
 //      the heart, CURRENTLY the reaction (Heard_reaction) → 3   — a decision outranks exposure, as before
@@ -1160,7 +1160,7 @@ Heard_holders(w, me) {
 },
 // Heard_pool_holds — is this id one of my pool copies (by id, or a lofi copy's of)?
 Heard_pool_holds(w, me, id) {
-    let shelf = this.Ra_pool_stock ? this.Ra_pool_stock(w, me) : null
+    let shelf = this.Pool_stock ? this.Pool_stock(w, me) : null
     if (!shelf || !id) { return 0 }
     return (this.Ra_rec_find(shelf, { Record: 1, id: id }) || this.Ra_rec_find(shelf, { Record: 1, of: id })) ? 1 : 0
 },
@@ -1593,12 +1593,12 @@ async Heard_haul_beat(w, rw, me, nav, shop, ident) {
             //  pool copy remembered (came_path), seeds the keep the way a pool fill does — the holder self-certifies the id from the path
             let seedp = null
             if (!rec) {
-                let pcard = this.Ra_pooling_card_of ? this.Ra_pooling_card_of(rw, row.pub, id) : null
+                let pcard = this.Pool_pooling_card_of ? this.Pool_pooling_card_of(rw, row.pub, id) : null
                 if (pcard && pcard.sc.path) { seedp = { path: String(pcard.sc.path), base: String(pcard.sc.base || '') } }
                 else if (card.sc.came_path) { seedp = { path: String(card.sc.came_path), base: String(card.sc.came_base || '') } }
                 else {
                     // the pool copy remembers it even when the ♥ was pressed before it did (a re-pool stamps came_path afresh)
-                    let pshelf = this.Ra_pool_stock ? this.Ra_pool_stock(rw, me) : null
+                    let pshelf = this.Pool_stock ? this.Pool_stock(rw, me) : null
                     let prec = pshelf ? (this.Ra_rec_find(pshelf, { Record: 1, of: id }) || this.Ra_rec_find(pshelf, { Record: 1, id: id })) : null
                     if (prec && prec.sc.came_path) { seedp = { path: String(prec.sc.came_path), base: String(prec.sc.came_base || '') } }
                     // …and a copy landed before came_path existed still wears THEIR relative path (lofi-renamed .ogg): a loose hint, the

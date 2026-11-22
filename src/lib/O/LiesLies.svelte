@@ -70,7 +70,11 @@
         'Ghost/M/Heist.g',              // the heist engine — %Caper,at:<pier> moves ORIGINAL file bytes over Repli straight into the collection (newlyadded probation, catalog-identity dedup)
         'Ghost/M/Heard.g',              // the HEARD MAG — %Mag:heard,pub:<me> > %Cloud,page > %Card,id,pub: what I heard of whom (oblique) and what I took (♥); the heist is a query over it (replaced Jam.g, 2026-09-04)
         'Ghost/M/Orig.g',               // the %Original / grade-dispatch layer — the ogg128 export writes a real RFC-7845 Ogg/Opus container BACK (phone-sync ships .ogg) + its structural reader
-        'Ghost/M/Radio.g',              // the RADIO — continuous listening: dial → stream-decode → AudioContext timeline → auto-advance; the %Radio face the glass mounts RadioFace on
+        'Ghost/M/Radio.g',              // the RADIO — the %Radio face the glass mounts RadioFace on, its controls, the lockscreen card
+        'Ghost/M/Playhead.g',           // …what is playing — the pump: stream-decode → AudioContext timeline → auto-advance, and the file road
+        'Ghost/M/Dial.g',               // …what plays next — sources, the dial, Dial_decide, the lineup
+        'Ghost/M/Stoker.g',             // …provisioning on any host — the stoker's tour, the listeners' cursor
+        'Ghost/M/Riffle.g',             // …the display deck
         // Test recipes are `<Name>Testing.g` (owner ruling 2026-09-09; src/lib/L/testing.ts is the one
         //  predicate every face styles them by).  Book NAMES did not move with the files — a Book is
         //   named by its recipe do_fn, so e.g. `Radiation` fixtures under wormhole/Story/ stand.

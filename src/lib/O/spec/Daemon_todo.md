@@ -21,7 +21,7 @@ A node daemon that boots the whole jamsend machine headless and stays up: a stab
  retry/tries); the probe's "inside:" now names `drain_inbound` and `frame <type> seq ← from`; ffmpeg job lines carry their
   window (`encode @from+secs`); the app's 🎬 ◈⚠ 🧱 👁 ⏳⚠ 🏊 🛰⚠ console lines are teed into run.log (they were stdout only).
 **Done — no more head runs.**  ~80 of 84 encodes after a boot were head runs (`@0+N`, Ra_head_ensure): every friend tab asked
- its holder for the head of every mirror record (Ra_restock_beat) and pool card (Ra_pool_heads_heal), heads live on `.c` so a
+ its holder for the head of every mirror record (Ra_restock_beat) and pool card (Pool_heads_heal), heads live on `.c` so a
   restart lost them all, yet Radio_hbase only plays one after a play-to-the-end.  Owner: "we don't need to generate them, we have
    radiostock cached to fit that role".  `Ra_heads_on()` (top House `c.ra_heads`, default OFF) gates the ensure and both asks;
     Repli_serve_head answers a miss so an older tab doesn't park.  A track now opens where its radiostock does.  After: 4 encodes
@@ -156,8 +156,8 @@ The owner wants an API "that Cluster_trust'd users can engage with … http or e
    the digger tours every ~90s and lands ~1.2 new records (run.log: 756 tours, got=938; `shelf=40↔42`), so
     every pier mirrors the churn (`Musica_stand` recasts on census change, Heist.g:5396) and restocks each
      newcomer's preview + head run (~1–2 MB) — ≈20 KB/s, forever, for a listener whose pool is already full.
-- The same roll is the pool's `evicted 1 · deferred 1` every minute: `Ra_pool_sources` is every `%Theirs`
-   mirror, so when a record leaves the daemon's shelf it leaves the pool's goal and `Ra_quarter_diff` evicts
+- The same roll is the pool's `evicted 1 · deferred 1` every minute: `Pool_sources` is every `%Theirs`
+   mirror, so when a record leaves the daemon's shelf it leaves the pool's goal and `Pool_quarter_diff` evicts
     the lofi copy — the client's cache follows the server's random walk instead of holding what it has.
 - `(re×157)` on `Erge Chokka` = 157 retransmits of pages the sink already held (`x.serves[].re`, main.ts:700):
    the client re-asks what it has; nothing on the serve side says no.
@@ -168,7 +168,7 @@ The owner wants an API "that Cluster_trust'd users can engage with … http or e
 |---|---|---|---|---|
 | `%Preview`/`%Stream` Opus 2s chunks (Ra_chunk_*) | holder, once: browser `Orig_ogg_encode` (WebCodecs) / daemon `encode_opus_window` (ffmpeg.ts); cached in radiostock (`Ra_stock_gc_cap` 100 files) | CLIENT — `Ra_restock_beat` over the whole mirror; `Repli_want_next` per page | `repli_page`=2 pages/ask · per-key 4s · `HEAD_ASK_CAP` 4/beat · `Repli_missed_hot` · serve: `repli_serve_parked_budget` (OFF) · `heist_selfclock`/`heist_window` (OFF) | one ffmpeg encode, then reads |
 | head run `%Prehead,hseq` (0:00 → pv_off) | same | CLIENT — same beat | same; NOT in `live` | reads |
-| pool lofi file (Vorbis ~4 MB, `Orig_ogg_from_source` → `nat.ogg`, ra_native.ts) | holder, PER ASK: `Ra_pool_fill_serve` → `Siphon_pull` transcodes into its own pool then serves via the `%Heist,into:pool` chunk lane | CLIENT — `Ra_quarter_goal_pools` random draw over `Ra_pool_sources` (every mirror); booked `Swarm_reach_book` | booker: 3 fills/pass, `reach_cap` 32 total, K=3 pulls; serve: NONE (every `serving` reach is pressed) | a full ffmpeg transcode + write per pull |
+| pool lofi file (Vorbis ~4 MB, `Orig_ogg_from_source` → `nat.ogg`, ra_native.ts) | holder, PER ASK: `Pool_fill_serve` → `Siphon_pull` transcodes into its own pool then serves via the `%Heist,into:pool` chunk lane | CLIENT — `Pool_quarter_goal_pools` random draw over `Pool_sources` (every mirror); booked `Swarm_reach_book` | booker: 3 fills/pass, `reach_cap` 32 total, K=3 pulls; serve: NONE (every `serving` reach is pressed) | a full ffmpeg transcode + write per pull |
 | the catalog (`%Mag:Musica` recast) | — | SERVER — `Musica_stand` on census change | change-gated on the id set | lines only |
 
 **The three leeway holes:** (1) the client picks freely over the whole mirror and re-asks what it holds — the
@@ -187,18 +187,18 @@ The owner wants an API "that Cluster_trust'd users can engage with … http or e
 | `%Hydrant%io,enc_per_min,kb_per_min,per_tap_kb` | scalars on the hydrant | the budgets; a spout opens only inside them |
 | `%Meh,id` / `%Nay,id` on `Mag:heard` (client) | the listener's ledger | early skip / no — never offered to that pool; sent as the ask's exclude list |
 
-Edges: the pool's `Ra_quarter_goal_pools` 'random' draw reads `%Spout` rows instead of the whole mirror
- (`Ra_pool_sources` becomes "who has an open hydrant"); `Swarm_reach_book` is gated by the holder's
+Edges: the pool's `Pool_quarter_goal_pools` 'random' draw reads `%Spout` rows instead of the whole mirror
+ (`Pool_sources` becomes "who has an open hydrant"); `Swarm_reach_book` is gated by the holder's
   `%Tap` (a booking storm or a re-ask of a landed id gets `refused,why:tap` instead of a slot — the 09-12
-   `reach cap reached (32)` wall becomes a per-pier answer); `Ra_pool_fill_serve` presses only open spouts,
+   `reach cap reached (32)` wall becomes a per-pier answer); `Pool_fill_serve` presses only open spouts,
     inside `%io`; the Stoker's roll and `Ra_restock_beat` are untouched for Radio but a listener whose pool
-     is at cap stops following the roll (hold what you have; `Ra_quarter_diff` evicts by love/meh/age, not by
+     is at cap stops following the roll (hold what you have; `Pool_quarter_diff` evicts by love/meh/age, not by
       "left the mirror"). Stays client-side: consent, budget, share, the draw ORDER (hash), the Nay/Meh ledger.
  Rota ≠ tracking: a spout names a track and an hour, never who drew it; the `%Tap` meter is the holder's
   private ledger and is not replicated.
 
 Next: (a) stamp `x.serves` from `Repli_serve_head` too so `live` tells the truth; (b) "at cap, hold" in
- `Ra_quarter_diff` (one line, the biggest saving); (c) the `%Tap` refusal on re-asks of landed ids; then the
+ `Pool_quarter_diff` (one line, the biggest saving); (c) the `%Tap` refusal on re-asks of landed ids; then the
   hydrant proper. Owner 2026-09-15: *"conserve disk IO … a bit of DDoS protection"*, *"avoid SPing anything
    the user skipped early on … a %Meh signal"*.
 

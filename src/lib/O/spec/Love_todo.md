@@ -64,14 +64,14 @@ The front door for the road a person meets most: press ♥ on a track, and the m
 - **DONE 2026-09-15 (afternoon):** the reactions — `Heard_nay` / `Heard_meh` / `Heard_barred_ids` (Heard.g REACTIONS
    region); `Radio_nay` + a 👎 beside ♥ in RadioFace (shown for pooled tracks too — the ♥ used to hide behind
     `{#if face.by}`); the long-press sheet and road chip are GONE; an early skip (<20s, `Radio_meh_ms`) writes
-     `meh`; the steward's draw skips barred ids (`Ra_quarter_goal_pools` 6th arg). **No unlove anywhere:**
+     `meh`; the steward's draw skips barred ids (`Pool_quarter_goal_pools` 6th arg). **No unlove anywhere:**
       `Heard_take` re-affirms on a re-press (strips nay/meh + verdicts), `Heard_unwant`/`Heard_thumb` deleted,
        `Radio_like` always takes. MusuHeard's toggle step now swears "there is no unlove — … reactions not
         toggles"; its row flags changed, so the fixture diffs on dige until the owner re-swears it.
-       Pool: the roll is budgeted (`Ra_quarter_roll`, one displacement per `Ra_pool_roll_ms`=10 min, live only;
-        Nay/Meh evicts always go); the cap is WEIGHED (`Ra_pool_track_mb` off the pooled cards' `bytes`, live
+       Pool: the roll is budgeted (`Pool_quarter_roll`, one displacement per `Pool_roll_ms`=10 min, live only;
+        Nay/Meh evicts always go); the cap is WEIGHED (`Pool_track_mb` off the pooled cards' `bytes`, live
          only, re-applied each pass); PoolFace clamps the budget to 80% of free space, asks
-          `navigator.storage.persist()` at the first yes and shows persistent/evictable; `Ra_pool_resurrect`
+          `navigator.storage.persist()` at the first yes and shows persistent/evictable; `Pool_resurrect`
            drops a card whose file is gone (the twin-card husk).
 - **DONE 2026-09-15:** ♥ (and ⇊) on a pooled track name the ORIGINAL with no holder — `Heard_take_id/_pub`
    is the one seam (write in Radio_like, read in RadioFace, keep in Radio_keep); `Heard_holder_of` resolves
@@ -95,7 +95,7 @@ The front door for the road a person meets most: press ♥ on a track, and the m
 
 | road | needs | what lands | gate |
 |---|---|---|---|
-| **copy** | SoundPool consent | a lofi copy this device can play, in `%SoundPooling > stock` | `Ra_pool_consent` |
+| **copy** | SoundPool consent | a lofi copy this device can play, in `%SoundPooling > stock` | `Pool_consent` |
 | **folder** | a folder open HERE (FSA — the Crate nav) | the real file, in Mine | `Crate_nav` |
 | **hand** | no folder here, a crew body that has one | the real file, on THAT device's Mine | `Heard_hand_on` |
 

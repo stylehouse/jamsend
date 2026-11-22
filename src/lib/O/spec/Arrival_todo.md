@@ -164,7 +164,7 @@ This is that machine. It is NOT a new page/toplevel — it is one **arrival auth
      play of a cold mirror. Your "pooled tracks should start from the beginning like a remote one" —
       a remote one does NOT, on first play. SoundPooling §0 owes you the listen either way.
 
-**Instrument notes.** ✅ `poke Ra_pool_report` threw (`reading 'sc'`) on a player — `Ra_pool_fill_homes`
+**Instrument notes.** ✅ `poke Pool_report` threw (`reading 'sc'`) on a player — `Pool_fill_homes`
  called `Swarm_body_for(undefined)`; the report now resolves the live owner when handed only the world, and
   runner_ask op errors carry two stack frames (which is how this took two minutes instead of a week). A player with `socklog` armed answers `runner_ask ping` as `role:"editor"`.
   Playwright clicks inside a Cello cell need `force` (the overlay intercepts); a real tap does not.

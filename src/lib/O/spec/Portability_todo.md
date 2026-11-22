@@ -90,33 +90,33 @@
    > ⚑ **HALF OF THIS IS NOW STALE — re-checked live 2026-09-10.** The audit below predates
    >  SoundPooling (landed 2026-09-03…07), which delivered the OUTCOME by a different road:
    >   `Heist.g:2682` routes a keep carrying `into:'pool'` to `Heist_keep_pool_go`, and
-   >    `Ra_pool_fill_land` completes it. **Lofi copies DO now land in the pool during real listening** —
+   >    `Pool_fill_land` completes it. **Lofi copies DO now land in the pool during real listening** —
    >     watched on eed the night of 2026-09-09: `⇊ landing "03 - Dirty Little Girl.ogg" →
    >      pool/0 general/Elton John/…`. So *"no LOFI copy ever lands in the phone's OPFS SoundPool"*
    >       is false as written, and the user-facing story below is no longer un-promisable in whole.
    > ⚑⚑ **AND THE SECOND HALF OF THIS NOTE WAS WRONG TOO — corrected within the hour, 2026-09-10.**
    >  I first wrote that the ambient press/quarter economy *"is still dormant"*, on the strength of
-   >   `Siphon.g`'s header (*"`Ra_press` / `Ra_quarter` / `Ra_quarter_serve` stand Book-proven and
+   >   `Siphon.g`'s header (*"`Ra_press` / `Pool_quarter` / `Pool_quarter_serve` stand Book-proven and
    >    DORMANT"*). **That comment is itself stale, and I quoted it instead of grepping for callers —
    >     the exact mistake the stale-claim audit in `Loose_ends_todo` had just been written to prevent.**
    > **The ambient economy IS wired.** `Radio.g:421` calls `Radio_pool_steward` on the live playback
-   >  tick, and `Radio_pool_steward:1554` calls `Ra_quarter_serve` — its own header names it *"the
+   >  tick, and `Radio_pool_steward:1554` calls `Pool_quarter_serve` — its own header names it *"the
    >   AMBIENT STEWARD OCCASION (SoundPooling_todo §3.1)"*. So the dispose loop runs at a track advance,
    >    in the live flow, not only in a Book.
-   > **What is left of the gap, precisely:** `Ra_upgrade_scan` (`Ra.g:1910`) still has no live caller —
+   > **What is left of the gap, precisely:** `Pool_upgrade_scan` (`Ra.g:1910`) still has no live caller —
    >  only `Ghost/Story/HeistTesting.g`. And the §3/§4 QUESTION the warning below protects (the `lib`
    >   mapping for a streaming phone: press-what-you-streamed vs press-from-a-held-library) is a design
    >    ruling, which no amount of wiring settles. That warning stands; it just no longer describes an
    >     unwired seam.
    >
    > **⚠ THE LIVE WIRING GAP (audited 2026-08-28).** The press ECONOMY is fully built and
-   >  Book-proven — `Ra_press` (v1 byte-copy + v2 ogg128), `Ra_quarter` (goal/diff/cap) and
-   >   `Ra_quarter_serve` (the dispose loop: press + evict under cap) all live in `Ghost/M/Ra.g`.
+   >  Book-proven — `Ra_press` (v1 byte-copy + v2 ogg128), `Pool_quarter` (goal/diff/cap) and
+   >   `Pool_quarter_serve` (the dispose loop: press + evict under cap) all live in `Ghost/M/Ra.g`.
    >    But their ONLY callers are `Ghost/Story/HeistTesting.g` (the Book). **Nothing in the LIVE
    >     flow calls them** — not `Radio.g` (play), not `Heist.g` (pull/land). So today, befriending
    >      a Cave/Daemon lets a phone STREAM its library (the radio dials the share and pulls tracks
    >       to play), but no LOFI copy ever lands in the phone's OPFS SoundPool during real listening.
-   >        The gap is purely the DRIVER SEAM: a live tick that hands `Ra_quarter_serve` the phone's
+   >        The gap is purely the DRIVER SEAM: a live tick that hands `Pool_quarter_serve` the phone's
    >         `pnav` (the OPFS pool nav — now mounted for the shareless phone, `poolmount` + the
    >          listen-only wrap 2026-08-28), a `lib` (source of Original bytes — a friend's share, NOT
    >           a local library, which is the §3/§4 question still open), the `pool` shelf and a cap.
@@ -265,9 +265,9 @@
         have real recorded fixtures; check mode never overwrites). The Ra_press signature change is
          guarded (`opts = opts || {}`, Ra.go:926) and has NO caller outside the new Books.
 - COMPILE-GREEN + LIVE-SMOKE + STATIC-TRACED, not yet recorded (2026-08-27, the steward's DISPOSE
-   half — the §6 "flows dispose" seam that was model-MISSING): **`Ra_quarter_serve(w, nav, shelf,
+   half — the §6 "flows dispose" seam that was model-MISSING): **`Pool_quarter_serve(w, nav, shelf,
     pool, lib, cap)`** in Ghost/M/Ra.g composes the two PROVEN primitives Ra_press (v1 byte-copy,
-     MusuPress-gated) + Ra_rec_drop into the dispose loop — it re-runs Ra_quarter then enacts only
+     MusuPress-gated) + Ra_rec_drop into the dispose loop — it re-runs Pool_quarter then enacts only
       the wants a LONE body can honour: `press` (library-held → v1 copy into the pool), `evict`
        (stale pooled → drop), and LEAVES `pull` standing (it needs the Cave/friend flow). Dormant —
         NO live caller yet, inert exactly like the pool landing it feeds, so zero regression. Proven
@@ -281,11 +281,11 @@
                 dispose (MusuSteward). What remains is the LIVE OCCASION that calls serve (a
                  play-session end / jam / Cave-reachable tick) — infra, on-device, your lane.
 - COMPILE-GREEN + LIVE-SMOKE + STATIC-TRACED, not yet recorded (2026-08-27, the SMUGGLE's Cave-side
-   consequence — §8 Flow 4 "the backup is thereby also the upgrade queue", model-MISSING): **`Ra_upgrade_scan(w,
+   consequence — §8 Flow 4 "the backup is thereby also the upgrade queue", model-MISSING): **`Pool_upgrade_scan(w,
     lib, backup)`** in Ghost/M/Ra.g walks the backup crate and, for every smuggled lofi copy (a Record wearing
      BOTH `of:` + `grade`) whose Original the library does NOT hold, mints an `%Upgrade,of:<origId>` under
       `%Upgrades` — a legible fetch-queue the heist flow (Flow 1) later serves. A copy whose Original IS held
-       draws none (pure backup); a bare record (no of/grade) is filtered. Idempotent the Ra_quarter way (oai per
+       draws none (pure backup); a bare record (no of/grade) is filtered. Idempotent the Pool_quarter way (oai per
         of:, drops an upgrade once its Original arrives — the queue follows the hoard). It queues; the heist
          disposes — the propose-side twin of the steward. Proven by the new **MusuSmuggle** Book (HeistTesting.g
           tail): lib holds o1, backup holds L1(of:o1) + L2(of:o2) + junk → scan yields `{queued:1, held:1}`
@@ -430,10 +430,10 @@
            Resume ×3 (steps 2→4), Accept-All, check → `n:1..4`.**
 3. ~~**The Quartermaster (pool-steward) v1**~~ **BUILT 2026-08-27** (Ra.g Quartermaster
     region + `MusuQuarter` Book at HeistTesting.g tail; both LocalGen GREEN, pure-addition gen
-     diffs; on the Credence board beside MusuPress): `Ra_quarter_tally` (Jam-ledger taste —
+     diffs; on the Credence board beside MusuPress): `Pool_quarter_tally` (Jam-ledger taste —
       Like 3 · Grab 2 · Spin 1), `Ra_quarter_goal` (cap-sized, score-desc-then-id-asc,
-       deterministic), `Ra_quarter_diff` (press when held / pull when reputation-only / evict
-        when stale; pooled-and-wanted stays quiet), `Ra_quarter` (the sit-down: oai per
+       deterministic), `Pool_quarter_diff` (press when held / pull when reputation-only / evict
+        when stale; pooled-and-wanted stays quiet), `Pool_quarter` (the sit-down: oai per
          (of,do) under `%Provisions` — an unchanged world re-sits to the SAME rows, a
           displaced want drops). It proposes; flows dispose — zero bytes here. The Book's 4
            beats gate exactly that (quiescence AND the shift are the discriminations).

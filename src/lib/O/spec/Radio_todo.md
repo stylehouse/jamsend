@@ -124,8 +124,12 @@ Every `Ghost/M/*.g` is Jamsend's own: the app foundation (crew, wire, trust) liv
 | ghost | what it is | Book-only (no live caller) |
 |---|---|---|
 | `Ra.g` | the pipeline: stock a track (loudness → baked gain → Opus chunk particles), the shelves (Mine, Theirs, pool), the terminal that plays | `Ra_term_decode_pulled`, `Ra_term_stream_beat`, `Ra_decode_packets`: the wire-pulled decode (see §0.c "real-time wire playback"); `Ra_stock` + `Ra_stock_cascade` (the Book's whole-collection pass); `Ra_rec_copy`; `Ra_seed` (a Book's PRNG pin, test-only by design) |
-| `Radio.g` | the radio itself: the dial, the Stoker conveyor, the riffle, Yay and Nay, the source chip | `Radio_sound` (the pure "is it making noise" read the Supervisor was meant to consult) |
-| `Pool.g` | SoundPooling: the pool's policy, its steward, and the Reach that fills it from a Cave | `Ra_pocket_mirror` (the pool, snap-visible), `Ra_upgrade_scan` (a smuggled lofi copy read as an upgrade queue) |
+| `Radio.g` | the face, its controls and the reactions (♥ meh nay keep), the lockscreen card | `Radio_sound` (the pure "is it making noise" read the Supervisor was meant to consult) |
+| `Playhead.g` | what is playing: the pump, the one-AudioDecoder-per-encode decoder, the file road; which road a track takes is written once above `Radio_can_play` | |
+| `Dial.g` | what plays next: sources, the dial, `Dial_decide` (a choice as an arrival), the lineup | |
+| `Stoker.g` | provisioning on any host: the stoker's tour, and the listeners' cursor where `w.c.listening` is on (the daemon) | |
+| `Riffle.g` | the display deck: rifle through a collection, `Radio_tune` to audition | |
+| `Pool.g` | SoundPooling: the pool's policy, its steward, and the Reach that fills it from a Cave | `Pool_pocket_mirror` (the pool, snap-visible), `Pool_upgrade_scan` (a smuggled lofi copy read as an upgrade queue) |
 | `Heard.g` | the Heard Mag: a Card per track per pub, the reactions, the roads, the crew mirror | `Heard_seed`, `Heard_mirror_home_find` |
 | `Heist.g` | acquiring: original bytes into the collection, the keep and the haul, the rummage, the Berth, the magazine on disk | `Heist_beat` + `Heist_flatten` (the rung-1 quarantine-mirror loop; live heists ride the keep); **`Heist_vouch_ok`** (the receive-side check of the origin's signature on an offered husk; only `Heist_beat` calls it, so live heists check body hashes (`Heist_xfer_breach`) but NOT who vouched; a `Trust_todo` question); `Heist_meta_dir`, `Heist_marrauding`; the `Musica_*` zine verbs (§0.c) |
 | `Crate.g` | digging a collection through a nav: metadata from a path or tags, the transcode, the pile | `Crate_walk`/`Crate_meander` (the tree walk; live uses the Stoker's meander), `Crate_nav_payload`, `Crate_transcode_begin` |
@@ -211,6 +215,21 @@ Every `Ghost/M/*.g` is Jamsend's own: the app foundation (crew, wire, trust) liv
      `Orig_ogg_export`, which muxes a fully-heard track's Opus chunks into an Ogg with no re-encode: SoundPooling_todo §0.a.5.)
 4. **The preview's head only, for flitting** (later): a want for seqs 0..k is already a prefix; missing is a dial mode that skims.
 5. **"Pocket"** (no folder, or no relay — the pool is the music) wants a better name.
+
+### 0.t The tidy (2026-11-22)
+
+One 5,600-line Radio.g became five ghosts along the regions it already had (table in §0.d; Radio.g's header has the map).
+ Methods deposit onto one House, so only their FILE moved; every call is unchanged.  With it:
+- **Pool.g's own names.** Its 85 `Ra_pool_*` / `Ra_pooling_*` / `Ra_quarter_*` methods are `Pool_*` now (a name says its file).
+   `Ra_pooling_mag` and `Ra_pooling_publish` really are Ra.g's (shelf-level) and kept their names.
+- **The two roads, one rule:** the header above `Radio_can_play` (Playhead.g) says which road a track takes and why.
+- **Old-tab fallbacks gone:** RadioFace's own copy of the dial rules (Dial_decide owns them), and the stoker's `mute` rotation
+   for friends who never report `listened` (every client since 2026-11-10 does).
+- **Stale:** `Radio_like`'s header no longer calls the heart a toggle (there is no unlove).
+
+Left, small: Electrode's recorded `Exercise` tapes still name the old `Ra_pool_*` (re-measuring rewrites them); Playhead.g
+ holds a few helpers that are really the face's (`Radio_who`, `Radio_friendly`, `Radio_heard*`); the comment weight (~40%)
+  is still to be trimmed, the stories of past fixes moved into this doc.
 
 ## 0.1 log
 

@@ -4,5 +4,9 @@ Ground:Hacky/Music,desc:Ground/Music built to be measured — the caller survive
   Load:Ghost/M/Orig.g
   Load:Ghost/M/Pool.g
   Load:Ghost/M/Radio.g
+  Load:Ghost/M/Dial.g
+  Load:Ghost/M/Playhead.g
+  Load:Ghost/M/Stoker.g
+  Load:Ghost/M/Riffle.g
   Load:Ghost/M/Sound.g
   Load:Ghost/M/Crate.g

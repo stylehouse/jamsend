@@ -32,7 +32,7 @@ The open threads seen across the §0s, each with the doc that owns it:
    `Swarm_restash_account` re-stands the identity from one text; owner re-swears SwarmReboot 2–5.
 - **Crew: the helm is Book-proven, not live-walked** (`Crew_todo.md §0`): `Swarm_crew_standdown` does not
    re-home the stash; no sealed soul-key backup on a Cave (decision (i)/(ii) owed); invite-as-rendezvous (`§6`).
-- **Pool.g step 3, THE FLIP** (`SoundPooling_todo.md §0.2a(c)`): `Ra_quarter` reads `Pool_policy` for real,
+- **Pool.g step 3, THE FLIP** (`SoundPooling_todo.md §0.2a(c)`): `Pool_quarter` reads `Pool_policy` for real,
    then the `Ra_`→`Pool_` rename; the tiny-serving-stash shape.
 - **Reach W3/W4** (`Reach_todo.md §0`): the knock→minting body; delete the `ferry_want` hear side.
 - **Arriving** (`§0.7` below; mechanics in `Arrival_todo.md §0`): drop `LinkDevice.svelte`'s own duplicate
@@ -350,14 +350,14 @@ Four homes, and *"mixing any two of them is the mistake"* (`Radio_circuit_todo.m
            set them was removed by the 09-15 ruling; only `Heard_hand_on` is read (`RadioFace`).
 
 **The pool fill.** The declaration is `%SoundPooling` › `%Pool,name,take,cap,salt,who,share` on the identity
- (the 7th pillar); `budget_mb` is the consent (0 = off — `Ra_pool_start` / `Ra_pool_off`; face
+ (the 7th pillar); `budget_mb` is the consent (0 = off — `Pool_start` / `Pool_off`; face
   `PoolFace.svelte`: *"SoundPool keeps rolling [300] MB… sourced from [ ] friends and [x] crew"*).
    Compartments draw by `take`: `random · recent (loved∧landed, Heard_landed_ids) · taste (score>0) · liked ·
-    kept · radio · latest`, seeded by `Ra_pool_hash` (no `Math.random` in a Book path). The Quartermaster
-     (`Ra_quarter` → `Ra_quarter_goal_pools` → diff → `Pool_roll`) *proposes; flows dispose*: wants stand as
+    kept · radio · latest`, seeded by `Pool_hash` (no `Math.random` in a Book path). The Quartermaster
+     (`Pool_quarter` → `Pool_quarter_goal_pools` → diff → `Pool_roll`) *proposes; flows dispose*: wants stand as
       `%Provisions > %Want,of,do:press|pull|evict,why`. Press = transcode from my own library; pull = a standing
-       `%Reach,for:serve` to whichever crew|friend holds it (`Ra_pool_fill_wants` → `Ra_pool_fill_serve` on the
-        holder → `Ra_pool_fill_land` mints `%Heist,into:pool`). **The roll's one law** (owner 2026-09-17):
+       `%Reach,for:serve` to whichever crew|friend holds it (`Pool_fill_wants` → `Pool_fill_serve` on the
+        holder → `Pool_fill_land` mints `%Heist,into:pool`). **The roll's one law** (owner 2026-09-17):
          *"roll shouldn't delete if nothing can replace"* — only `over = pooled − Σcap` evicts. Rulings:
           *SoundPooling is always the one thing, only its BACKING varies* (`Radio_circuit_todo.md §7.8`); an
            un-asked body may still hold *"a very small OPFS pool"* for serving (`SoundPooling_todo.md §0.2a`).

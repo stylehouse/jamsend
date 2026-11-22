@@ -15,7 +15,7 @@ import { sas_transcript, sas_row, sas_agree } from "$lib/O/Funk/Emojiconfirm.ts"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_Story_SwarmTesting(): string { return '5dfa1e42dc3daac3~g1' },
+    Ghostmeta_Ghost_Story_SwarmTesting(): string { return '7ecbfc60ea726769~g1' },
 
 // SwarmTesting.g — né Swarmation.g (the `<Name>Testing.g` convention, owner ruling 2026-09-09;
 //  src/lib/L/testing.ts is the one predicate).  Book NAMES did not move with the file.
@@ -4948,7 +4948,7 @@ async SwarmReboot_stand(w) {
     let cert = await mint_grant(keys, String(mate.pub), 'Crew', {}, this.Swarm_now(w))
     if (crow && cert) { grant_to_C(crow, cert) }
     // two POOL compartments — the seventh pillar's subject: what this device keeps of the crew's music.
-    //  Declared on the IDENTITY (the live home Ra_pool_home picks on a real tab), in priority order.
+    //  Declared on the IDENTITY (the live home Pool_home picks on a real tab), in priority order.
     let pools = reba.o({ SoundPooling: 1 })[0] || reba.oai({ SoundPooling: 1, pub: String(reba.sc.prepub) })
     pools.c.up = reba
     for (const pd of [['circulation', 'random', '12', '3'], ['liked', 'liked', '6', '']]) {
@@ -5024,7 +5024,7 @@ async SwarmReboot_wipe(w) {
     if (!reba.o({ ChainRoot: 1 }).length) { row.roots_gone = 1 }
     if (!peering.o().length) { row.peering_bare = 1 }
     if (!reba.o({ Crew: 1 }).length) { row.crew_gone = 1 }
-    if (!this.Ra_pool_defs(reba, 0).some((d) => d.name)) { row.pools_gone = 1 }
+    if (!this.Pool_defs(reba, 0).some((d) => d.name)) { row.pools_gone = 1 }
     if (!reba.o({ Mag: 'heard' }).length) { row.heard_gone = 1 }
     if (!this.Swarm_crew_grant(reba)) { row.cert_gone = 1 }
     // what the stash HOLDS for the heard Mag, now that its text has landed: one snap under the 'heard'
@@ -5077,7 +5077,7 @@ async SwarmReboot_back(w) {
     if (bodies.length === 1 && String(bodies[0].sc.name || '') === 'Reba') { row.roster_back = 1 }
     // the seventh pillar: the declared composition — names, policies, caps, the shuffle salt, IN ORDER
     //  (declaration order is priority, so a reload that re-ordered them would quietly re-rank the fill).
-    let pdefs = this.Ra_pool_defs(reba, 0).filter((d) => d.name)
+    let pdefs = this.Pool_defs(reba, 0).filter((d) => d.name)
     if (pdefs.length === 2 && pdefs[0].name === 'circulation' && pdefs[1].name === 'liked') { row.pools_back_in_order = 1 }
     if (pdefs[0] && pdefs[0].take === 'random' && pdefs[0].cap === 12 && String(pdefs[0].salt) === '3') { row.pool_policy_back = 1 }
     let reaches = peering.o({ Reach: 1 })
@@ -5121,7 +5121,7 @@ async SwarmReboot_back(w) {
     this.Swarm_heard_rehydrate(w, reba, w.c.st)
     this.Swarm_account_rehydrate(w, reba, w.c.st)
     if (this.Heard_cards(reba.o({ Mag: 'heard', pub: String(reba.sc.prepub) })[0]).length !== 2) { row.idem_heard_doubled = 1 }
-    if (crew && crew.o({ mate: 1 }).length === 2 && this.Ra_pool_defs(reba, 0).filter((d) => d.name).length === 2 && peering.o({ Reach: 1 }).length === 1
+    if (crew && crew.o({ mate: 1 }).length === 2 && this.Pool_defs(reba, 0).filter((d) => d.name).length === 2 && peering.o({ Reach: 1 }).length === 1
         && peering.o({ Pier: 1 }).length === 1 && peering.o({ Idzeug: 1 }).length === 1 && reba.o({ ChainRoot: 1 }).length === 1) { row.idempotent = 1 }
     // THE SECOND REBOOT — the account pillar ALONE (Phase 5 rung 3): wipe again, graft only the one text
     //  (plus heard, its own pillar), and every fact the seven copy loops used to carry must be standing.
@@ -5134,7 +5134,7 @@ async SwarmReboot_back(w) {
     let acrew = reba.o({ Crew: 1 })[0]
     let amrow = acrew ? acrew.o({ mate: String(w.c.matekeys.prepub) })[0] : null
     let apier = peering.o({ Pier: 1, pub: String(w.c.matekeys.prepub) })[0]
-    let apdefs = this.Ra_pool_defs(reba, 0).filter((d) => d.name)
+    let apdefs = this.Pool_defs(reba, 0).filter((d) => d.name)
     let areach = peering.o({ Reach: 1 })
     let facts = []
     facts.push(acrew && acrew.o({ mate: 1 }).length === 2 && amrow && amrow.o({ Grant: 'Crew' })[0])

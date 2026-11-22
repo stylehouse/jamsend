@@ -9,6 +9,10 @@ Waft:Ghost/Land/Nexus,desc:the organs as one graph — an Organ per row in the l
   What:jamsend,desc:DocIndex III — this app — music between friends
     Organ:Radio,desc:the radio — the stoker the dial and the sound
       Doc:Ghost/M/Radio.g
+      Doc:Ghost/M/Playhead.g
+      Doc:Ghost/M/Dial.g
+      Doc:Ghost/M/Stoker.g
+      Doc:Ghost/M/Riffle.g
     Organ:RadioPage,desc:the music page as a Main — its arrival and its dial as compartments
       Doc:Ghost/M/RadioPage.g
   What:atheory,desc:DocIndex I — the rebuild — compartments that sense then decide then act — and the Grounds a tab stands on
@@ -26,7 +30,7 @@ Waft:Ghost/Land/Nexus,desc:the organs as one graph — an Organ per row in the l
       Doc:Ghost/M/RadioPage.g
       Point,method:RadioPage_news,desc:news to the arrival — coalesced
     Edge:Radio,to:RadioPage,as:tells,desc:your shelf has music — the stoker came to rest
-      Doc:Ghost/M/Radio.g
+      Doc:Ghost/M/Stoker.g
       Point,method:Stoker_told,desc:a changed state or count
       Doc:Ghost/M/RadioPage.g
       Point,method:RadioPage_news,desc:news to the arrival — coalesced

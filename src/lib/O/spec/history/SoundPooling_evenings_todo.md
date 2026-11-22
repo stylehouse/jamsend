@@ -894,9 +894,9 @@ The owner: *"SP being a crux of operations the user kinda configures and informs
 ### THE HOME EXISTS — `Ghost/M/Pool.g` (2026-09-17, "yes to Pool.g, definitely looks big enough")
 
 A file move, no behaviour change, `MusuPoolPolicy` 5/5 after: the pure island (`Pool_*`, 195 lines)
- first, then the two Ra.g regions verbatim — **the Quartermaster** (`Ra_quarter_*` / `Ra_pool_*` define ·
+ first, then the two Ra.g regions verbatim — **the Quartermaster** (`Pool_quarter_*` / `Pool_*` define ·
   home · consent · excuse · budget · caps · compartments · goal→diff→roll · serve, + `Ra_upgrade_scan`)
-   and **the pool-fill reach** (`Ra_pool_fill_*` / heals / cull / pump). Ra.g 5845→4240 lines and carries
+   and **the pool-fill reach** (`Pool_fill_*` / heals / cull / pump). Ra.g 5845→4240 lines and carries
     ZERO `Ra_pool_`/`Ra_quarter_` defs now; Pool.g is 1799. Registered in `LiesLies.svelte`
      `CREDULER_GHOSTS` (the runner's hand-kept include manifest — the ONE spine-manifest step; the
       `pinned_stable/` bootstrap is Peeroleum+Tribunal only and untouched); `wafts_everything.mjs`'s
@@ -1071,7 +1071,7 @@ The differs log was firing every ~10min on eed, growing each time (`old=[1 item]
 | 40 | Radio.g:4149 `Radio_nay` / 4107 `Radio_like` | the reactions the pool reads; pooled ♥ names `of`, no holder | Heard_take_id/_pub | RadioFace | Heard_nay / Heard_take | B |
 | 41 | Heard.g:565 `Heard_landed_ids` (+`Heard_landed_cap`) | the `recent` feed: loved AND landed, newest first | Mag take cards, Mine | Ra_quarter | Heard_landed | B |
 | 42 | Heard.g:220 `Heard_barred_ids` (+ `Heard_nay`:200, `Heard_meh`:209) | what the pool never draws | Card nay/meh | Ra_quarter | — | B (meh: hd) |
-| 43 | PoolFace.svelte | what the person SETS (MB, who, recent) and SEES (pooled, fill line, GB free, persistent/evictable); clamps to disk; asks `persist()` at first yes | Ra_pool_* reads | the glass | 1, 2, 5, 11, 12, 28 | hd |
+| 43 | PoolFace.svelte | what the person SETS (MB, who, recent) and SEES (pooled, fill line, GB free, persistent/evictable); clamps to disk; asks `persist()` at first yes | Pool_* reads | the glass | 1, 2, 5, 11, 12, 28 | hd |
 | 44 | Sounditron.g:639/902/1479–1505 + Cellui:235/714 | WHEN the person sees it: Pooling organ (humdinger ∧ ≥1 pier), budded; `pool_consent`/`pool_seen` facts; pool keeps earn no cell; a Pooling cell keeps its seat | consent, any take, piers | commission / VisualCrux | Ra_pool_consent_of, Heard_cards | hd |
 
 ### (b) The five worst scatterings
@@ -1111,7 +1111,7 @@ Dead or odd on the way: `Ra_pool_cap_of` is the pre-weighed cap and should go wi
 1. `Pool_facts(w)` + `Pool_knobs()` in a new Pool.g; Ra_quarter and the steward LOG the facts (throttled) but decide as today. Zero fixture change.
 2. `Pool_policy(f)` pure, run BESIDE Ra_quarter_goal_pools/diff/roll and fill_wants/land's gates; log where it differs on eed for a day; a `MusuPoolPolicy` Book drives the table with hand-made facts.
 3. THE FLIP: Ra_quarter/fill_wants/fill_land read `Pool_policy`; move regions 1045–2003 and 5196–5841 into Pool.g verbatim (names unchanged — verb names are not snap matter; the poke allowlist and docs are); delete the five `into:'pool'` ifs for `Pool_is_machinery`; one consent resolver. Re-run the six Books; anything red is a fixture the owner re-swears with the diff in hand.
-4. Rename `Ra_pool_*` → `Pool_*`, delete `Ra_pool_cap_of`, fold the four knob homes; update `wafts_everything.mjs` so `Ghost/Music/Pool` is a What of Everything.
+4. Rename `Pool_*` → `Pool_*`, delete `Ra_pool_cap_of`, fold the four knob homes; update `wafts_everything.mjs` so `Ghost/Music/Pool` is a What of Everything.
 
 ## 0.8 PUT THE FEATURE IN ONE PLACE (2026-09-04, the owner's — was §0)
 
@@ -1737,7 +1737,7 @@ Two consequences, both to decide with open eyes:
 
 ### What it touches
 
-`Ra_home_pool` · `Ra_pool_home` · every `Ra_pool_*` verb · `Ra_quarter`/`_diff`/`_serve` (the
+`Ra_home_pool` · `Ra_pool_home` · every `Pool_*` verb · `Ra_quarter`/`_diff`/`_serve` (the
  `%Provisions` home) · `Swarm_restash_pools`/`_pools_rehydrate` · SwarmReboot · PoolFace · and every pool
   fixture. **Bigger than the `Musu` rename sweep** ([[musu-prefix-rename-ruled]]: `MusuSelf`→`Mine`,
    `MusuThem`→`Theirs`, `MusuPool`→`SoundPile`) — all three landed 2026-09-04. Do them as ONE pass, since both rewrite the

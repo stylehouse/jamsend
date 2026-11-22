@@ -5070,7 +5070,7 @@ Swarm_protocol(kind):
         //     old flag test was).
         rules.push({ matching_any: [{ sc_has: { Card: 1 } }], unless_any: [{ sc_has: { hearted_at: 1 } }, { sc_has: { nayed_at: 1 } }, { sc_has: { mehed_at: 1 } }], means: { skip: 1 } })
         // rung 4 (2026-09-21): a MACHINE press (`for:'pool'`) never crosses at all — it is local bookkeeping
-        //  for Ra_pool_fill_wants' own failure memory, not a taste fact a sibling has any use for, and
+        //  for Pool_fill_wants' own failure memory, not a taste fact a sibling has any use for, and
         //   letting it gossip would be the same feedback risk Heard_tally/Heard_landed_ids guard against
         //    locally, just carried to every other body instead of staying on this one.
         rules.push({ matching_any: [{ sc_has: { for: 'pool' } }], means: { skip: 1 } })
@@ -5739,7 +5739,7 @@ Swarm_reach_book(w, ident, sc):
 //  plays it off my own Charter (Swarm_body_for), else the Seat; an explicit address → itself.  Null when
 //   unresolvable.
 // Swarm_reach_standing — is this exact want already booked (any live state)?  A READ for callers that must
-//  not re-book: Swarm_reach_book is find-or-create and re-stamps `at` + bumps + (in Ra_pool_fill_book) RE-DISPATCHES,
+//  not re-book: Swarm_reach_book is find-or-create and re-stamps `at` + bumps + (in Pool_fill_book) RE-DISPATCHES,
 //   so a caller that books on every pass turns one want into a frame per pass.
 Swarm_reach_standing(ident, to, of, forr):
     let peering = this.Swarm_peering(ident)
@@ -5748,7 +5748,7 @@ Swarm_reach_standing(ident, to, of, forr):
     if (!r) { return null }
     let st = String(r.sc.state || 'booked')
     // ⚠ 'arrived' IS STILL STANDING (2026-09-05, the flood).  The booker drops an arrived reach only once the
-    //  copy LANDS (Ra_pool_fill_land); until then the row is live work.  Counting it finished here meant the
+    //  copy LANDS (Pool_fill_land); until then the row is live work.  Counting it finished here meant the
     //   wants pass saw "nothing booked", re-booked the same want — Swarm_reach_book is find-or-create, so it
     //    re-stamped and RE-DISPATCHED it — and the tab printed 'booked 4 circulation fill(s)' hundreds of times
     //     a minute while re-sending the same six frames.  Only a terminal verdict ends a reach.
@@ -5756,8 +5756,8 @@ Swarm_reach_standing(ident, to, of, forr):
 // Swarm_reach_terminal — is this exact want DONE, one way or the other, and worth never touching again?
 //  The mirror question to Swarm_reach_standing (which excludes terminals so live work isn't mistaken for
 //   settled): this one exists so a caller that treats "not standing" as "book it" doesn't re-book a
-//    terminal every pass.  Measured 2026-09-06: Ra_pool_fill_wants saw a 'refused' want as not-standing
-//     (correctly — it isn't live work) and called Ra_pool_fill_book on it every steward pass forever —
+//    terminal every pass.  Measured 2026-09-06: Pool_fill_wants saw a 'refused' want as not-standing
+//     (correctly — it isn't live work) and called Pool_fill_book on it every steward pass forever —
 //      Swarm_reach_book's oai found the same row and left its state alone, and Swarm_reach_dispatch's own
 //       terminal guard sent no wire frame, so nothing broke, but `reach.bump()` fired every pass on a
 //        particle that will never change again, and `pool_fill_fresh` counted it as news every time.  A
@@ -5878,7 +5878,7 @@ Swarm_reach_dispatch(w, ident, reach):
 //  the presence edge, re-dispatch every standing (not-arrived) reach.  KNOB-GATED default-off (w.c.reach_on)
 //   — observe until flipped.
 // THE YES IS THE FILLS SWITCH, ON THIS HALF TOO (2026-09-05).  `reach_on` stayed the whole gate here while
-//  the BOOKING half was switched to consent on 2026-09-03 (Radio.g's steward: `w.c.reach_on || Ra_pool_consent(w)`,
+//  the BOOKING half was switched to consent on 2026-09-03 (Radio.g's steward: `w.c.reach_on || Pool_consent(w)`,
 //   "a consented pool books its pulls").  Half-converted, the feature cannot work: a consented pool BOOKS its
 //    pulls, the first dispatch misses because the holder is offline, and nothing ever re-sends — the intent
 //     stands as the debt exactly as designed, with no loop left to pay it.  Measured on a live box
@@ -5886,15 +5886,15 @@ Swarm_reach_dispatch(w, ident, reach):
 //       05:34, never dispatched, and a pool still holding zero records.  Consent is a per-device yes to
 //        spending bytes, which is the same permission this loop needs; `reach_on` stays as the override for
 //         a node with no pool.  Books are unaffected: their worlds carry no %SoundPooling home, so
-//          Ra_pool_consent(w) is 0 and SwarmBody's settle_off assertion still reads 0.
+//          Pool_consent(w) is 0 and SwarmBody's settle_off assertion still reads 0.
 //  ⚠ ASK THE IDENTITY, NOT THE WORLD (corrected same day, on the same box).  The first cut of this gate
-//   called `Ra_pool_consent(w)` — and `w` here is the Swarm/Clustation world, not `top.c.radio_w`, so
-//    `Ra_pool_owner` handed the probe straight back the world it was given, found no `%SoundPooling`
+//   called `Pool_consent(w)` — and `w` here is the Swarm/Clustation world, not `top.c.radio_w`, so
+//    `Pool_owner` handed the probe straight back the world it was given, found no `%SoundPooling`
 //     home on it, and answered a confident 0.  The gate read as "no consent" on a device that had said
 //      yes two days earlier: four fresh `state:booked` rows minted at boot, still booked ten minutes
 //       later, the daemon holding the bytes serving nobody.  A change that looks landed and gates
 //        nothing is worse than no change — it spends the belief.  `ident` is already in hand here and
-//         the home is minted on the identity, so `Ra_pool_consent_of(ident)` cannot miss it.
+//         the home is minted on the identity, so `Pool_consent_of(ident)` cannot miss it.
 //  ⚠ THE KNOB GATES POOL FILLS ONLY (2026-09-30).  This whole-loop gate outlived its reason: it was written when
 //   `for:serve` (the pool fill) was the only kind, and it silently blocked every kind added since.  Measured
 //    live on Inco (975a): its W2 `Reach,for:ferry` ("I want linkage") sat `state:booked` for a day — never
@@ -5904,7 +5904,7 @@ Swarm_reach_dispatch(w, ident, reach):
 //        SwarmBody's knob_off_observes (a `for:serve` booking, knob off → 0) is unchanged.
 Swarm_reach_settle(w, ident):
     if (!w) { return 0 }
-    let fills_on = (w.c.reach_on || (this.Ra_pool_consent_of ? this.Ra_pool_consent_of(ident) : 0)) ? 1 : 0
+    let fills_on = (w.c.reach_on || (this.Pool_consent_of ? this.Pool_consent_of(ident) : 0)) ? 1 : 0
     let peering = this.Swarm_peering(ident)
     if (!peering) { return 0 }
     let n = 0
@@ -5971,17 +5971,17 @@ Swarm_reach_pump(w, ident):
     }
     // THE LIVE DOER BINDING (SoundPooling_todo §0.5 / Reach_todo §0 "still owed"): the pool-fill
     //  serve+land tick rides the ONE pump — knob-gated with the settle (w.c.reach_on, default-off,
-    //   the backpressure discipline) and M-SIDE (Ra_pool_fill_pump, Ghost/M/Ra.g), so the primitive
+    //   the backpressure discipline) and M-SIDE (Pool_fill_pump, Ghost/M/Ra.g), so the primitive
     //    stays verb-agnostic here and a Book drives the M seams directly.  Fire-and-forget: the tick
     //     is async (it may press bytes); a rejection logs loudly, never throws into the pump.
     // …OR A FRIEND IS WAITING ON ME (2026-09-05, the daemon measured live).  Consent is the BOOKER's yes to
     //  spend bytes on its own device; it says nothing about SERVING.  The daemon never consented (it is
-    //   the source, not a pooler), so this gate never let the pump run there — and Ra_pool_fill_serve is
+    //   the source, not a pooler), so this gate never let the pump run there — and Pool_fill_serve is
     //    INSIDE the pump — so eed's two reaches sat `serving` on it for good: heard, authorised by the Music
     //     grant the road already checked, and never pressed.  A standing `serving` row IS the authority for
     //      the serve half; station-gated so a Book (mail wire, no station) keeps its fixtures.
-    if ((w.c.reach_on || (this.Ra_pool_consent_of ? this.Ra_pool_consent_of(ident) : 0) || (w.c.station_up && this.Swarm_reach_serving(ident))) && typeof this.Ra_pool_fill_pump === 'function') {
-        let pf = this.Ra_pool_fill_pump(w, ident)
+    if ((w.c.reach_on || (this.Pool_consent_of ? this.Pool_consent_of(ident) : 0) || (w.c.station_up && this.Swarm_reach_serving(ident))) && typeof this.Pool_fill_pump === 'function') {
+        let pf = this.Pool_fill_pump(w, ident)
         if (pf && pf.catch) { pf.catch((er) => console.log('🏊⚠ pool-fill pump: ' + er)) }
     }
     return this.Swarm_reach_settle(w, ident)
@@ -6079,7 +6079,7 @@ Swarm_reach_ack(w, ident, frame):
         }
     }
     // A HOLDER THAT ANSWERED 'serving' IS WORKING (a lofi transcode can take minutes — Pool's PRESS_PATIENCE): a pool fill's
-    //  unanswered-deadline (Ra_pool_fill_book, 3 min) stretches to 10 once it is under way (2026-11-12)
+    //  unanswered-deadline (Pool_fill_book, 3 min) stretches to 10 once it is under way (2026-11-12)
     if (String(r.for || '') === 'serve' && reach.c.deadline && String(reach.sc.state || '') === 'serving') { reach.c.deadline = Math.max(+reach.c.deadline, Date.now() + 600000) }
     // A CALL'S ANSWER LANDS ON ITS %Remote, and the call row goes (G0/G1): the booker's reach was only ever the
     //  envelope; what the frontend keeps is the view the backend answered with.  A non-terminal ack (a
@@ -6277,7 +6277,7 @@ Remote_serve(w, ident, reach):
     return 1
 
 // Swarm_reach_doer — the pump's doer TABLE (T-3): each `for` to its own doer; anything else answers 0 (stays
-//  serving — `for:serve` is the pool pump's, served by Ra_pool_fill_pump).
+//  serving — `for:serve` is the pool pump's, served by Pool_fill_pump).
 Swarm_reach_doer(w, ident, reach):
     let fr = String(reach.sc.for || '')
     if (fr === 'ferry') { return this.Swarm_ferry_verdict(w, ident, reach) }
@@ -6755,7 +6755,7 @@ Swarm_body_page(ident):
 //   peer-roster (Pier) lookups so both route identically.
 // `now_s` (optional, 2026-09-08 — Social_demarcation §1, the 36-hour outage): when a clock is given,
 //  a body we have actually HEARD FROM outranks one we have not.  The precipitating fact was that
-//   `Ra_pool_fill_homes` drew every circulation fill from a crew Cave that had been a closed browser
+//   `Pool_fill_homes` drew every circulation fill from a crew Cave that had been a closed browser
 //    window for days — *"a reach to a dead Cave is byte-identical to a reach to a slow one"* — and the
 //     roster could not tell them apart because nothing ever asked.  `%Body.heard` is stamped on every
 //      inbound sibling frame (Swarm.g:1469) and was already sitting there unread.
@@ -8179,7 +8179,7 @@ Swarm_ferry_verdict(w, ident, reach):
     }
     return 1
 // Swarm_reach_report_terminals — tell each booker its outcome, once per row (`.c.reported`), for every
-//  arrived|refused reach that is NOT my own booking.  Lifted out of Ra_pool_fill_pump (which still runs its
+//  arrived|refused reach that is NOT my own booking.  Lifted out of Pool_fill_pump (which still runs its
 //   own copy — idempotent by the same mark) so a for:ferry answer does not depend on the pool knob.
 Swarm_reach_report_terminals(w, ident):
     let peering = this.Swarm_peering(ident)

@@ -80,7 +80,7 @@ Owner's walk: Lump aimed at Grav kept playing Inko, and heard Inko's own tracks 
     every 10 minutes. `Swarm_accept` stamped `aim_wish` on every one, and the dial wrote it straight into `radio.sc.aim`:
      Lump's heal yanked Grav's and Inko's radios onto Lump all night (Grav was found aimed at Inko the same way). Now only a
       NEW seal stamps the wish (`was_whole`), and a pinned aim spends any wish without obeying it. Also: Inko warned it was
-       drawing pool fills from "a Cave we have not heard from" — its own body (`Ra_pool_fill_homes` now skips self).
+       drawing pool fills from "a Cave we have not heard from" — its own body (`Pool_fill_homes` now skips self).
 - **The haul loop (2026-10-04, Inko re-hauling Cosmic C / Echo E / Deep A / Query E forever; an rm -rf of testsounds/ refilled
    in a minute).** `Heard_takes` learned "landed" only from `Heard_landed` — a record on the STOCK shelf, the Stoker's culled
     ~27-record window — so a landed file fell out and the heart was hauled again. Now `Heist_keep_pull` at 'done' calls
@@ -367,7 +367,7 @@ Walked end to end in Swarm.g: book → dispatch → road → heard → serve →
      report at once. The pump stays the retry path, not the fast path. Same on the frontend: `Remote_call`
       dispatches directly (book → `Swarm_reach_dispatch`), never waiting for the next pump.
 - **T-3 · One doer for every kind.** `Swarm_reach_serve(w, ident, doer)` is called with the ferry verdict only;
-   every other serving row just waits (pool fills are served elsewhere, by `Ra_pool_fill_pump`). **Rule:** a
+   every other serving row just waits (pool fills are served elsewhere, by `Pool_fill_pump`). **Rule:** a
     doer TABLE keyed by `for` (`ferry` → the verdict, `call` → `Remote_serve`), unknown `for` → `no_handler`
      as the contract already says. `for:serve` stays with the pool pump.
 - **T-4 · The road admits friends for ANY `for`.** `Swarm_reach_road`'s friend arm lets a pier with live

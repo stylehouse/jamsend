@@ -79,7 +79,7 @@
 
 ## 4. Neighbours
 - `Pile_todo.md`: where music is moved by hand.  A shelf's ids are Pile ids.
-- `SoundPooling_todo.md`: lofi, budgets, consent (`Ra_pool_consent`, Pool.g), the pocket.
+- `SoundPooling_todo.md`: lofi, budgets, consent (`Pool_consent`, Pool.g), the pocket.
 - `Mag_todo.md`, `Radio_circuit_todo.md`: the Mag and the ♥.
 - `Daemon_todo.md`: jamserve, the resident body.
 - `RemoteHeist_todo.md`: fetching from a body that isn't you.

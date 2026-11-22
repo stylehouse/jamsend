@@ -2,21 +2,21 @@
     import { page_nav } from "$lib/O/ui/page_nav"
     // PoolFace — the %Pooling CELL as ONE SENTENCE (owner 2026-11-11, the switch made a tickbox):
     //   "SoundPooling [x] keeps rolling 212 / [ 300 ] MB of music in browser storage, sourced from …"
-    //  The TICKBOX is the switch: on = Ra_pool_start (consent, budget, one rolling compartment); off = Ra_pool_off,
+    //  The TICKBOX is the switch: on = Pool_start (consent, budget, one rolling compartment); off = Pool_off,
     //   which drops every pooled card, its file and the consent — the space comes back.  The first number is what
     //    is pooled NOW (the pooled %Records' bytes, an estimate for any without), the second the budget (typing it
     //     never switches pooling on or off).  Under it a live line: tracks, and the last one in.
     //  (2026-09-03, the earlier cut, kept for its history):
     //   "SoundPool keeps rolling [ 300 ] MB of music in browser storage, sourced from [ ] friends (less
     //    predictable) and [x] crew (your devices, see Door)"
-    //  One number, three checkboxes.  0 MB = off (Ra_pool_off cleans out).  A number = on (Ra_pool_start —
+    //  One number, three checkboxes.  0 MB = off (Pool_off cleans out).  A number = on (Pool_start —
     //   consent, budget, one rolling random compartment).  The first two are `who`.  "then one day we can point
     //    it places".  Face contract: { n: TheC, H: House }; every read re-derives off H.version.
     //  ── AND [x] RECENT ACQUISITIONS (owner 2026-09-04: *"perhaps soundpooling also defaults on a [x] recent
     //   acquisitions"*).  A second compartment taking half the budget, drawn from the newlyadded ledger: what
     //    landed on your share lately also gets a lofi copy on the phone.  Heist it on the desktop, hear it on
-    //     the bus.  THE DEFAULT LIVES HERE, not in Ra_pool_start, because it is a fact about the sentence
-    //      rather than about the machine — Ra_pool_start stays the one-compartment door it says it is, and
+    //     the bus.  THE DEFAULT LIVES HERE, not in Pool_start, because it is a fact about the sentence
+    //      rather than about the machine — Pool_start stays the one-compartment door it says it is, and
     //       every pool fixture keeps meaning what it meant.  It is only defaulted at a FIRST yes; after that
     //        the checkbox is the human's and is never re-asserted under them.
     let { n, H } = $props()
@@ -34,7 +34,7 @@
     let pre_touched = false
     let recent = $state(true)
     // ── AND [x] WHAT YOU YAY, FOR A MONTH (owner 2026-11-11: *"half-liked and half-random … keep tracks they liked
-    //  in there for a month or something … have that switched on"*) — Ra_pool_liked_set: half the budget, a 30-day
+    //  in there for a month or something … have that switched on"*) — Pool_liked_set: half the budget, a 30-day
     //   window on current Yays (a Nay ends one), its unfilled room lent to the random wander.  Defaulted at the
     //    first yes like recent, then the human's.
     let liked = $state(true)
@@ -56,28 +56,28 @@
         const w = world()
         if (!w) { consent = false; budget = 0; pooled = 0; return }
         try {
-            consent = !!H.Ra_pool_consent?.(w)
-            budget = +(H.Ra_pool_budget?.(w) || 0)
+            consent = !!H.Pool_consent?.(w)
+            budget = +(H.Pool_budget?.(w) || 0)
             // before the first yes there is no compartment to read, so the checkboxes show the DEFAULTS they
             //  will act on (or what the human ticked meanwhile); afterwards they show what actually stands.
             if (consent) {
-                who = String(H.Ra_pool_who?.(w) || 'all')
-                recent = !!H.Ra_pool_recent_on?.(w)
-                liked = !!H.Ra_pool_liked_on?.(w)
+                who = String(H.Pool_who?.(w) || 'all')
+                recent = !!H.Pool_recent_on?.(w)
+                liked = !!H.Pool_liked_on?.(w)
             } else if (!pre_touched) {
                 who = 'all'
                 recent = true
                 liked = true
             }
             const pub = H.Radio_pub?.(w) || 'me'
-            const shelf = H.Ra_pool_stock?.(w, pub) ?? null   // probed, never minted
+            const shelf = H.Pool_stock?.(w, pub) ?? null   // probed, never minted
             const recs = shelf && H.Ra_recs ? (H.Ra_recs(shelf) as any[]) : []
             pooled = recs.length
             // what is pooled NOW: the bytes each pooled record says it holds; a record without a size counts at
-            //  the per-track guess (Ra_pool_track_mb) and the figure is marked approximate
+            //  the per-track guess (Pool_track_mb) and the figure is marked approximate
             let bytes = 0, unsized = 0
             for (const r of recs) { const b = +(r.sc.bytes || 0); if (b > 0) bytes += b; else unsized++ }
-            cur_mb = Math.round(bytes / 1048576 + unsized * (+(H.Ra_pool_track_mb?.(w) || 0)))
+            cur_mb = Math.round(bytes / 1048576 + unsized * (+(H.Pool_track_mb?.(w) || 0)))
             cur_est = unsized > 0
             const last = recs[recs.length - 1]
             last_in = last ? [last.sc.artist, last.sc.title].filter(Boolean).map(String).join(' — ') : ''
@@ -94,7 +94,7 @@
     const bump = () => { try { top()?.bump_version?.() } catch {} }
 
     // ── live fill readout (owner 2026-09-13: *"we have bad visibility… I just want this thing
-    //  to fill up with tracks"*) — Ra_pool_report is already the ONE legible dump (console-only
+    //  to fill up with tracks"*) — Pool_report is already the ONE legible dump (console-only
     //   till now); mirror it into the glass as one more dim line, polled while the cell is big
     //    and consent stands.  Pure read, so polling costs nothing but a disk listing.
     let report = $state<any>(null)
@@ -102,7 +102,7 @@
         if (small || !consent) { report = null; return }
         const w = world(); if (!w) return
         let gone = false
-        const pull = () => { try { const p = H.Ra_pool_report?.(w, null, 1); if (p && p.then) p.then((r: any) => { if (!gone) report = r }).catch(() => {}) } catch {} }
+        const pull = () => { try { const p = H.Pool_report?.(w, null, 1); if (p && p.then) p.then((r: any) => { if (!gone) report = r }).catch(() => {}) } catch {} }
         pull()
         const id = setInterval(pull, 8000)
         return () => { gone = true; clearInterval(id) }
@@ -127,7 +127,7 @@
         if (!rs || !rs.length) return 0
         return rs.filter(r => r.state !== 'dead' && r.state !== 'refused').length
     })
-    // WHY NOT PLAYABLE — the report names each unplayable card's reason (Ra_pool_report's track rows); tallied so
+    // WHY NOT PLAYABLE — the report names each unplayable card's reason (Pool_report's track rows); tallied so
     //  "0/38 playable" says which of the three it is: no preview, a preview with no chunks behind it, no file
     const unplayable = $derived.by(() => {
         const t: Record<string, number> = {}
@@ -156,7 +156,7 @@
     // how many tracks the budget holds, at the pool's own per-track guess
     const target = $derived.by(() => {
         void H?.version
-        try { const w = world(); const t = +(H.Ra_pool_track_mb?.(w) || 0); return t > 0 && budget > 0 ? Math.floor(budget / t) : 0 } catch { return 0 }
+        try { const w = world(); const t = +(H.Pool_track_mb?.(w) || 0); return t > 0 && budget > 0 ? Math.floor(budget / t) : 0 } catch { return 0 }
     })
     let diag_open = $state(false)
     const friends = $derived(who === 'all' || who === 'friends')
@@ -165,22 +165,22 @@
     function set_mb(v: number) {
         const w = world(); if (!w) return
         draft = clamp_mb(Math.max(0, Math.floor(v || 0)))
-        try { if (consent && draft > 0) { H.Ra_pool_budget_set?.(w, draft); bump() } } catch {}
+        try { if (consent && draft > 0) { H.Pool_budget_set?.(w, draft); bump() } } catch {}
     }
     // THE SWITCH.  On: the yes, the budget typed (300 if none), the who and recent as ticked.  Off: everything pooled
-    //  goes — cards, files, the yes (Ra_pool_off) — so unticking gives the space back.
+    //  goes — cards, files, the yes (Pool_off) — so unticking gives the space back.
     function set_on(on: boolean) {
         const w = world(); if (!w) return
         try {
-            if (!on) { if (consent) { const p = H.Ra_pool_off?.(w); if (p && p.then) p.then(bump, bump); else bump() } return }
+            if (!on) { if (consent) { const p = H.Pool_off?.(w); if (p && p.then) p.then(bump, bump); else bump() } return }
             if (consent) return
             if (!(draft > 0)) draft = clamp_mb(300)
-            H.Ra_pool_start?.(w, draft, Math.floor(Date.now() / 1000), who)
+            H.Pool_start?.(w, draft, Math.floor(Date.now() / 1000), who)
             ask_persist()
             // the FIRST yes is where the recent default is applied — one act, so a person who unticked it first
             //  gets what they asked for and not what we assumed.
-            if (recent) { H.Ra_pool_recent_set?.(w, 1) }
-            if (liked) { H.Ra_pool_liked_set?.(w, 1) }
+            if (recent) { H.Pool_recent_set?.(w, 1) }
+            if (liked) { H.Pool_liked_set?.(w, 1) }
             bump()
         } catch {}
     }
@@ -189,19 +189,19 @@
         const next = f && c ? 'all' : f ? 'friends' : c ? 'crew' : 'none'
         who = next
         if (!consent) pre_touched = true
-        try { if (consent) { H.Ra_pool_start?.(w, budget, Math.floor(Date.now() / 1000), next); bump() } } catch {}
+        try { if (consent) { H.Pool_start?.(w, budget, Math.floor(Date.now() / 1000), next); bump() } } catch {}
     }
     function set_recent(on: boolean) {
         const w = world(); if (!w) return
         recent = on
         if (!consent) pre_touched = true
-        try { if (consent) { H.Ra_pool_recent_set?.(w, on ? 1 : 0); bump() } } catch {}
+        try { if (consent) { H.Pool_recent_set?.(w, on ? 1 : 0); bump() } } catch {}
     }
     function set_liked(on: boolean) {
         const w = world(); if (!w) return
         liked = on
         if (!consent) pre_touched = true
-        try { if (consent) { H.Ra_pool_liked_set?.(w, on ? 1 : 0); bump() } } catch {}
+        try { if (consent) { H.Pool_liked_set?.(w, on ? 1 : 0); bump() } } catch {}
     }
     const num = (e: Event) => +((e.currentTarget as HTMLInputElement).value)
 </script>

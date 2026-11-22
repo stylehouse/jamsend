@@ -51,7 +51,7 @@ Owner asleep; queue gathered in the evening. Everything below is in the working 
 
 10. **2026-09-12, unattended follow-ups from the walk** — the empty-shelf chip points at the Door (or says
     a friend's music is on its way); the invite URL carries `&From=<name>` so a landing says "an invite
-     from Alba" not a hex; `poke Ra_pool_report` works on a player; runner_ask op errors carry two stack
+     from Alba" not a hex; `poke Pool_report` works on a player; runner_ask op errors carry two stack
       frames. Each walked headless (`scratchpad/pair.mjs`, `cold_chip`/`cold_poke`); SwarmInvite 5/5 and the Swarm family (Door Cohort Body Chain Staple Reboot Heist Heard) green after.
 
 **Still noise you will see:** the relay's `📊` six-pack every 10s (by design, fans to the editor door)
@@ -122,7 +122,7 @@ A pattern showed up while working this list: **a doc says "there is no live call
 |---|---|---|
 | `UI_seams_todo` S3 | *"the engine is built and green; there is no live caller"* (heist) | ♥ became the caller 2026-09-03 (`Radio_like`). The owner's *"I can't figure out how to Heist"* was an INVISIBLE caller, not a missing one |
 | `UI_seams_todo` S4 | now-playing provenance not wired | built — the source chip, `face.by`, `Radio_friendly` |
-| `Portability_todo` | *"no LOFI copy ever lands in the phone's OPFS SoundPool during real listening"* | SoundPooling lands them by another road (`Heist.g:2682` `into:'pool'` → `Heist_keep_pool_go` → `Ra_pool_fill_land`); watched live on eed. The AMBIENT press economy is still dormant — that half stands |
+| `Portability_todo` | *"no LOFI copy ever lands in the phone's OPFS SoundPool during real listening"* | SoundPooling lands them by another road (`Heist.g:2682` `into:'pool'` → `Heist_keep_pool_go` → `Pool_fill_land`); watched live on eed. The AMBIENT press economy is still dormant — that half stands |
 | `Daemon_todo:909` | *"**Verified:** `Swarm_station_up` has no callers outside `InvitePanel.svelte`"* | **64 references outside it**, across `Auto.svelte` · `Tribunal.g` · `Swarm.g` · `Radio.g` · `LinkDevice` · `SwarmStandup` |
 | `Identity_persist_todo §6.1` | *"Gap 1 — nothing calls the write side"* | closed 2026-08-08. `Auto.svelte:435` says so in its own header — *"THE WRITE SIDE (2026-08-08, Identity_persist_todo §6.1 'gap 1')"* — with two live callers, and the daemon reports `mirror_at` stamped, `owed:0` |
 
@@ -138,8 +138,8 @@ A pattern showed up while working this list: **a doc says "there is no live call
 
 | doc | the claim | verdict |
 |---|---|---|
-| `Siphon_todo:32` | `Ra_press`/`Ra_quarter`/`Ra_quarter_serve` *"DORMANT: no live caller"* | **STALE** — `Radio.g:421` calls `Radio_pool_steward` on the live playback tick; `:1554` calls `Ra_quarter_serve`. Its own header: *"the AMBIENT STEWARD OCCASION"* |
-| `SoundPooling_todo:491` | five verbs *"All DORMANT … no live caller anywhere"* | **STALE except one** — `Ra_rec_pool` has `Heist.g:1041`; the others as above. `Ra_upgrade_scan` (`Ra.g:1910`) is genuinely Book-only |
+| `Siphon_todo:32` | `Ra_press`/`Pool_quarter`/`Pool_quarter_serve` *"DORMANT: no live caller"* | **STALE** — `Radio.g:421` calls `Radio_pool_steward` on the live playback tick; `:1554` calls `Pool_quarter_serve`. Its own header: *"the AMBIENT STEWARD OCCASION"* |
+| `SoundPooling_todo:491` | five verbs *"All DORMANT … no live caller anywhere"* | **STALE except one** — `Ra_rec_pool` has `Heist.g:1041`; the others as above. `Pool_upgrade_scan` (`Ra.g:1910`) is genuinely Book-only |
 | `Identity_persist_todo:604` | seven sibling/theft verbs have *"zero callers outside Swarm.g and the Book"* | **STALE except two** — `SwarmStandup.svelte:72`, `InvitePanel.svelte:89`, `DoorFace.svelte:295`, `scripts/daemon/main.ts:763` reach them. `Swarm_next_suffix`/`Swarm_steal_back` remain Book-only |
 | `Identity_persist_todo:696` | *"wire the address layer at all — it has no callers today"* | **STALE** — `Tribunal.g:66` dials `peering.sc.address`, set from `Swarm_address` at `Swarm.g:2181` |
 | `SoundPooling_todo:118` | relay's *"second map for control-plane types"* never built | **TRUE** — `relay.ts:190` promises it in a comment; `deliverLocal` implements the own-door preference instead |
@@ -173,7 +173,7 @@ A pattern showed up while working this list: **a doc says "there is no live call
 | 13 | `Reach_todo.md` | §7 forks — open `for` vocabulary, `%Owed` retirement schedule, Seem-over-Reach dashboard | listed under "Still owed (the owner's seams)" | design each fork | M |
 | 14 | `Reach_todo.md` | §4 migrations — charter/grant/pier-heal debts becoming reaches | "after the music slice proves live" | migrate bespoke machinery onto Reach one slice at a time; measure by "bespoke machinery REMOVED" | L |
 | 15 | `Siphon_todo.md` (→ history 2026-10-16) | controllable radio + face, and the connect-up seam (rungs 5–6) | "The connect-up seam (proposed, not applied) … Write the exact patch here; the human or the resident session applies it after review" | build the source-notion radio (`local \| pool \| <friend>`) + tag-chip face, then apply the connect-up patch — ⓘ the `pool` stop exists now (`Radio_source_next`); the `<friend>` stop is still reserved | L |
-| 16 | `Portability_todo.md` | ⚑ **HALF STALE 2026-09-10** — the OUTCOME landed by another road (SoundPooling: `Heist.g:2682` `into:'pool'` → `Heist_keep_pool_go` → `Ra_pool_fill_land`; watched live on eed). Lofi copies DO reach the pool while listening. Still true: the AMBIENT press/quarter economy is dormant (`Siphon.g` header) and its `lib` question is the owner's. Original wording: THE LIVE WIRING GAP — the press/quarter economy has zero live callers | "Nothing in the LIVE flow calls them … no LOFI copy ever lands in the phone's OPFS SoundPool during real listening" | wire the driver seam: a live tick handing `Ra_quarter_serve` the phone's pool nav + a `lib` source — ⓘ 2026-09-03: `Radio_pool_steward` now sits for any consented pool, and the fills follow the consent; the live walk is what proves it | L |
+| 16 | `Portability_todo.md` | ⚑ **HALF STALE 2026-09-10** — the OUTCOME landed by another road (SoundPooling: `Heist.g:2682` `into:'pool'` → `Heist_keep_pool_go` → `Pool_fill_land`; watched live on eed). Lofi copies DO reach the pool while listening. Still true: the AMBIENT press/quarter economy is dormant (`Siphon.g` header) and its `lib` question is the owner's. Original wording: THE LIVE WIRING GAP — the press/quarter economy has zero live callers | "Nothing in the LIVE flow calls them … no LOFI copy ever lands in the phone's OPFS SoundPool during real listening" | wire the driver seam: a live tick handing `Pool_quarter_serve` the phone's pool nav + a `lib` source — ⓘ 2026-09-03: `Radio_pool_steward` now sits for any consented pool, and the fills follow the consent; the live walk is what proves it | L |
 | 17 | `Portability_todo.md` | the pool exchange — phone↔phone LOFI swap, live, no Cave required | listed as missing item 4, "possibly the majority transport" (§0) | design §5 | L |
 | 18 | `Portability_todo.md` | the phone push field verification | "concrete risk: no nav in `listen_only` … radio silently no-ops on device while dev looks green — field trip only" | verify on a real phone that a friend's stream plays in listen_only | S |
 | 19 | `Portability_todo.md` | the smuggle / `%Invite:MyCave` / the Door dialogue (items 5, 6, 8) | all three still listed under "What is missing," none started | design the graft ceremony (%Invite:MyCave), the Captain→Cave backup, and the Door's invite-yourself explainer | M |

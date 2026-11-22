@@ -11,6 +11,10 @@ import { House } from '../src/lib/O/Housing.svelte'
 import Ra from '../src/lib/gen/M/Ra.go'
 import Repli from '../src/lib/gen/N/Repli.go'
 import Radio from '../src/lib/gen/M/Radio.go'
+import Playhead from '../src/lib/gen/M/Playhead.go'   // the radio family, split out of Radio.go 2026-11-22
+import Dial from '../src/lib/gen/M/Dial.go'
+import Stoker from '../src/lib/gen/M/Stoker.go'
+import Riffle from '../src/lib/gen/M/Riffle.go'
 import Vyto from '../src/lib/gen/V/Vyto.go'
 // ⚠ HEIST WAS MISSING FROM THIS GATE UNTIL 2026-08-14, AND IT IS THE FILE MOST OFTEN HAND-COMPILED.
 //  A LocalGen write of Heist.g produced a .go with a duplicate `let` in one function — a hard parse
@@ -32,6 +36,7 @@ test('gen Ra.go + Repli.go mount and deposit the reheal seam', async () => {
     mount(Ra, { target: document.body, props: { H } })
     mount(Repli, { target: document.body, props: { H } })
     mount(Radio, { target: document.body, props: { H } })
+    for (const G of [Playhead, Dial, Stoker, Riffle]) mount(G, { target: document.body, props: { H } })
     mount(Vyto, { target: document.body, props: { H } })
     mount(Heist, { target: document.body, props: { H } })
     mount(Musuation, { target: document.body, props: { H } })
@@ -46,7 +51,7 @@ test('gen Ra.go + Repli.go mount and deposit the reheal seam', async () => {
     //  check just proves the mount actually eatfunc'd, rather than silently mounting an empty component.
     expect(typeof H.Heist_newlyadded_note, 'Heist_newlyadded_note deposited (Heist.go imports)').toBe('function')
     expect(typeof H.Heist_scrub_one, 'Heist_scrub_one deposited').toBe('function')
-    expect(typeof H.Stoker_cull, 'Stoker_cull deposited (Radio.go imports)').toBe('function')
+    expect(typeof H.Stoker_cull, 'Stoker_cull deposited (Stoker.go imports)').toBe('function')
     expect(typeof H.Vyto_strength_now, 'Vyto_strength_now deposited (Vyto.go imports)').toBe('function')
     // the strength contract: absent damp = FREE, configured 0 = full hold, pin = pin, garbage = free
     expect(H.Vyto_strength_now({}, { sc: {} }, 0), 'bare %Hold reads free').toBe(1)

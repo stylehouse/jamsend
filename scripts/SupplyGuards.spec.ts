@@ -376,11 +376,11 @@ test('the zero-unsettable dial ledger does not grow', () => {
         'Ghost/M/Heist.g:heist_inflight_total': 1,  // 1926 — a GLOBAL budget of 0 = pause all pulls
         'Ghost/M/Heist.g:heist_overlap':       1,   // 2060 — 0 = no overlap, and §1 #2 is an overlap complaint
         'Ghost/M/Heist.g:heist_breach_cooldown': 2, // 2067 · 3009 — 0 = no cooldown
-        'Ghost/M/Radio.g:tour_window':         1,   // 1614
-        'Ghost/M/Radio.g:tour_rounds':         1,   // 1646 — 0 = DON'T TOUR, and the tour is a §3.7 janitor
-        'Ghost/M/Radio.g:tour_floor_stock':    1,   // 1722 — 0 = no floor
-        'Ghost/M/Radio.g:tour_roll':           1,   // 1724
-        'Ghost/M/Radio.g:tour_dry_roll':       1,   // 1725
+        'Ghost/M/Stoker.g:tour_window':         1,   // 1614
+        'Ghost/M/Stoker.g:tour_rounds':         1,   // 1646 — 0 = DON'T TOUR, and the tour is a §3.7 janitor
+        'Ghost/M/Stoker.g:tour_floor_stock':    1,   // 1722 — 0 = no floor
+        'Ghost/M/Stoker.g:tour_roll':           1,   // 1724
+        'Ghost/M/Stoker.g:tour_dry_roll':       1,   // 1725
         'Ghost/N/Tribunal.g:relay_bulk_high':  1,   // 120 — 0 = every bulk queues locally
     }
     const found: Record<string, number> = {}

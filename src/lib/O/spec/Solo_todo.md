@@ -67,7 +67,7 @@ The working doc for the PEERLESS EXPERIENCE — everything between "a stranger o
     directly a lot of the time, or it means play from the SoundPool, whole things"*).  The self
      Radio doesn't need the chunked-Record pipeline for most of what it does — a local file (FSA)
       or a whole LOFI copy (OPFS SoundPool) can feed the element directly.  Piecemeal connections
-       waiting: `Ra_press`/`Ra_quarter`/`Ra_quarter_serve` are built + Book-proven with NO live
+       waiting: `Ra_press`/`Pool_quarter`/`Pool_quarter_serve` are built + Book-proven with NO live
         callers (Portability_todo), and the listen-only MountNav pool mount stands.  Plot this as
          its own rung ladder before touching Radio_supply — it is the §3/§4-delicate area.
 2. **Verify the deaf→sound handover feels right**: autopress rolls the pipeline silently; the first

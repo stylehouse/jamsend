@@ -4476,9 +4476,9 @@ MusuQuarter_setup(w):
 MusuQuarter_sit(w):
     this.MusuQuarter_note(w, { reached: 'step_3' })
     if (!w.c.set_up) return
-    let r = this.Ra_quarter(w, w.c.lib, w.c.pool, w.c.lib, 3)
+    let r = this.Pool_quarter(w, w.c.lib, w.c.pool, w.c.lib, 3)
     let row = { sat: 1, goal: r.goal.map((g) => g.id).join(' '), wants: '' + r.wants }
-    let out = this.Ra_pool_provisions(w)
+    let out = this.Pool_provisions(w)
     if (out) {
         if (out.o({ Want: 1, of: 'f1', do: 'pull' }).length === 1) row.pull_f1 = 1
         if (out.o({ Want: 1, of: 'o2', do: 'press' }).length === 1) row.press_o2 = 1
@@ -4492,10 +4492,10 @@ MusuQuarter_sit(w):
 MusuQuarter_quiesce(w):
     this.MusuQuarter_note(w, { reached: 'step_4' })
     if (!w.c.set_up) return
-    let out = this.Ra_pool_provisions(w)
+    let out = this.Pool_provisions(w)
     if (!out) return
     for (const want of out.o({ Want: 1 })) want.c.mark = 1
-    this.Ra_quarter(w, w.c.lib, w.c.pool, w.c.lib, 3)
+    this.Pool_quarter(w, w.c.lib, w.c.pool, w.c.lib, 3)
     let rows = out.o({ Want: 1 })
     let kept = rows.filter((r) => r.c.mark === 1)
     let row = { resat: 1, wants: '' + rows.length }
@@ -4509,8 +4509,8 @@ MusuQuarter_shift(w):
     this.MusuQuarter_note(w, { reached: 'step_5' })
     if (!w.c.set_up) return
     this.Heard_seed(w.c.lib, { id: 'o3', pub: 'pal', title: 'Three', take: 1, at: 1788400004, mire: 1 })
-    let r = this.Ra_quarter(w, w.c.lib, w.c.pool, w.c.lib, 3)
-    let out = this.Ra_pool_provisions(w)
+    let r = this.Pool_quarter(w, w.c.lib, w.c.pool, w.c.lib, 3)
+    let out = this.Pool_provisions(w)
     let row = { shifted: 1, goal: r.goal.map((g) => g.id).join(' '), wants: '' + r.wants }
     if (out) {
         if (out.o({ Want: 1, of: 'o3', do: 'press' }).length === 1) row.press_o3 = 1
@@ -4652,7 +4652,7 @@ MusuPoolPolicy_roll(w):
 //   from the crew body; a 'random' draw ('R') held by two friends resolves by name ('F1' before 'F2'), the
 //    same on every sit-down; a loved track nobody holds ('N') keeps its pull with NO road — a standing wish,
 //     not a vanished one.  Before this, only the random draw ever learned a holder (first mirror seen), and
-//      every liked/recent pull was a want with an empty `from` that Ra_pool_fill_wants could never book.
+//      every liked/recent pull was a want with an empty `from` that Pool_fill_wants could never book.
 MusuPoolPolicy_holders(w):
     let tally = { L: { took: 1, at: 50, score: 2, kept: 0, why: 'loved' }, N: { took: 1, at: 40, score: 2, kept: 0, why: 'loved' } }
     let f = { compartments: [{ name: 'liked', take: 'liked', cap: 2 }, { name: 'rolling', take: 'random', who: 'all', cap: 1, salt: 'x' }],
@@ -4786,8 +4786,8 @@ MusuFloor_witness(w):
     if (f && +f.sc.pinned === 1 && +f.sc.gossip_out === 1 && +f.sc.record_in === 1) this.story_swear(w, 'the holdings vocabulary is pinned — Record alone serves and no gossip mainkey enters the set that every serve seam asks')
 
 // ══ MusuSteward — the Quartermaster's DISPOSE half: the steward's %Wants get enacted, each by its kind ═══════
-//  MusuQuarter proved the PROPOSE half (Ra_quarter mints press/pull/evict %Wants under %Provisions).  This
-//   proves Ra_quarter_serve (Ghost/M/Ra.g) — the seam that ENACTS the wants a lone body can, with no Cave and
+//  MusuQuarter proved the PROPOSE half (Pool_quarter mints press/pull/evict %Wants under %Provisions).  This
+//   proves Pool_quarter_serve (Ghost/M/Ra.g) — the seam that ENACTS the wants a lone body can, with no Cave and
 //    no friend on the wire (Portability_doc §6 "it proposes; flows dispose"):
 //     • press — the library holds the Original, so a v1 byte-copy lands it in the pool (reusing Ra_press, the
 //                one catalog door MusuPress already gates byte-for-byte)
@@ -4875,17 +4875,17 @@ MusuSteward_setup(w):
     }
     w.c.set_up = 1
 
-// MusuSteward_serve — the sit-and-serve.  Ra_quarter_serve computes the wants and enacts the local ones.
+// MusuSteward_serve — the sit-and-serve.  Pool_quarter_serve computes the wants and enacts the local ones.
 //  Expected tally {pressed:2, evicted:1, deferred:1, fails:0}; the pool ends holding o1 o2 and NOT z9; the
 //   pull want for f1 still stands in %Provisions (deferred, never reached-for).  Bytes pinned byte-faithful.
 async MusuSteward_serve(w):
     this.MusuSteward_note(w, { reached: 'step_3' })
     if (!w.c.set_up) return
-    let t = await this.Ra_quarter_serve(w, w.c.pnav, w.c.lib, w.c.pool, w.c.lib, 3)
+    let t = await this.Pool_quarter_serve(w, w.c.pnav, w.c.lib, w.c.pool, w.c.lib, 3)
     let row = { served: 1, pressed: '' + t.pressed, evicted: '' + t.evicted, deferred: '' + t.deferred, fails: '' + t.fails }
     let ids = this.Ra_recs(w.c.pool).map((r) => String(r.sc.id)).sort()
     row.pool = ids.join(' ')
-    let prov = this.Ra_pool_provisions(w)
+    let prov = this.Pool_provisions(w)
     if (prov && prov.o({ Want: 1, of: 'f1', do: 'pull' }).length === 1) row.pull_stands = 1
     // byte-faithful: what landed in the pool for o1 is the source bytes, byte for byte (the v1 contract).
     let wrote = w.c.pool_writes['pool/a/one.wav']
@@ -4902,7 +4902,7 @@ async MusuSteward_serve(w):
 async MusuSteward_reserve(w):
     this.MusuSteward_note(w, { reached: 'step_4' })
     if (!w.c.set_up) return
-    let t = await this.Ra_quarter_serve(w, w.c.pnav, w.c.lib, w.c.pool, w.c.lib, 3)
+    let t = await this.Pool_quarter_serve(w, w.c.pnav, w.c.lib, w.c.pool, w.c.lib, 3)
     let ids = this.Ra_recs(w.c.pool).map((r) => String(r.sc.id)).sort()
     let mine = this.Ra_recs(w.c.pool).filter((r) => r.sc.id === 'o1')
     this.MusuSteward_note(w, { reserved: 1, pressed: '' + t.pressed, evicted: '' + t.evicted, deferred: '' + t.deferred, pool: ids.join(' '), o1cards: '' + mine.length })
@@ -4932,7 +4932,7 @@ MusuSteward_witness(w):
 //  Portability_doc §8 Flow 4: pool material crosses to the Cave for backup, and "the Cave regards every
 //   arriving pool copy as lofi that wants to be hifi-ified — each carries its of: join, so the Cave can fetch
 //    the Original whenever it becomes reachable. The backup is thereby also the upgrade queue." This proves
-//     Ra_upgrade_scan (Ghost/M/Ra.g) — the seam that reads the backup crate and queues the fetches:
+//     Pool_upgrade_scan (Ghost/M/Ra.g) — the seam that reads the backup crate and queues the fetches:
 //   beat 2  a Cave library holding ONE Original (o1), and a backup crate holding two smuggled lofi copies
 //            (L1 of:o1 grade:ogg128 — Original HELD; L2 of:o2 grade:ogg128 — Original ABSENT) plus a bare
 //             junk record (no of no grade — must be ignored, not every backed-up thing is a lofi upgrade)
@@ -4943,7 +4943,7 @@ MusuSteward_witness(w):
 //  THE DISCRIMINATION ([[adversarial-test-agent]]): a scan that queued o1 (whose Original is HELD) reaches for
 //   a fetch it doesn't need; one that queued the junk record treats any backup as an upgrade; one that kept the
 //    o2 upgrade after its Original landed leaves a stale fetch queued forever. This is the propose-side twin of
-//     the steward — Ra_upgrade_scan queues, the heist (Flow 1) disposes.
+//     the steward — Pool_upgrade_scan queues, the heist (Flow 1) disposes.
 //  CONVENTION (Musu*): the world MUST be named MusuSmuggle.
 
 MusuSmuggle(A,w):
@@ -5002,7 +5002,7 @@ MusuSmuggle_setup(w):
 MusuSmuggle_scan(w):
     this.MusuSmuggle_note(w, { reached: 'step_3' })
     if (!w.c.set_up) return
-    let r = this.Ra_upgrade_scan(w, w.c.lib, w.c.backup)
+    let r = this.Pool_upgrade_scan(w, w.c.lib, w.c.backup)
     let row = { scanned: 1, queued: '' + r.queued, held: '' + r.held }
     let up = w.o({ Upgrades: 1 })[0]
     if (up) {
@@ -5011,7 +5011,7 @@ MusuSmuggle_scan(w):
         if (up.o({ Upgrade: 1, of: 'j1' }).length === 0) row.no_up_junk = 1
         // idempotence: mark, re-scan the unchanged crate, the same one row must stand still marked.
         for (const u of up.o({ Upgrade: 1 })) u.c.mark = 1
-        this.Ra_upgrade_scan(w, w.c.lib, w.c.backup)
+        this.Pool_upgrade_scan(w, w.c.lib, w.c.backup)
         let rows = up.o({ Upgrade: 1 })
         let kept = rows.filter((u) => u.c.mark === 1)
         if (rows.length === 1 && kept.length === 1) row.stable = 1
@@ -5025,7 +5025,7 @@ MusuSmuggle_arrive(w):
     if (!w.c.set_up) return
     let o2 = w.c.lib.i({ Record: 1, id: 'o2', artist: 'Auteur', title: 'Two' })
     o2.c.up = w.c.lib
-    let r = this.Ra_upgrade_scan(w, w.c.lib, w.c.backup)
+    let r = this.Pool_upgrade_scan(w, w.c.lib, w.c.backup)
     let up = w.o({ Upgrades: 1 })[0]
     let row = { arrived: 1, queued: '' + r.queued, held: '' + r.held }
     if (up && up.o({ Upgrade: 1, of: 'o2' }).length === 0) row.o2_dropped = 1
@@ -5060,15 +5060,15 @@ MusuSmuggle_witness(w):
 //               library holds Original o1 with bytes on a stub nav; both sides' pool shelves stand;
 //                the Captain's nav reads the CREW-MIRROR paths off what the Cave wrote (the byte
 //                 crossing is a nav read — the seam the live Repli byte-lane will stand behind).
-//    beat 3  book — Ra_pool_fill_book: the standing %Reach (to:'Cave' of:o1 for:serve) wears by and
+//    beat 3  book — Pool_fill_book: the standing %Reach (to:'Cave' of:o1 for:serve) wears by and
 //              STANDS booked (wire inert without a station; re-book is idempotent — no twin).
 //    beat 4  serve — the frame the station would carry is hand-fed (Swarm_reach_road — the wire lane
-//              itself is SwarmBody beat-12 gated); Ra_pool_fill_serve presses o1 from the Cave's OWN
+//              itself is SwarmBody beat-12 gated); Pool_fill_serve presses o1 from the Cave's OWN
 //               library into the Cave's pool (Siphon_pull → Ra_press v1 → Heist_catalog_land — the
 //                one door), the tri-state verdict marks arrived, the report fires once and the
 //                 inbound copy graduates.
 //    beat 5  land — the reach_done ack lands 'arrived' on the Captain; the crew mirror learns the
-//              served artifact's pool path; Ra_pool_fill_land siphons it byte-for-byte into the
+//              served artifact's pool path; Pool_fill_land siphons it byte-for-byte into the
 //               Captain's OWN pool (the pool-marked catalog row) and the fulfilled reach drops.
 //    beat 6  refuse — a track the Cave does not hold refuses honestly: 'not_in_library' crosses as
 //              the why and the refused receipt STANDS on both sides (the tri-state's third posture).
@@ -5105,7 +5105,7 @@ async MusuPoolFill_drive(w, req):
     await this.Musu_float(w)
 
 // beat 2 — stand.  Two bodies of one soul + the Cave's library + both pools + the two stub navs.
-//  The homes ride the IDENTITY's .c (fill_mw and friends — the Ra_pool_fill_homes Book override), so
+//  The homes ride the IDENTITY's .c (fill_mw and friends — the Pool_fill_homes Book override), so
 //   a run on a live tab can never leak into the tab's radio world.
 async MusuPoolFill_stand(w):
     this.MusuPoolFill_note(w, { reached: 'step_2' })
@@ -5171,8 +5171,8 @@ async MusuPoolFill_book(w):
     if (!w.c.set_up) { return }
     w.sc.now = 1788300010
     let cap = w.c.cap
-    let reach = this.Ra_pool_fill_book(w, cap, 'o1')
-    this.Ra_pool_fill_book(w, cap, 'o1')
+    let reach = this.Pool_fill_book(w, cap, 'o1')
+    this.Pool_fill_book(w, cap, 'o1')
     let standing = this.Swarm_peering(cap).o({ Reach: 1 })
     let row = { booked: 1 }
     if (reach && String(reach.sc.state) === 'booked' && reach.sc.by) { row.booked_stands = 1 }
@@ -5190,7 +5190,7 @@ async MusuPoolFill_serve(w):
     let cap = w.c.cap
     let cavey = w.c.cavey
     let inb = this.Swarm_reach_road(w, cavey, { reach: { of: 'o1', to: 'Cave', for: 'serve', by: String(this.Swarm_body_key(cap).pub) } })
-    let served = await this.Ra_pool_fill_serve(w, cavey)
+    let served = await this.Pool_fill_serve(w, cavey)
     let row = { served: 1 }
     if (inb) { row.road_admitted = 1 }
     if (served === 1) { row.doer_served = 1 }
@@ -5215,7 +5215,7 @@ async MusuPoolFill_land(w):
     let mirror = cap.c.fill_from
     let mrec = mirror.i({ Record: 1, id: 'o1', artist: 'Auteur', title: 'One', path: 'pool/a/one.wav', ext: 'wav' })
     mrec.c.up = mirror
-    let landed = await this.Ra_pool_fill_land(w, cap)
+    let landed = await this.Pool_fill_land(w, cap)
     if (landed === 1) { row.pool_landed = 1 }
     let kcard = this.Ra_rec_find(cap.c.fill_pool, { Record: 1, id: 'o1' })
     if (kcard && kcard.sc.path === 'a/one.wav' && /^[0-9a-f]{64}$/.test('' + (kcard.sc.body_hash || ''))) { row.cap_card = 1 }
@@ -5236,9 +5236,9 @@ async MusuPoolFill_refuse(w):
     w.sc.now = 1788300040
     let cap = w.c.cap
     let cavey = w.c.cavey
-    this.Ra_pool_fill_book(w, cap, 'oX')
+    this.Pool_fill_book(w, cap, 'oX')
     this.Swarm_reach_road(w, cavey, { reach: { of: 'oX', to: 'Cave', for: 'serve', by: String(this.Swarm_body_key(cap).pub) } })
-    await this.Ra_pool_fill_serve(w, cavey)
+    await this.Pool_fill_serve(w, cavey)
     let inb = this.Swarm_peering(cavey).o({ Reach: 1, of: 'oX' })[0]
     let row = { refused: 1 }
     if (inb && String(inb.sc.state) === 'refused' && String(inb.sc.why) === 'not_in_library') { row.cave_refused = 1 }
@@ -5269,9 +5269,9 @@ MusuPoolFill_witness(w):
 //  CRUD if you like, of Pools, start with one that just acquires random whole LOFI tracks from all
 //   Piers|Crewmates") ═══════════════════════════════════════════════════════════════════════════════════════
 //  A %Pool,take:random draws from EVERY mirrored catalog in the radio world (a %Theirs crate stands only
-//   for a body that shared with me — crew and friends alike) in a CLOCKLESS shuffle (Ra_pool_hash over
+//   for a body that shared with me — crew and friends alike) in a CLOCKLESS shuffle (Pool_hash over
 //    name:salt:id): the same draw every sit-down and in every fixture, a new draw per salt.  Its pull-wants
-//     name their HOLDER, and Ra_pool_fill_wants turns them into standing %Reach bookings toward that holder —
+//     name their HOLDER, and Pool_fill_wants turns them into standing %Reach bookings toward that holder —
 //      a crewmate at its body name, a friend at its pier — where the reach road now admits a Music-granted
 //       friend (the people's music) and still refuses a stranger.  Then the CRUD: resize, a second pool, drop.
 //  CONVENTION (Musu*): the world MUST be named MusuPoolRandom.
@@ -5306,7 +5306,7 @@ async MusuPoolRandom_drive(w, req):
     await this.Musu_float(w)
 
 MusuPoolRandom_wants(w):
-    let prov = this.Ra_pool_provisions(w)
+    let prov = this.Pool_provisions(w)
     return prov ? prov.o({ Want: 1 }) : []
 
 // beat 2 — stand + the first sit-down.  Cap (Captain) with a crewmate Cavey on the roster and a friend Fay
@@ -5352,11 +5352,11 @@ async MusuPoolRandom_stand(w):
     pool.c.up = w
     w.c.lib = lib
     w.c.pool = pool
-    this.Ra_pool_define(w, 'random', 'random', 3)
-    let sources = this.Ra_pool_sources(w)
-    this.Ra_quarter(w, lib, pool, lib, 3, sources)
+    this.Pool_define(w, 'random', 'random', 3)
+    let sources = this.Pool_sources(w)
+    this.Pool_quarter(w, lib, pool, lib, 3, sources)
     let first = this.MusuPoolRandom_wants(w).map((x) => String(x.sc.of) + '<' + String(x.sc.from || '')).join(' ')
-    this.Ra_quarter(w, lib, pool, lib, 3, this.Ra_pool_sources(w))
+    this.Pool_quarter(w, lib, pool, lib, 3, this.Pool_sources(w))
     let again = this.MusuPoolRandom_wants(w).map((x) => String(x.sc.of) + '<' + String(x.sc.from || '')).join(' ')
     w.c.first_draw = first
     let row = { stood: 1 }
@@ -5367,10 +5367,10 @@ async MusuPoolRandom_stand(w):
     if (first && first === again) { row.same_draw_twice = 1 }
     if (ws.every((x) => String(x.sc.of) !== 'o1')) { row.own_library_not_drawn = 1 }
     // a new salt — the human's "shuffle again"
-    let pdef = this.Ra_pool_home(w).o({ Pool: 1, name: 'random' })[0]
+    let pdef = this.Pool_home(w).o({ Pool: 1, name: 'random' })[0]
     pdef.sc.salt = '1'
     pdef.bump()
-    this.Ra_quarter(w, lib, pool, lib, 3, this.Ra_pool_sources(w))
+    this.Pool_quarter(w, lib, pool, lib, 3, this.Pool_sources(w))
     let salted = this.MusuPoolRandom_wants(w).map((x) => String(x.sc.of) + '<' + String(x.sc.from || '')).join(' ')
     if (salted && salted !== first && this.MusuPoolRandom_wants(w).length === 3) { row.new_salt_new_draw = 1 }
     w.c.set_up = 1
@@ -5383,14 +5383,14 @@ async MusuPoolRandom_book(w):
     this.MusuPoolRandom_note(w, { reached: 'step_3' })
     if (!w.c.set_up) { return }
     // this Book swears the FAN-OUT (three wants -> three correctly-addressed reaches), so it pins the pacing
-    //  knob rather than inheriting the live serial default (Ra_pool_fill_wants, 2026-09-05: the owner ruled
+    //  knob rather than inheriting the live serial default (Pool_fill_wants, 2026-09-05: the owner ruled
     //   "do them serially").  Pacing is policy; addressing is law, and only the law is what this Book gates.
     w.c.pool_fill_budget = 3
     w.sc.now = 1788400010
     let cap = w.c.cap
     let fay = w.c.fay
-    let n1 = this.Ra_pool_fill_wants(w, cap)
-    let n2 = this.Ra_pool_fill_wants(w, cap)
+    let n1 = this.Pool_fill_wants(w, cap)
+    let n2 = this.Pool_fill_wants(w, cap)
     let reaches = this.Swarm_peering(cap).o({ Reach: 1 })
     let row = { booked: 1 }
     if (n1 === 3 && reaches.length === 3 && reaches.every((r) => String(r.sc.state) === 'booked' && String(r.sc.for) === 'serve')) { row.three_booked = 1 }
@@ -5425,20 +5425,20 @@ async MusuPoolRandom_crud(w):
     let lib = w.c.lib
     let pool = w.c.pool
     let row = { crudded: 1 }
-    this.Ra_pool_define(w, 'random', 'random', 1)
-    this.Ra_quarter(w, lib, pool, lib, 3, this.Ra_pool_sources(w))
+    this.Pool_define(w, 'random', 'random', 1)
+    this.Pool_quarter(w, lib, pool, lib, 3, this.Pool_sources(w))
     let ws = this.MusuPoolRandom_wants(w)
     if (ws.length === 1 && String(ws[0].sc.pool) === 'random' && w.c.first_draw.indexOf(String(ws[0].sc.of)) < 0) { row.resized_to_one = 1 }
-    this.Ra_pool_define(w, 'liked', 'liked', 2)
-    let defs = this.Ra_pool_defs(w, 3)
+    this.Pool_define(w, 'liked', 'liked', 2)
+    let defs = this.Pool_defs(w, 3)
     if (defs.length === 2 && defs[0].name === 'random' && defs[1].name === 'liked' && defs[0].cap === 1) { row.two_listed_in_order = 1 }
-    let dropped = this.Ra_pool_drop(w, 'random')
-    this.Ra_quarter(w, lib, pool, lib, 3, this.Ra_pool_sources(w))
-    if (dropped === 1 && this.MusuPoolRandom_wants(w).length === 0 && this.Ra_pool_defs(w, 3).length === 1) { row.dropped_pool_wants_gone = 1 }
-    this.Ra_pool_drop(w, 'liked')
-    let fb = this.Ra_pool_defs(w, 3)
+    let dropped = this.Pool_drop(w, 'random')
+    this.Pool_quarter(w, lib, pool, lib, 3, this.Pool_sources(w))
+    if (dropped === 1 && this.MusuPoolRandom_wants(w).length === 0 && this.Pool_defs(w, 3).length === 1) { row.dropped_pool_wants_gone = 1 }
+    this.Pool_drop(w, 'liked')
+    let fb = this.Pool_defs(w, 3)
     if (fb.length === 1 && fb[0].name === '' && fb[0].take === 'taste' && fb[0].cap === 3) { row.falls_back_to_anonymous = 1 }
-    if (this.Ra_pool_drop(w, 'random') === 0) { row.drop_missing_is_zero = 1 }
+    if (this.Pool_drop(w, 'random') === 0) { row.drop_missing_is_zero = 1 }
     this.MusuPoolRandom_note(w, row)
 
 // beat 5 — SEDIMENT SURVIVES A THIN SESSION (2026-09-06, eed measured live: land two or three circulation
@@ -5447,10 +5447,10 @@ async MusuPoolRandom_crud(w):
 //  mirrors, which rebuild one row at a time as frames arrive — right after a reload, or while a friend is
 //  slow to answer, the pool's own already-landed tracks can be entirely ABSENT from the current sources,
 //  even though nothing about them changed.  The old diff evicted anything not in that instant's goal; this
-//  beat proves the fix — Ra_pool_hash(id) never changes, so a pooled id is re-added as its own candidate and
+//  beat proves the fix — Pool_hash(id) never changes, so a pooled id is re-added as its own candidate and
 //  keeps its earned rank — and, just as importantly, that eviction still fires when a REAL better candidate
 //  genuinely crowds the cap, so the fix is not "eviction never happens" but "eviction happens for cause."
-//  salt stays '1' (beat 2's own salt): Ra_pool_hash('random:1:<id>') ranks f4 < f3 < f2 < f1 < c1..c4 — the
+//  salt stays '1' (beat 2's own salt): Pool_hash('random:1:<id>') ranks f4 < f3 < f2 < f1 < c1..c4 — the
 //  pool's sediment is exactly the three best of the eight Fay|Cavey candidates minted in beat 2.
 async MusuPoolRandom_sediment(w):
     this.MusuPoolRandom_note(w, { reached: 'step_5' })
@@ -5461,8 +5461,8 @@ async MusuPoolRandom_sediment(w):
     let fay = w.c.fay
     // beat 4's CRUD walked the composition down to the anonymous fallback — re-declare fresh rather than
     //  depend on what it left behind.
-    this.Ra_pool_define(w, 'random', 'random', 3)
-    let pdef = this.Ra_pool_home(w).o({ Pool: 1, name: 'random' })[0]
+    this.Pool_define(w, 'random', 'random', 3)
+    let pdef = this.Pool_home(w).o({ Pool: 1, name: 'random' })[0]
     pdef.sc.salt = '1'
     pdef.bump()
     // the sediment: three tracks an earlier, richer session already pooled.
@@ -5471,9 +5471,9 @@ async MusuPoolRandom_sediment(w):
     //  fresh Fay — f2/f3/f4 are real, held, unchanged tracks that simply have not been re-mirrored yet).
     let fstock = this.Ra_home_them(w, String(fay.sc.prepub))
     for (const rec of this.Ra_recs(fstock).slice()) { if (String(rec.sc.id) !== 'f1') { await fstock.rm({ Record: 1, id: rec.sc.id }) } }
-    let thin = this.Ra_pool_sources(w)
-    this.Ra_quarter(w, lib, pool, lib, 3, thin)
-    let out = this.Ra_pool_provisions(w)
+    let thin = this.Pool_sources(w)
+    this.Pool_quarter(w, lib, pool, lib, 3, thin)
+    let out = this.Pool_provisions(w)
     let row = { thinned: 1, sources_n: thin.length }
     if (out && out.o({ Want: 1, do: 'evict' }).length === 0) { row.no_evict_wants = 1 }
     if (this.Ra_recs(pool).length === 3) { row.pool_still_holds_three = 1 }
@@ -5481,9 +5481,9 @@ async MusuPoolRandom_sediment(w):
     //  whose hash (1230fd6e) genuinely outranks all three sediment tracks — f2 is the WORST of the three
     //  (15310227, the highest/worst value) and must yield; f3 and f4 (better-ranked) stand.
     for (const t of [['f1', 'Fay One'], ['f2', 'Fay Two'], ['f3', 'Fay Three'], ['f4', 'Fay Four'], ['f5', 'Fay Five']]) { let r = fstock.i({ Record: 1, id: t[0], title: t[1] }); r.c.up = fstock }
-    let richer = this.Ra_pool_sources(w)
-    this.Ra_quarter(w, lib, pool, lib, 3, richer)
-    let out2 = this.Ra_pool_provisions(w)
+    let richer = this.Pool_sources(w)
+    this.Pool_quarter(w, lib, pool, lib, 3, richer)
+    let out2 = this.Pool_provisions(w)
     if (out2 && out2.o({ Want: 1, of: 'f2', do: 'evict' }).length === 1 && out2.o({ Want: 1, of: 'f3', do: 'evict' }).length === 0 && out2.o({ Want: 1, of: 'f4', do: 'evict' }).length === 0) { row.worst_ranked_sediment_yields = 1 }
     if (out2 && out2.o({ Want: 1, of: 'f5' }).length === 1) { row.better_candidate_enters = 1 }
     this.MusuPoolRandom_note(w, row)
@@ -5591,7 +5591,7 @@ async MusuPoolRadio_stand(w):
     let them = this.Ra_home_them(w, 'friendo')
     for (const t of [['r1', 'Radio One'], ['r2', 'Radio Two'], ['r3', 'Radio Three']]) { let r = them.i({ Record: 1, id: t[0], title: t[1] }); r.c.up = them }
     w.c.them = them
-    this.Ra_pool_define(w, 'heard', 'radio', 2)
+    this.Pool_define(w, 'heard', 'radio', 2)
     let row = { stood: 1 }
     // my OWN track — no holder stamped, so nothing to keep
     let mine = w.i({ Record: 1, id: 'own1', title: 'Mine' })
@@ -5601,8 +5601,8 @@ async MusuPoolRadio_stand(w):
     // a friend's track — but the device has not said yes: nothing is caught, however it is declared
     radio.sc.by = 'friendo'
     let r1 = this.Ra_rec_find(them, { Record: 1, id: 'r1' })
-    if (this.MusuPoolRadio_catch(w, radio, r1) === 0 && !this.MusuPoolRadio_keeps(w).length && !this.Ra_pool_consent(w)) { row.refused_without_consent = 1 }
-    this.Ra_pool_consent_give(w, w.sc.now)
+    if (this.MusuPoolRadio_catch(w, radio, r1) === 0 && !this.MusuPoolRadio_keeps(w).length && !this.Pool_consent(w)) { row.refused_without_consent = 1 }
+    this.Pool_consent_give(w, w.sc.now)
     let got = this.MusuPoolRadio_catch(w, radio, r1)
     let keeps = this.MusuPoolRadio_keeps(w)
     if (got === 1 && keeps.length === 1) { row.one_keep = 1 }
@@ -5656,11 +5656,11 @@ async MusuPoolRadio_goal(w):
     let lib = w.i({ Library: 1, name: 'radiolib' })
     lib.c.up = w
     let row = { goaled: 1 }
-    let goal = this.Ra_quarter_goal_pools(lib, this.Ra_pool_defs(w, 0), [], pool)
+    let goal = this.Pool_quarter_goal_pools(lib, this.Pool_defs(w, 0), [], pool)
     let ids = goal.map((g) => String(g.id)).join(' ')
     if (ids === 'r2 r3' && goal.every((g) => String(g.pool) === 'heard')) { row.own_contents_are_the_goal = 1 }
     if (goal.every((g) => String(g.why) === 'caught off the radio')) { row.honest_why = 1 }
-    let diff = this.Ra_quarter_diff(goal, pool, lib)
+    let diff = this.Pool_quarter_diff(goal, pool, lib)
     let evicts = diff.filter((d) => String(d.do) === 'evict').map((d) => String(d.of)).join(' ')
     if (evicts === 'r1' && !diff.some((d) => String(d.do) === 'pull' || String(d.do) === 'press')) { row.trims_the_oldest_only = 1 }
     w.c.goaled = 1
@@ -5669,7 +5669,7 @@ async MusuPoolRadio_goal(w):
 // beat 5 — the bare Cave, and the consent.  A Captain sits on a library and a folder and chooses its own
 //  composition; a Cave usually has neither, so it WANTS pooling — but wanting declares nothing.  Pooling
 //   writes bytes into browser storage on a phone that may already be short of room, so the device must
-//    say yes once, and only that yes (Ra_pool_start) turns the want into a declared crew pool.  The yes
+//    say yes once, and only that yes (Pool_start) turns the want into a declared crew pool.  The yes
 //     rides the pools pillar and can be taken back.
 async MusuPoolRadio_cave(w):
     this.MusuPoolRadio_note(w, { reached: 'step_5' })
@@ -5690,25 +5690,25 @@ async MusuPoolRadio_cave(w):
     this.Swarm_crew_row(cave, String(ckeys.prepub), 'Captain', String(ckeys.pub))
     this.Swarm_crew_row(cave, String(vkeys.prepub), 'Cave', String(vkeys.pub))
     if (this.Radio_pool_wanted(w2, cave) === 1) { row.bare_cave_wants = 1 }
-    if (!this.Ra_pool_consent(w2) && !this.Ra_pool_defs(w2, 0).filter((p) => p.name).length) { row.wanting_declares_nothing = 1 }
+    if (!this.Pool_consent(w2) && !this.Pool_defs(w2, 0).filter((p) => p.name).length) { row.wanting_declares_nothing = 1 }
     // the one sentence: 3000 MB, from crew — one rolling random compartment at 100% of the budget
-    let made = this.Ra_pool_start(w2, 3000, 1788400030, 'crew')
-    let defs = this.Ra_pool_defs(w2, 0).filter((p) => p.name)
+    let made = this.Pool_start(w2, 3000, 1788400030, 'crew')
+    let defs = this.Pool_defs(w2, 0).filter((p) => p.name)
     let shape = defs.map((d) => d.name + ':' + d.take + ':' + d.who + ':' + d.share + ':' + d.cap).join(' ')
-    if (made === 1 && this.Ra_pool_consent(w2) === 1 && this.Ra_pool_budget(w2) === 3000 && shape === 'rolling:random:crew:100:750') { row.the_yes_declares_one_rolling_pool = 1 }
-    if (this.Ra_pool_start(w2, 1000, 1788400031, 'all') === 0 && this.Ra_pool_budget(w2) === 1000 && this.Ra_pool_who(w2) === 'all' && this.Ra_pool_defs(w2, 0).filter((p) => p.name)[0].cap === 250) { row.a_second_yes_only_moves_the_budget = 1 }
+    if (made === 1 && this.Pool_consent(w2) === 1 && this.Pool_budget(w2) === 3000 && shape === 'rolling:random:crew:100:750') { row.the_yes_declares_one_rolling_pool = 1 }
+    if (this.Pool_start(w2, 1000, 1788400031, 'all') === 0 && this.Pool_budget(w2) === 1000 && this.Pool_who(w2) === 'all' && this.Pool_defs(w2, 0).filter((p) => p.name)[0].cap === 250) { row.a_second_yes_only_moves_the_budget = 1 }
     // the one real decision: friends only / crew only / both — Cap's shelf is crew, a stranger's is not
     let cstock = this.Ra_home_them(w2, String(ckeys.prepub))
     for (const id of ['cap1', 'cap2']) { let r = cstock.i({ Record: 1, id: id }); r.c.up = cstock }
     let fstock = this.Ra_home_them(w2, 'strangerfriend')
     for (const id of ['fr1', 'fr2']) { let r = fstock.i({ Record: 1, id: id }); r.c.up = fstock }
-    let src = this.Ra_pool_sources(w2)
+    let src = this.Pool_sources(w2)
     let lib2 = w2.i({ Library: 1, name: 'lib2' })
     lib2.c.up = w2
-    let ids = (who) => this.Ra_quarter_goal_pools(lib2, [{ name: 'x', take: 'random', cap: 9, salt: '', who: who }], src, null).map((g) => String(g.id)).sort().join(' ')
+    let ids = (who) => this.Pool_quarter_goal_pools(lib2, [{ name: 'x', take: 'random', cap: 9, salt: '', who: who }], src, null).map((g) => String(g.id)).sort().join(' ')
     if (src.filter((s) => s.crew).length === 2 && ids('crew') === 'cap1 cap2' && ids('friends') === 'fr1 fr2' && ids('all') === 'cap1 cap2 fr1 fr2') { row.friends_crew_or_both = 1 }
-    let off = await this.Ra_pool_off(w2)
-    if (off.pools === 1 && !this.Ra_pool_consent(w2) && this.Ra_pool_budget(w2) === 0 && !this.Ra_pool_defs(w2, 0).filter((p) => p.name).length) { row.back_to_zero_cleans_out = 1 }
+    let off = await this.Pool_off(w2)
+    if (off.pools === 1 && !this.Pool_consent(w2) && this.Pool_budget(w2) === 0 && !this.Pool_defs(w2, 0).filter((p) => p.name).length) { row.back_to_zero_cleans_out = 1 }
     this.MusuPoolRadio_note(w, row)
 
 // beat 6 — the keep starts ITSELF, and takes one track.  primed→pulling is user-confirmed only, by a
@@ -5915,7 +5915,7 @@ MusuPoolRadio_witness(w):
 //  Every other pool Book proves intent particles and catalog rows.  This one drives the ONE landing tail the
 //   keep chain ends in (Heist_land, with the destination Heist_keep_mardir reads off the keep) against a real
 //    censused source on the share, and asserts what the person cares about: a %Record on the POOL shelf, the
-//     file readable under pool/…, and — the owner's "0 = off and clean it all out" — Ra_pool_off taking the
+//     file readable under pool/…, and — the owner's "0 = off and clean it all out" — Pool_off taking the
 //      file with the card (nav.bin_rm, new tonight; before it, off was a catalog act and the bytes stayed).
 //  Skips honestly on a runner with no writable share (the MusuLossy idiom).  Own marrauding dir, swept at start.
 //  CONVENTION (Musu*): the world MUST be named MusuPoolBytes.
@@ -6015,15 +6015,15 @@ async MusuPoolBytes_land(w, nav):
     w.c.landed = 1
     this.MusuPoolBytes_note(w, row)
 
-// beat 4 — off means the space comes back.  Consent given and taken in one beat: Ra_pool_off drops the card
-//  AND the file (Ra_pool_unfile → nav.bin_rm) — a re-read under pool/… finds nothing.
+// beat 4 — off means the space comes back.  Consent given and taken in one beat: Pool_off drops the card
+//  AND the file (Pool_unfile → nav.bin_rm) — a re-read under pool/… finds nothing.
 async MusuPoolBytes_off(w, nav):
     this.MusuPoolBytes_note(w, { reached: 'step_4' })
     if (!w.c.landed) { return }
     w.sc.now = 1788400120
-    this.Ra_pool_start(w, 300, 1788400120, 'crew')
+    this.Pool_start(w, 300, 1788400120, 'crew')
     let before = this.Ra_recs(this.Ra_home_pool(w, 'me')).length
-    let out = await this.Ra_pool_off(w)
+    let out = await this.Pool_off(w)
     let row = { offed: 1, before: before, files: out.files, records: out.records, has_rm: (typeof nav.bin_rm === 'function') ? 1 : 0 }
     if (before === 1 && out.records === 1 && out.files === 1 && !this.Ra_recs(this.Ra_home_pool(w, 'me')).length) { row.card_and_file_gone = 1 }
     if (w.c.card_path) {
@@ -6035,7 +6035,7 @@ async MusuPoolBytes_off(w, nav):
         row.rm_again = (await nav.bin_rm(pdir, fname)) ? 'true' : 'false'   // a second delete must find nothing
         if (!bytes) { row.nothing_left_under_pool = 1 }
     }
-    if (!this.Ra_pool_consent(w) && this.Ra_pool_budget(w) === 0) { row.back_to_zero = 1 }
+    if (!this.Pool_consent(w) && this.Pool_budget(w) === 0) { row.back_to_zero = 1 }
     this.MusuPoolBytes_note(w, row)
 
 // beat 5 — A POOLED TRACK MUST BE DIALABLE, and until 2026-09-05 not one ever was.  The landing tail
@@ -6050,7 +6050,7 @@ async MusuPoolBytes_dial(w, nav):
     this.MusuPoolBytes_note(w, { reached: 'step_5' })
     if (!w.c.rec) { return }
     w.sc.now = 1788400130
-    this.Ra_pool_start(w, 300, 1788400130, 'crew')
+    this.Pool_start(w, 300, 1788400130, 'crew')
     let rec = w.c.rec
     // the source earns its preview the honest way a stocked one has it: head scalars + chunk children.
     //  `total` IS NOT TOUCHED: on this record it is the count of WHOLE-FILE chunks the landing assembles,
@@ -6086,7 +6086,7 @@ async MusuPoolBytes_dial(w, nav):
     // THE DIAL, not the shelf — the exact predicate the listener's Next runs through.
     let pick = this.Ra_dial_next(w, pool, {})
     if (pick && card && pick.sc.id === card.sc.id) { row.the_dial_picks_it = 1 }
-    let census = this.Ra_pool_census(w, 'me')
+    let census = this.Pool_census(w, 'me')
     row.ready = census ? census.ready : 0
     // and the NEGATIVE half, which is the whole reason the carry is honest rather than a fake: a LOFI
     //  rendition is DIFFERENT bytes, so it must never wear this preview — it needs its own encode, and
@@ -6473,25 +6473,25 @@ async MusuHeard_landed(w):
     // the arrivals, newest wish first, are the pool's recent compartment
     let ids = this.Heard_landed_ids(w, 'me', mine)
     if (ids.length === 2 && ids[0] === 'keep2' && ids[1] === 'r1') { row.newest_wish_first = 1 }
-    let goal = this.Ra_quarter_goal_pools(mine, [{ name: 'recent', take: 'recent', cap: 1 }], [], null, ids)
+    let goal = this.Pool_quarter_goal_pools(mine, [{ name: 'recent', take: 'recent', cap: 1 }], [], null, ids)
     if (goal.length === 1 && String(goal[0].id) === 'keep2') { row.the_pool_takes_the_newest = 1 }
-    let empty = this.Ra_quarter_goal_pools(mine, [{ name: 'recent', take: 'recent', cap: 2 }], [], null, [])
+    let empty = this.Pool_quarter_goal_pools(mine, [{ name: 'recent', take: 'recent', cap: 2 }], [], null, [])
     if (!empty.length) { row.nothing_landed_is_nothing_pooled = 1 }
     // ── AND THE TASTE POLICIES, WHICH NOTHING ELSE GATES.  MusuQuarter and MusuSteward are one-step
     //  stubs whose beats never fire on a check run, so 'taste' / 'liked' / 'latest' had no live cover at
     //   all — they read the %Jam ledger until 2026-09-04 and now read the heard Mag (Heard_tally), which
     //    is a policy change nobody would have noticed breaking.  Asserted here because this is the one
     //     Book that has real Cards in hand.
-    let tally = this.Ra_quarter_tally(mine)
+    let tally = this.Pool_quarter_tally(mine)
     // r1: took + played through twice = 3 + 2.  r2: took + carried (it learned a keep id) = 3 + 2.
     if (tally.r1 && tally.r1.score === 5 && tally.r1.mire === 2 && tally.r1.took === 1) { row.a_heart_and_attention_score = 1 }
     if (tally.r2 && tally.r2.kept === 1 && tally.r2.score === 5) { row.carrying_it_scores_too = 1 }
     // r3 was HEARD and nothing else — a machine playing to an empty room is not taste, so it scores zero
     if (tally.r3 && tally.r3.score === 0) { row.a_bare_hearing_is_not_taste = 1 }
-    let taste = this.Ra_quarter_goal_pools(mine, [{ name: 't', take: 'taste', cap: 9 }], [], null, []).map((g) => String(g.id))
+    let taste = this.Pool_quarter_goal_pools(mine, [{ name: 't', take: 'taste', cap: 9 }], [], null, []).map((g) => String(g.id))
     if (taste.length === 3 && !taste.includes('r3')) { row.taste_leaves_the_bare_hearings_out = 1 }
     // 'liked' is TAKEN tracks, most recently wanted first — a heart is binary, so there is no most-liked
-    let liked = this.Ra_quarter_goal_pools(mine, [{ name: 'l', take: 'liked', cap: 9 }], [], null, []).map((g) => String(g.id))
+    let liked = this.Pool_quarter_goal_pools(mine, [{ name: 'l', take: 'liked', cap: 9 }], [], null, []).map((g) => String(g.id))
     if (liked.length === 3 && liked[0] === 'r2' && !liked.includes('r3')) { row.liked_is_what_you_wanted_last = 1 }
     // 'latest' is the LAST SITTING — a %Cloud page IS a sitting, so page order stands in for a clock
     let latest = this.Heard_latest(mine)
@@ -6499,17 +6499,17 @@ async MusuHeard_landed(w):
     // the third checkbox: on takes half the budget from rolling, off gives it all back
     let w2 = w.i({ w: 'poolrecent' })
     w2.c.up = w
-    this.Ra_pool_start(w2, 400, 1788400200, 'crew')
-    if (!this.Ra_pool_recent_on(w2)) { row.a_plain_yes_declares_one_compartment = 1 }
-    this.Ra_pool_recent_set(w2, 1)
-    let defs = this.Ra_pool_defs(w2, 0)
+    this.Pool_start(w2, 400, 1788400200, 'crew')
+    if (!this.Pool_recent_on(w2)) { row.a_plain_yes_declares_one_compartment = 1 }
+    this.Pool_recent_set(w2, 1)
+    let defs = this.Pool_defs(w2, 0)
     let roll = defs.find((d) => d.name === 'rolling')
     let rec = defs.find((d) => d.name === 'recent')
-    if (this.Ra_pool_recent_on(w2) && roll && rec && roll.share === 50 && rec.share === 50) { row.on_splits_the_budget = 1 }
+    if (this.Pool_recent_on(w2) && roll && rec && roll.share === 50 && rec.share === 50) { row.on_splits_the_budget = 1 }
     if (roll && rec && roll.cap === 50 && rec.cap === 50) { row.each_half_is_a_real_cap = 1 }
-    this.Ra_pool_recent_set(w2, 0)
-    let back = this.Ra_pool_defs(w2, 0)
-    if (!this.Ra_pool_recent_on(w2) && back.length === 1 && back[0].share === 100 && back[0].cap === 100) { row.off_gives_the_room_back = 1 }
+    this.Pool_recent_set(w2, 0)
+    let back = this.Pool_defs(w2, 0)
+    if (!this.Pool_recent_on(w2) && back.length === 1 && back[0].share === 100 && back[0].cap === 100) { row.off_gives_the_room_back = 1 }
     this.MusuHeard_note(w, row)
 
 MusuHeard_witness(w):
