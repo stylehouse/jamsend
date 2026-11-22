@@ -58,6 +58,9 @@
         return `--bg:hsl(${h} 34% 13%);--fg:hsl(${h} 60% 78%);--bd:hsl(${h} 46% 52%)`
     }
     const say = (v: any) => (v === 1 || v === '1' ? '' : String(v))
+    // in a spread, a 1 among other values is a number (age:1 beside age:7), not a flag — said as 1, not as the key (owner 2026-11-23: "sometimes
+    //  there's a value in %age of 'age'")
+    const say_in = (col: any, v: any) => ((v === 1 || v === '1') && col.values.some((x: any) => x.v !== 1 && x.v !== '1') ? '1' : say(v))
     const others = (group: any) => group.columns.filter((c: any) => c.k !== group.kind)
 </script>
 
@@ -84,7 +87,7 @@
                             <span class="kv spread">
                                 {#if col.k !== group.kind}<span class="k">{col.k}:</span>{/if}
                                 {#each col.values as val (val.v)}
-                                    <button class="val" title="open the rows that say this" onclick={() => open_where(group, val)}>{say(val.v) || col.k}{#if val.n > 1}<span class="n">×{val.n}</span>{/if}</button>
+                                    <button class="val" title="open the rows that say this" onclick={() => open_where(group, val)}>{say_in(col, val.v) || col.k}{#if val.n > 1}<span class="n">×{val.n}</span>{/if}</button>
                                 {/each}
                             </span>
                         {/if}

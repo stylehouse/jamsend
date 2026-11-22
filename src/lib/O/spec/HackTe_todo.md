@@ -1,0 +1,208 @@
+# HackTe — the hacker room's technical innards
+
+The **technical-innard** half of the land's docs: how the room's pieces are built, what they stand on, what's owed.  Its twin is
+ `HackEd_todo.md` (the education experience — the ladder, the ideals in the owner's words, the quests).  The page is `/Desk?G=Land`
+  (`Ghost/L/LandPage.g` + `src/lib/L/Land*.svelte`, pure readings in `src/lib/L/land_see.ts` and `land_calls.ts`, gate
+   `scripts/LandSee.spec.ts`); how to USE it is `Land_guide.md`.  Moved out of `Wordland_todo.md §0` on 2026-11-23 (§2 below, as it landed).
+
+## 0. What to get on with next
+
+Rounding out, not new toys (owner 2026-11-23).  In order:
+0. **THE JOURNEY VIEWPORT — the limb of intent (owner 2026-11-23, unruled; resume-as-C lands here).**  *"resume as C means Waft captures what
+    we're doing and controls it... quite a property-muncher? and also needs an attention trail going on... which needs to always be on the
+     screen via fixed layout, at least... and hold the latest thing we're doing, and the breadcrumb back to where we'd call sane|safe.  we also
+      want to see TheACode moving into place... so! some kind of 'journey' viewport is needed... where the verbs applied, our runners, their
+       obsessions, our views and highlightings of things (potentially some part of a Story and how to catch and circuit-bend it) and notes...
+        what's the limb of intent going to look like..."*  The sketch posed back (words, not a canvas):
+    ```
+    ┌ journey ─────────────────────────────────────────── fixed, always on screen ┐
+    │ ◉ safe: Ants playing · see on              ← the breadcrumb back to sane     │
+    │  ├ ▶ play Ants                ⧉3cdb85                                        │
+    │  ├ ⚑ catch Ants_turn 3/118    ✎ "why does turn run 6× a beat?"               │
+    │  ├ ⧉ Ants.g → 8ac31a  +1      ← code moved into place                        │
+    │  └ ◐ now: Scent lit · 5 lines              ← the latest thing, live          │
+    │ runners: e747… WorkshopStaple step 4 · busiest: Garden_bloom ×40             │
+    └─────────────────────────────────────────────────────────────────────────────┘
+    ```
+     Each step of the trail is a row (a Waft: `What:journey` › one row per act, its verb, what it opened, a note) — the session as C: resume
+      re-stands the trail to its latest point; ◉ marks a point called safe, and going back is re-standing to it.  Today's pieces that feed
+       it: the slices (`%Slice` › `%Act` — the half-journal), `Land_session_of` (the verbs), the play bar's ⧉ code badge (`%TheACode` on the
+        creation's A — **✓ built 2026-11-23**: a rebuilt .g shows as ⧉<new dige>+1 "new code", seen headless within ~1s of the compile).
+     **The catch is a stub** (owner: *"isn't too interesting to me... a stub of a much more high-fidelity feature coming soon once we figure out
+      how to lay out endlessly complex expanding foam"*).  A creation's methods are reached from the page's think, so "called by outside the
+       tap — it held A:Volcano" is all a catch can say of them today.
+1. **Resume as C, not verbs.**  Today `Land_session_of` keeps the screen as verb lines in `top.stashed.land` and replays them.  Owner:
+    *"knowing the ultimate or most relevant subset of a Waft (attention spans) and resuming that, as C structures defining the project state,
+     rather than these command-line-syntax as these verbs are (eventually)"* — the session as an attention span: a Waft subset (What › Doc ›
+      Point) the panes are a view of, kept and resumed as rows.  Kin of LiesLang's journal (§1 the workbook).
+2. **Snakes and ladders in CodeMirror** — callers (snakes) and calls (ladders) surfable from any line, *"to feel like we're amongst several
+    files looking around, we might need to cluster them nicely"*.  The rows exist: Atlas `%Map` call/def per doc, Electrode's measured
+     tally.  Today a → glyph follows one call; owed: the callers of a def (who reaches here), the panes clustered by the call neighbourhood.
+3. **✓ Stuffmush in the world pane — not losing rows (measured 2026-11-23).**  Sampled every 0.7s against the census: the pile runs about
+    one beat behind the world, then matches exactly; Food and Scent really do vanish (eaten, rained off), so a shot taken in the lag read as
+     missing rows.  Found instead: a row minted WITHOUT a key its kin carry (a hatched Ant with no `age`) starts its own group at the end of
+      the pile (Stuffmush_groups: keys differing by more than one) — the bump.  Ants/Pond now mint `age:'0'`; poll 300ms.  A creation should
+       mint each kind with its full key set.
+4. **The tooltip standard** (HackEd §2) — one helper every control's `title` goes through: tool name · a sentence · ⚠ danger.
+
+## 1. Owed and understood (technical)
+
+- **The workbook is a flock of Wafts, journaled.**  Owner: *"this whole workbook thing should be a flock of Wafts... and we should journal
+   it... I think that was basically happening in LiesLang. then it can mirror places... we subscribe to each other's feeds of the science
+    projects we're engaged in... the scientist is the client"*.  Read `LiesLang_todo.md` first; the slices (`%Slice` › `%Act`/`%Doc`) are the
+     page's current half-journal.
+- **What a catch can know.**  `:catch fn --when=<query>` (Electrode) fires when the CALL's arguments hold, within reach, a row matching the
+   query — the C** in reach of its args.  It cannot say a particle was "touched": that needs the code's IO read statically (`IOexpr_todo §0`,
+    `%ioing,input|output,mainkey,via`) — owner: *"I'm not sure we can know when it was touched, unless you're groking the code for i|o? it might
+     be buried inside a helper function in a library... do we cover that?"*  Ghost methods ARE tapped wherever they live (eatfunc puts every
+      .g method on the House); C methods (`o`/`i`/`drop`) and plain library functions are NOT — so a mint inside a helper shows as its
+       caller's call, not as a touch.  Follow-one-ant waits on that.
+- **Tours are editor-side** (HackEd §2, *"very much editor side rather than the live process entangle"*): `:tour Rock` = an A per attention
+   span holding every place %Rock is minted, asked for, read across Everything (Atlas mint/probe + `kind_lines`), drawn sparsely by area.
+- **The play heart** is `LAND_PLAY_MS` (100) — a creation steps at its own `STEP_MS` plus up to one heart; measured ≈815–890ms for 700.
+- **A call left for later** arrives from the House's dispatch (outside the tap); `calls_graph` hands its count to the dashed arrow only when
+   exactly one method in the doc leaves it.
+
+## 2. What's built — as it landed (moved from Wordland_todo §0, 2026-11-23)
+
+**◇ 2026-11-20 — the hacker room as a place you're let further into (owner, not built).**  *"what's the hacker room then, where I
+ point kids to try read about this and maybe hack some code... I guess central control tower grants them escallating powers? and
+  escallating consciousness... it should start a simple editor and we should progressively switch on more a more of the environment...
+   and it needs to be able to look at how each line compiles, and the bunch of Sunpit IOing that happens. that's codemirror decorations
+    or something."* — and: *"it should have a ferny feel. I'll pop a moss background in later."*
+- **Today there are two rooms and no ladder:** /BigWordland (`Book:Hackarium`: docks, the cave, the Workshop's `:watch Garden` —
+   `Ghost/Play/Garden.g` is already written for a newcomer) and /Desk?G=Land (read-only `:pane` CodeMirrors, `:tapes`, the censuses).
+    Both are `role:hacker`: read everything, write nothing; the only writer is the editor.
+- **The ladder** — rungs a tab is GRANTED (a `%Grant` from the control tower, the owner's editor terminal), each switching on more of
+   the environment; the rung is also the room's awakeness (AtheoryNexus_todo §3.14, the Gardener's asleep · dozing · awake):
+   1. **read** — a simple editor: one pane, one file, its prose; the decorations off.
+   2. **see** — the decorations on: each line's compile, its IOing sites, a Point's oath.
+   3. **play** — write and compile ONE creation of your own under `Ghost/Play/` (the Workshop's :make), on a scoped seat.
+   4. **catch** — commission a runner (`:catch`, §3.14), `:tapes` other tabs.
+   5. **garden** — keep the derived map canonically (the Gardener).
+   6. **edit** — write anywhere; today's editor.
+- **The decorations are CodeMirror marks off rows that already exist:** Atlas's `%Map` per doc carries `def call region controlflow
+   elvisto mint proves` with lines, and `IOexpr_todo §0` rules one word for every IO site (`%ioing,input|output,mainkey,via`) — the
+    Sunpit IOing a newcomer sees.  "How each line compiles" is a gutter beside the `.g` line showing its `.go` line (the compiler pads
+     the script so offsets keep line numbers — check how far that holds per method before promising it).
+- **The look: ferny.**  Fronds unrolling as a rung opens (more environment uncurls); the owner brings a moss background.  Kin of
+   Stuffmush's rapid-growth tree, and of the Garden.
+- **✓ Rung 2's first slice BUILT 2026-11-22 — `:pane see <n|all> [off]`** (or 👁 on a code pane).  LandPage.g `Land_see_read` takes the
+   pane's doc's `%Map` rows off Atlas (mapping it now via `Atlas_map_one` if the census hasn't reached it) and, for a .g, its .go; the
+    pure reading is `src/lib/L/land_see.ts` (gate `scripts/LandSee.spec.ts`) and rides `%Pane,see` → `.c.see`.  LandPane draws a
+     gutter glyph per line (▶ a method begins · ✓ an oath · ✚ makes a particle · ? asks for one · ↷ a later call · ◁ news read · → a call
+      · ◇ the program chooses) with every sentence on hover, a wash per kind, a legend, and — under each sugar line — what it becomes
+       (`req%ok = 1` ⟶ `req.sc.ok = 1`).  "How each line compiles" needed no compiler change: inside a method the .go line sits at the
+        same offset from the def (Gardener.g: 222 body lines, 0 off).  Seen headless on a folderless /Desk?G=Land (origin nav).
+   **✓ Same day — the MEASURED half and FOLLOW.**  Arm the tap on the page itself (`:electrode arm`) and a seeing pane's lines light
+    by how often they ran — a count column beside the glyph, a gold wash on a log scale (`see_heat`: a def line = every run of its
+     method, a call line = that caller → callee only, off Electrode's lossless tally; polled 1s by the face, redrawn only on a change).
+      Seen: `Land_tell` 196 runs, "● 14 lines ran".  House class methods (`top_House`) stay dark — not in the coated bag.  A call's glyph,
+       clicked, FOLLOWS it (`:pane open <callee> --reuse --code`: this pane scrolls if the callee lives here, else one opens beside) — and
+        each follow is an Act in the slice, so a walk through the program is kept as a trail.  Gate: LandSee.spec.ts (6).
+   **✓ And THE CATCH on its line** (`see_caught`): `:catch Land_say --when=w:Land/Census:Atlas --k=2` on the page → `⚑2/30` on Land_say's def
+    (kept of seen, live off the commission), each kept call on hover — who called it (the chain), at which step, the row that matched.
+     "Stop the program when X", for a kid, on the code itself.  Gate: LandSee.spec.ts (7).
+   **✓ PLAY — a creation that lights it all up (2026-11-22, owner: "generate some fun code this new feature set can really light up with").**
+    `Ghost/Play/Ants.g`: a colony that finds food by SCENT (✚ scents, ? smelling, ↷ the queen's meal left for later, ▶ e_Ants_fed, ◇ choices,
+     rain, an anteater to `:catch Ants_danger --when=w:Ants/Anteater`); tuned by simulation (immortal ants exploded past 500 by step ~150; OLD_AT
+      30 + EATS 2 → 4–16 ants, the anteater ~every 25s).  Its state is ROWS, never w.c (owner): `%Colony,beat,born,scents,dontSnap`, an age in
+       every ant/egg/scent's sc.  `:pane play <Name>` (LandPage.g) loads any Ghost/Play creation HERE, stands its world on the top House, opens
+        it seeing, arms the tap and gives it a heart while a pane holds its `%Play` row.  The pane's bar says so: "● Ants running here, in this
+         tab · beat N · what its world holds by kind" with ⏸/▶ · ⏭ step · ↺ counts.  ⚠ PAUSE IS A PARTICLE: the page's own thinks walk every world
+          on the top House, so withholding the heart doesn't hold it — `%Paused,steps` in the creation's world does, read by the creation's first
+           lines (a kid sees why it stopped); closing the pane leaves a %Paused so it rests.  Garden/Pond don't read %Paused yet (and still keep
+            w.c) — the next sweep.  Seen headless: beat 20 → 20 paused, ⏭ → 21.  Same day: Pond → rows (`%Clock,beat,born,dontSnap`, ages in sc)
+             + %Paused; Garden reads %Paused but keeps its w.c clock, because Book:WorkshopStaple drives it through `gw.c.last` (0 / Infinity) —
+              convert the two together, with a re-record.  WorkshopStaple still green.
+   **✓ THE CALL GRAPH — `:pane calls <Name|doc> [--every=ms]`** (owner: "a whole new version of Cyto … a graph of all the calls made by the Ants
+    thing, with arrows"; then "in the image of Stuff and Seem … Stuffica … an explicit frequency that it dumps state from the in-tab-runner into
+     itself").  The in-tab runner DUMPS into the pane's own rows at the row's explicit `every` (LandPage.g `Land_calls_dump` + its pump):
+      `%Pane,calls:<doc>,every,dumps` › `%Method:<name>,ran,kind` › `%Flow,of:<callee>,n,declared,later` (Electrode's reduce shape), writing only
+       what moved and committing the page once; `LandCalls.svelte` draws ONLY those rows, per commit — a fresh cytoscape (dagre, caller above
+        callee), none of Cyto's machinery.  Declared (Atlas: defs, calls, elvisto → its e_ handler, dashed "later") + measured (the tally;
+         a caller the tap can't see is "⟵ outside") on one graph (`land_calls.ts`, gated in LandSee.spec.ts).  A moved arrow flashes; a node
+          tapped opens in the code.  Seen: Ants 146 ← outside → Ants_step 55 → Ants_turn 400 → follow 207 / wander 91 / home 102; e_Ants_fed ◆ 98;
+           500ms → 59 dumps in 30s.
+    **✓ Same day — now a SEEM VIEW ON THE SCHEDULER (owner: "make the dump a proper Seem view on the scheduler"), the /Radio arrival's shape.**
+     Each calls pane stands `A:Land > A:Calls_<pane> / w:Calls` (A:Land holds it, `%TheAAttend:run`): the EDGE (`Land_calls_sense`, on a clock at
+      the compartment's `%Every,ms` — the explicit frequency — or its `%Wake`) reads Atlas + the tally and TAPES it (`TheA_io` → `%TheAIO:tally` ›
+       `%TheAHeard`, three strings: ran · flows · kinds) only when it changed, knocking the House; the run loop moves the compartment; the MOVE
+        (`Calls_woken`, sync, its own rows only) rebuilds `%Method:<name>,ran,kind` + `%Flow:<caller>,to,n,declared,later` and the next `%Wake`;
+         `TheA_edge` walks the Stuffica view (`%TheAView:graph`, kinds Method+Flow) and commits it if what it shows changed; LandCalls draws
+          `Stuffica_points` only.  The bar: "⟳ read every 1s · 30 readings · 30 commits" — a quiet or paused program tapes nothing and commits
+           nothing.  Not deep, on purpose: a deep Seem over its own compartment walks the points it's making (Theory TheA_seem_source, the 10-25
+            freeze), so a Flow sits beside its Method.  `:pane play` opens the graph beside the code.  Seen headless: 30 readings in 30s at 1s.
+             ⚠ The first clock re-armed on a stale `%Wake` (the move that answers a reading runs on the NEXT think) and read ~1.7×/s — a past
+              Wake now falls back to `%Every`.
+    **✓ Same day — STEMMED NAMES + INLAYS (owner: "the text in cyto to be stemmed already … a glyph to indicate the stemmed from Ants parts …
+     the catch etc functions hooked up on the graph, with inlays for components on top of nodes").**  `call_stems` (land_calls.ts, gated in
+      LandSee.spec.ts) says the creation once, as its glyph (`STEM_GLYPHS`: 🐜 Ants · 🐟 Pond · 🌱 Garden · 🌋 Volcano · 📮 Post; else `X·`), and the
+       node keeps its own word — `🐜turn`, `🐜fed` (the e_ dropped; the diamond says event), `🐜think` for the bare name.  The canvas draws no labels:
+        each node wears an HTML inlay seated on it every render frame (rAF-coalesced, Cytui's overlay idea without its machinery) — word · ran ·
+         `⚑kept/seen` when a catch stands.  Tap a node → its inlay opens ⚑ catch (`:catch <fn> --k=3`, or ⚑✕ `:catch off <fn>`) · ▶ read · ⌖ align ·
+          🔎 find, each a :verb through the hole.  Seen headless: 16 inlays, tap → 4 tools, ⚑ → `⚑3/58` on turn.  The look cell's `:pane calls`
+           follows the creation on screen; the things-to-try cell wears its glyph.
+     Then: a call LEFT FOR LATER that only one method here leaves takes its arrivals off "⟵ outside" onto that dashed arrow (the House's dispatch
+      is outside the tap, but the sender is known) — Post: send ⇢ sorted 13, deliver ⇢ delivered 8; `lost` (left by two) stays from outside.
+       The play heart went 300 → 100ms (`LAND_PLAY_MS`): at 300 a 700ms gate stepped every 900.  Seen live: Volcano erupted, cooled, grew.
+    **✓ Same day — MATTER ↔ CODE: the world pane + lit kinds.**  `:pane world [Name]` (or 🌍 on the play bar) stands a pane holding the creation's
+     world itself, live — a `Stuffing` of its rows (LandWorld.svelte; the app's own particle face, no new renderer).  Its kind chips, and the play
+      bar's census words, run `:pane kind <Kind>`: a `%Kind` row on every playing pane (toggled; `kind off`), and the code lights every line naming
+       that kind (`kind_lines`, land_see.ts — a query/mint key, the `%` sugar, a `.sc.<Kind>` read; gated in LandSee.spec.ts) and scrolls to the
+        first.  ⚠ FOUND ON THE WAY: the "scroll to the row's line" effect re-ran on every parent rebuild (Svelte re-reads a prop off a rebuilt
+         each-item object) — a playing creation's code pane threw the reader back to its line every second.  Now it scrolls only when line|at moved.
+
+    **✓ Same day — THE SESSION RESUMES; THE LABEL IS THE NODE.**  The screen is kept as the verbs that would make it again (`Land_session_of`:
+     play, pause, kinds, calls, world, find, open+see, arrange; `@<doc>` = that doc's pane, re-found at replay) in `top.stashed.land` whenever
+      it changes, replayed once after `e_Land_grounded` if the page holds no panes (`Land_session_resume`).  Seen headless (persistent profile):
+       4 panes + Ants playing + Scent lit came back on a second load, `🗺 Land resumes 5 verb(s)`.  The graph's node is now a box as wide as its
+        words (14px, measured), the inlay inside it scaled with the zoom — arrows end at the words; counts on the edges ride a dark backing.
+
+   **NEXT — the menu (posed 2026-11-22; ANSWERED 2026-11-23 — what was kept, parked or moved is HackEd §3 and §0 above).**  As posed:
+    1. **Knobs** — the constants (RAIN_EVERY…) as sliders on the play bar; the kid's value a `%Knob,RAIN_EVERY,10` row in the creation's world that
+        the creation reads (`this.knob(w,'RAIN_EVERY')` falling back to the const).  Change a number, watch the colony answer — "edit" without a file
+         written, so the room stays read-only.  The header's knob tries become live controls.
+    2. **Rewind** — the world's snap (Lines) each beat into a ring (`%Film` rows, dontSnap), a scrubber on the play bar; step back and the world pane
+        shows that beat, a diff beside it ("Dot 4 dropped — eaten").  "What happened just before the anteater came?"
+    3. **Follow one** — tap a row in the world (Ant Dot 4): its life as a thread, beat by beat, every method that touched it (a catch `--when=` that
+        one row, kept unbounded).  The call graph lights only its path.
+    4. **Quests** — the things-to-try become checked challenges: the creation swears oaths on its world (story_swear, as a Book does) and the cell
+        ticks them ("rain every 10 beats — do the ants still eat?").  A kid's first Book, never called one.
+    5. **Look over a shoulder** — my layout (panes, kinds lit, slices) as rows a friend can press to see what I see — the anarchic peer piece; rides
+        the relay seat like the tapes.  ⚠ owner: what syncs, and is it ask-first?
+    6. **Make one** — `:make Beetle` from a template into the kid's OWN space (OPFS, not the repo), played the same way.  ⚠ owner: the write rung —
+        where a kid's code lives, and the %Grant from the control tower.
+    7. **Two creations meet** — Ants and Garden in one world (ants carry the seeds the garden drops); a call graph spanning two docs.
+    8. **Hear it** — each method a pitch, each call a note: the colony as sound (music is the bet's first pour).
+    **The owner's turn (2026-11-22, unruled — the shape, in their words):** "name things on screen in some predictable way, almost machine-
+     readably, so unfamiliar landscapes can still be addressed in language … some gesture brings up some extra dimension of that thing …
+      how the graph is made AND what it is made of, as separable layers … a standard patch-panel-esque mediation of what is being explored …
+       a tour of the entire %Rock lifecycle as it's sprinkled around the code … %Rock anywhere in Everything shown as little stars … gangs of
+        colour … drawn multiple times, sparsely, with controls to tune in … posing lots of A in this Land — the tuple we generate in an
+         attention span".  My reading, posed back: (A) an ADDRESS on every thing on screen in one grammar (`Ants_turn@calls:2`,
+          `%Ant:Dot 4@world:3`, `Ghost/Play/Ants.g:84`), the gesture (hover | long-press) showing it with two layers — MADE HOW (the verb +
+           compartment + rows that drew it) and MADE OF (the particles | lines it stands for) — and `:what <address>` answering the same in the
+            hole, so a person, a peer or Claude can talk about any of it.  (B) `:tour Rock` stands an A per attention span (A:Land > A:Tour_Rock),
+             whose rows are every place %Rock is made, asked for or read across Everything (Atlas mint/probe + kind_lines), drawn as stars by doc,
+              coloured by area, flashing as the tally says that line ran; a patch panel picks which gangs show.  Tours are rows → they resume.
+   **✓ THE CELLS (owner: "more of those buttons … in cells of grouping for a topic… some under the hood, some more looking").**  The hole's
+    quick verbs are grouped: 🐜 <creation> — things to try (lifted from the creation's OWN header comments: any `:verb …` written there, the
+     cave's `:watch X` read as `:pane play X`) · ▶ play (every Ghost/Play creation, off Atlas) · 👁 look · ⚑ catch & count · 🧭 the land ·
+      ⚙ under the hood (folded).  A creation's author writes its buttons by writing its "things to try".
+   **✓ FIND — Ctrl+Shift+F in a code pane** (the selection, else the word under the cursor) opens THE find pane (one per page; `:pane find <words>
+    [--in=<doc>]`, LandFind.svelte): that doc's lines with the words lit, and ⤢ widens it to everywhere (Lagoon_seek — defs by name, mentions);
+     a hit opens there.  Panes are wider (min 640px, 64vh).  Fixed: the seek said "no A:Lagoon standing yet" forever — an empty query asked at mount.
+     ⚠ arrival_eye keeps only the first 3000 chars of page text — a pane below the first is invisible to its .txt (close or reorder to see it).
+   **Next on the ladder:** (c) the rung as a row — the control tower's %Grant gating 👁, the tap and the catch (needs the owner's word on how
+    a Grant reaches a hacker page); (e) the ✚/? IOing lines can't be counted by Electrode (C methods, not ghost methods) — a mint tap would be its own build.
+
+
+**✓ 2026-11-23 — rounding out.**  The call graph's main word is 17px bold, count and ⚑ at 12px (node width measured per part); arrow
+ thickness is its share of the busiest arrow, √-scaled, 1–12px; no cytoscape selection (its default colours read as a state change) — an
+  open node gets a soft ring, a caught one a red border, and its popup says what a catch IS (*it watched N calls and kept notes on the first
+   k*, each with who called and what was in reach).  The page spins (`%Starting,doing` on w:Land, dropped once resumed) while it stands and
+    while it brings the session back.  The world pane draws with Stuffmush.
+- **Stuffmush, seen deep (2026-11-23):** `:pane world <A>` takes any A standing on the top House with a same-named w — `Land` (Areas with
+   spread columns, `/*106` into each, Slices › Acts), `Electrode`, `Atlas` (big), `Post` (Office › letters).  A `1` among numbers in a
+    spread now reads `1`, not the key (it read "age").

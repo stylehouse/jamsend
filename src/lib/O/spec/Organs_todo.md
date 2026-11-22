@@ -41,7 +41,8 @@
    logs every 10 minutes and nothing ever retires it.
 - **Who invited me** (2026-11-21): a blotter link has no `From=`, so the landing asks the inviter (`Swarm_invite_peek` →
    `Swarm_peeked` proves the token without spending it → `invite_peek_ok` with their name onto the %Invite row).  An offline
-    inviter leaves a dim dot and no name until the join.
+    inviter leaves a dim dot and no name until the join.  The asker is a stranger, so the issuer's Peeroleum first-contact
+     door must let `invite_peek` through like `pier_hello` (it dropped every peek until 2026-11-22; verified live on S).
 - **Murk:** sibling tabs.  A second tab stands at `<prepub>_N` and must stamp its own frames from that seat.  Each sender has
    to remember to do so (Repli's `repli_want` was missed until 2026-11-13), so the next missed sender will look like a music stall.
 

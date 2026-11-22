@@ -55,6 +55,9 @@ Land(A, w):
     }
     if (!w.c.stood) {
         w.c.stood = 1
+        // the page says it is starting — a %Starting row the face spins on, until the session has resumed (owner: "can we make it spinner
+        //  while starting up? it's a bit confusing for a few seconds there")
+        w.oai({ Starting: 1 }).sc.doing = 'standing the land — its readers, its tap, its census'
         // fire and forget, as Hackarium does: an include's eatfunc lands only on later ticks, and this think holds the mutex
         ground_include(this.top_House(), LAND_GROUNDS)
             .then((r) => {
@@ -64,6 +67,7 @@ Land(A, w):
             .catch((er) => console.log(`🗺 Land could not stand its Ground — ${String(er?.message ?? er)}`))
     }
     if (this.Land_tell(w)) w.c.ui?.commit?.()
+    this.Land_session_keep(w)
     // the censuses move on their own passes and tell nobody, so the page looks again in a while
     if (w.c.tell_again) return
     w.c.tell_again = setTimeout(() => {
@@ -95,6 +99,80 @@ e_Land_grounded(A, w, e):
     this.Land_exercise_read(w)
     this.Land_map_read(w)
     this.i_elvisto(w, 'think')
+    this.Land_session_resume(w)
+
+// THE SESSION RESUMES (owner 2026-11-22: "can we make the sessions of this thing resume as well?").  A session is the verbs that would
+//  make the screen again — the panes in order, what each holds (a doc at a line, a creation playing, a graph, a world, a find, the kinds
+//   lit) — kept in the House's stash (top.stashed.land, Dexie: the one durable home a tab has) whenever it changes, and replayed once the
+//    page has stood its Ground.  Verbs, not rows: a replay goes through the same doors a hand does, so a stale doc just answers an error.
+//     `@<doc>` in a kept verb is the pane on that doc, found at replay (pane numbers are re-dealt).
+Land_session_of(w):
+    let out = []
+    for (const p of w.o({ Pane: 1 })) {
+        let doc = String(p.sc.doc ?? '')
+        let play = p.o({ Play: 1 })[0]
+        if (play) {
+            out.push(':pane play ' + play.sc.Play)
+            if (play.sc.paused) out.push(':pane pause @' + doc)
+            for (const k of p.o({ Kind: 1 })) out.push(':pane kind ' + k.sc.Kind)
+        } else if (p.sc.calls) {
+            out.push(':pane calls ' + p.sc.calls)
+        } else if (p.sc.world) {
+            out.push(':pane world ' + p.sc.world)
+        } else if (p.sc.find != null) {
+            out.push(':pane find ' + p.sc.find + (p.sc.in ? ' --in=' + p.sc.in : ''))
+            if (p.sc.all) out.push(':pane widen')
+        } else if (doc && doc[0] !== '(') {
+            out.push(':pane open ' + doc + ':' + (Number(p.sc.line) || 1) + (p.sc.code ? ' --code' : '') + (p.sc.at ? ' --at=' + p.sc.at : ''))
+            if (p.sc.see) out.push(':pane see @' + doc)
+        }
+    }
+    let layout = String(w.o({ Layout: 1 })[0]?.sc.Layout ?? 'grid')
+    if (layout !== 'grid') out.push(':pane arrange ' + layout)
+    // a creation's play brings its graph: keep each verb once
+    return out.filter((x, ix) => out.indexOf(x) === ix)
+
+// keep it when it changed — only once this page has resumed (or there was nothing to resume), so a fresh page never wipes the kept one
+Land_session_keep(w):
+    if (!w.c.resumed) return
+    let top = this.top_House()
+    if (!top.stashed) return
+    let verbs = this.Land_session_of(w)
+    let was = top.stashed.land?.verbs
+    if (was && JSON.stringify(was) === JSON.stringify(verbs)) return
+    top.stashed.land = { verbs: verbs, at: Date.now() }
+
+// once: replay the kept session, if this page holds no panes yet
+async Land_session_resume(w):
+    if (w.c.resumed || w.c.resuming) return
+    w.c.resuming = 1
+    let top = this.top_House()
+    let verbs = top.stashed?.land?.verbs
+    if (Array.isArray(verbs) && verbs.length && !w.o({ Pane: 1 }).length) {
+        let st = w.o({ Starting: 1 })[0]
+        if (st) st.sc.doing = 'bringing back where you were — ' + verbs.length + ' step' + (verbs.length === 1 ? '' : 's')
+        w.c.ui?.commit?.()
+        console.log('🗺 Land resumes ' + verbs.length + ' verb(s): ' + verbs.join(' · '))
+        for (const v of verbs) {
+            let line = String(v)
+            let m = /@(\S+)/.exec(line)
+            if (m) {
+                let p = w.o({ Pane: 1 }).find((x) => x.sc.doc === m[1])
+                if (!p) continue
+                line = line.replace(m[0], String(p.sc.Pane))
+            }
+            try {
+                let r = await this.Land_verb(w, line)
+                if (r && r.ok === false) console.log('🗺 Land resume: ' + line + ' — ' + JSON.stringify(r.result ?? r).slice(0, 160))
+            } catch (er) {
+                console.log('🗺 Land resume: ' + line + ' threw — ' + String(er?.message ?? er))
+            }
+        }
+    }
+    w.c.resumed = 1
+    delete w.c.resuming
+    for (const st of w.o({ Starting: 1 })) w.drop(st)
+    w.c.ui?.commit?.()
 
 // Land_say — one census row, moved only when what it reports moved.  kv's absent keys are dropped (a flag rides 1 or absent)
 Land_say(w, name, kv):
@@ -208,7 +286,7 @@ async Land_verb(w, line):
 verbs_Land():
     let H = this
     return [
-        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play|pause|step|find|widen|calls <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
+        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play|pause|step|find|widen|calls|world|kind <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
           desc: 'panes — docs side by side as members (their objects) or CodeMirror (code n) · wires between them · weave <Book> colours the wires by its Exercise · see n|all — what each line does, and what a .g line becomes · play <Name> — a creation under Ghost/Play, living while you look at it',
           read: (w, a) => H.Land_pane_read(a),
           land: (w, a, got) => H.Land_pane_land(a, got) },
@@ -477,7 +555,10 @@ Land_pane_land(a, got):
         // stand the creation's world on the top House, open its doc seeing (reusing a pane already on it), arm the tap, give it a heart
         if (got.error) return { error: got.error }
         let top = this.top_House()
-        let cw = top.oai({ A: got.name }).oai({ w: got.name })
+        // the creation's A stands WITH its code (Theory TheA_stand: %TheACode › %TheALayer:<its .g>,dige) — so a rebuilt .g arrives as a
+        //  %TheACodePush and is taken in (%TheACodeTaken, a new dige), which the play bar shows: code moving into place, live
+        let cA = this.TheA_stand ? this.TheA_stand(top, got.name, [got.doc]) : top.oai({ A: got.name })
+        let cw = cA.oai({ w: got.name })
         let p = w.o({ Pane: 1 }).filter((x) => x.sc.doc === got.doc).slice(-1)[0]
         if (!p) {
             let n = 0
@@ -569,6 +650,36 @@ Land_pane_land(a, got):
             fp.bump_version?.()
             said = { find: words, pane: fp.sc.Pane, where: fp.sc.in || 'everywhere' }
         }
+    } else if (verb === 'world') {
+        // THE MATTER BESIDE THE CODE: a pane holding a played creation's world itself, live (LandWorld.svelte — a Stuffing of its rows).
+        //  `world [Name]` — the creation playing, if no Name.  One world pane per creation
+        let name = String(a.args && a.args[1] ? a.args[1] : a.name ?? '').trim()
+        if (!name) name = String(w.o({ Pane: 1 }).map((x) => x.o({ Play: 1 })[0]).find((x) => x)?.sc.Play ?? '')
+        if (!name) return { error: 'the world of what? — :pane play Ants first, or :pane world Ants' }
+        if (!this.top_House().o({ A: name })[0]?.o({ w: name })[0]) return { error: 'no ' + name + ' world stands — :pane play ' + name }
+        let wp = w.o({ Pane: 1 }).find((x) => x.sc.world === name)
+        if (!wp) {
+            let n = 0
+            for (const x of w.o({ Pane: 1 })) n = Math.max(n, Number(x.sc.Pane) || 0)
+            wp = w.i({ Pane: '' + (n + 1), doc: '(world)', world: name })
+        }
+        said = { world: name, pane: wp.sc.Pane, try: 'tap a kind (Ant, Scent…) and the code lights every line that names it' }
+    } else if (verb === 'kind') {
+        // MATTER → CODE: `kind <Kind>` lights, in every pane showing a played creation, the lines that name that kind of particle — a
+        //  %Kind row on the pane, toggled (lit anywhere → unlit everywhere); `kind off` clears them all.  The face reads the rows
+        let k = String(a.args && a.args[1] ? a.args[1] : a.name ?? '').trim()
+        if (!k) return { error: "which kind? — :pane kind Ant (a mainkey in the creation's world), or :pane kind off" }
+        let ps = w.o({ Pane: 1 }).filter((x) => x.o({ Play: 1 })[0])
+        if (!ps.length) return { error: 'no creation is playing — :pane play <Name>' }
+        let was = ps.some((p) => p.o({ Kind: k })[0])
+        for (const p of ps) {
+            for (const x of p.o({ Kind: 1 })) {
+                if (k === 'off' || x.sc.Kind === k) p.drop(x)
+            }
+            if (k !== 'off' && !was) p.i({ Kind: k })
+            p.bump_version?.()
+        }
+        said = { kind: k, lit: k !== 'off' && !was ? 1 : 0, panes: ps.map((x) => x.sc.Pane) }
     } else if (verb === 'pause' || verb === 'step') {
         // pause toggles a played creation's beat; step gives it exactly one beat (pausing it first)
         let n = a.args && a.args[1] ? String(a.args[1]) : String(a.name ?? '')
@@ -659,11 +770,12 @@ Land_pane_land(a, got):
     let wires = this.Land_wires(w)
     if (wires) said.wires = wires
     // a deliberate act that changed what is held is an Act in the current slice (Trail); a seek hit only moving a pane is a glance
-    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area', 'see', 'play', 'find', 'calls'].indexOf(verb) >= 0) {
+    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area', 'see', 'play', 'find', 'calls', 'world'].indexOf(verb) >= 0) {
         let rest = a.args && a.args.length > 1 ? a.args.slice(1).join(' ') : String(a.name ?? '')
         this.Land_slice_note(w, (verb + ' ' + rest).trim(), a.reuse ? 1 : 0)
     }
     w.c.ui?.commit?.()
+    this.Land_session_keep(w)
     return said
 
 // Land_see_read — rung 2's read half, outside Atime: for each pane named (n, or all), its doc's %Map rows off Atlas — mapped now if

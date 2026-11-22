@@ -403,7 +403,16 @@
         const ask = () => { try { H.Swarm_invite_peek(w, self, iz) } catch {} }
         const first = setTimeout(ask, 1500)
         const again = setInterval(ask, 15000)
-        return () => { clearTimeout(first); clearInterval(again) }
+        // the answer lands on the %Invite row, which bumps the station world, not H — so look again, lightly
+        const look = setInterval(() => { peek_tick++ }, 500)
+        return () => { clearTimeout(first); clearInterval(again); clearInterval(look) }
+    })
+    // …and once they answer, their name is the offer's name everywhere on this panel (title, join), not the hex.
+    let peek_tick = $state(0)
+    let inviter = $derived.by(() => {
+        void H?.version; void peek_tick
+        if (invite?.friendly) return String(invite.friendly)
+        try { return String((iz && H?.Swarm_invite_state?.(iz)?.friendly) || invite?.prepub || '') } catch { return String(invite?.prepub || '') }
     })
     let joined = $state('')
     // the join button has been spent — see join().  Separate from `joined` (the progress LINE) because
@@ -857,7 +866,7 @@
                     </button>
                 {/if}
             {:else if invite}
-                <span class="ip-title">📨 an invite from <b>{invite.friendly || invite.prepub}</b> — {invite.to}</span>
+                <span class="ip-title">📨 an invite from <b>{inviter}</b> — {invite.to}</span>
                 {#if !named}
                     <!-- THE HINT IS ONE SHORT SENTENCE (the owner 2026-08-12: *"just say 'your
                          friends will see this name' under it"*).  What was here read *"what do
@@ -890,7 +899,7 @@
                     <span class="ip-row ip-joinrow">
                         {#if !join_over}
                             <button class="ip-go ip-go-join" bind:this={join_btn} onclick={join}>
-                                ⨝ join {invite.friendly || invite.prepub}
+                                ⨝ join {inviter}
                             </button>
                         {/if}
                         {#if !arrival && !joined_sealed}

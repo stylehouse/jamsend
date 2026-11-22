@@ -58,8 +58,8 @@ Pond_older(x):
 Pond_step(w):
     if (!w.o({ Egg: 1 }).length && !w.o({ Fish: 1 }).length) {
         // an empty pond starts with two eggs
-        w.i({ Egg: this.Pond_name(w) })
-        w.i({ Egg: this.Pond_name(w) })
+        w.i({ Egg: this.Pond_name(w), age: '0' })
+        w.i({ Egg: this.Pond_name(w), age: '0' })
         return
     }
     for (const egg of w.o({ Egg: 1 })) {
@@ -74,7 +74,7 @@ Pond_step(w):
         if (age >= OLD_AT) {
             w.drop(fish)
         } else if (age >= GROWN_AT && age % LAY_EVERY === 0 && this.Pond_count(w) < CROWDED) {
-            w.i({ Egg: this.Pond_name(w) })
+            w.i({ Egg: this.Pond_name(w), age: '0' })
         }
     }
     this.Pond_heron(w)

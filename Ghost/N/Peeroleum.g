@@ -626,10 +626,15 @@ async Peeroleum_deliver_do(w, frame):
     //    has its own strict road (an awaiting ceremony req + the scanned prepub) and never needs this door.
     //   (An earlier draft blamed SwarmBody beat 23 for the narrowing; that red turned out to be run-volatile and
     //    identical under HEAD — the scoping stands on its own reasoning, not on that measurement.)
-    if (!pier && (h.type === 'pier_hello' || (h.type === 'pier_accept' && w.c.station_up && frame.swarm && frame.swarm.grant && !frame.swarm.link))) {
+    // …AND AN invite_peek (2026-11-22, measured: the daemon heard four peeks from a landing and answered none — each
+    //  died here for want of a pier).  "Who invited me" asks the issuer BEFORE any seal, so the asker is always a
+    //   stranger.  Swarm_peeked proves the echoed token exactly as Swarm_hello does (our serial, the presig regenerates)
+    //    and only then makes a route and answers with our name; nothing seals, nothing is spent.  Live stations only.
+    if (!pier && (h.type === 'pier_hello' || (h.type === 'pier_accept' && w.c.station_up && frame.swarm && frame.swarm.grant && !frame.swarm.link)
+            || (h.type === 'invite_peek' && w.c.station_up && frame.swarm && frame.swarm.iz))) {
         let on = w.c.on && w.c.on[h.type]
         if (!on) { console.log(`🔦 first-contact ${h.type} from=${String(h.from || '').slice(0, 8)} — NO handler armed on this world (w.c.on empty) — knock DIES here`); return }
-        console.log(`🔦 first-contact ${h.type} from=${String(h.from || '').slice(0, 8)} → handler-direct (${h.type === 'pier_hello' ? 'Swarm_hello' : 'Swarm_accept'} should ENTER next)`)
+        console.log(`🔦 first-contact ${h.type} from=${String(h.from || '').slice(0, 8)} → handler-direct (${h.type === 'pier_hello' ? 'Swarm_hello' : h.type === 'invite_peek' ? 'Swarm_peeked' : 'Swarm_accept'} should ENTER next)`)
         await on(w, null, frame)
         let now = this.Peeroleum_route(w, h, 'to')
         if (now.pier) this.Peeroleum_send(w, {header: {type: 'ack', from: h.to, to: h.from, ack: h.seq}})

@@ -12,17 +12,27 @@
     import { EditorState, Compartment, RangeSetBuilder, Prec } from "@codemirror/state"
     import { Decoration, WidgetType, GutterMarker, gutter, keymap } from "@codemirror/view"
     import { lang, lang_for_path } from "$lib/O/lang/lang"
-    import { SEE_KINDS, type Seen, type SeeCaught } from "$lib/L/land_see"
+    import { SEE_KINDS, kind_lines, type Seen, type SeeCaught } from "$lib/L/land_see"
     //  THE MEASURED HALF: `heat` (LandFace's, off Electrode's tally — land_see see_heat) says how many times each line ran; asked once a
     //   second while seeing (a face reading live .c, the Butler's honest poll), redrawn only when a count moved.  Arm the tap (:electrode arm)
     //    and the page's own code lights as it runs.
-    let { n, doc, tint = '', home = false, text, line = 1, at = '', moved = '', see = null, heat = null, onclose, onfold, onsee, onfollow, onfind, play = null, world = null, onpause, onstep, onreset }: {
+    let { n, doc, tint = '', home = false, text, line = 1, at = '', moved = '', see = null, heat = null, onclose, onfold, onsee, onfollow, onfind, play = null, world = null, onpause, onstep, onreset, kinds = [], onkind, onworld }: {
         n: string, doc: string, tint?: string, home?: boolean, text: string, line?: number, at?: string, moved?: string, see?: Seen | null,
         heat?: (() => { ran: Record<number, number>, caught: Record<number, SeeCaught> } | null) | null, onclose?: () => void, onfold?: () => void, onsee?: () => void,
         onfollow?: (method: string) => void, onfind?: (q: string) => void,
-        play?: { name: string, paused: boolean } | null, world?: (() => { census: [string, number][], beat: string, house: string } | null) | null,
-        onpause?: () => void, onstep?: () => void, onreset?: () => void
+        play?: { name: string, paused: boolean } | null, world?: (() => { census: [string, number][], beat: string, house: string, code?: { dige: string, layer: string, taken: number, waiting: number } | null } | null) | null,
+        onpause?: () => void, onstep?: () => void, onreset?: () => void,
+        kinds?: string[], onkind?: (k: string) => void, onworld?: () => void
     } = $props()
+    // MATTER → CODE: the kinds lit (a %Kind row on this pane — :pane kind <Kind>, or a census chip tapped) mark every line naming them
+    let kind_at = $derived(kind_lines(text, kinds))
+    let kind_n = $derived(Object.keys(kind_at).length)
+    const kind_ext = (at: Record<number, string>, st: EditorState) => {
+        if (!Object.keys(at).length) return []
+        const b = new RangeSetBuilder<Decoration>()
+        for (let ln = 1; ln <= st.doc.lines; ln++) if (at[ln]) b.add(st.doc.line(ln).from, st.doc.line(ln).from, Decoration.line({ class: 'see-kind', attributes: { title: 'names %' + at[ln] } }))
+        return [EditorView.decorations.of(b.finish())]
+    }
     let ran: Record<number, number> = $state({})
     let caught: Record<number, SeeCaught> = $state({})
     $effect(() => {
@@ -43,7 +53,15 @@
     let caught_n = $derived(Object.keys(caught).length)
     const seeing = new Compartment()
     // RUNNING HERE — a played creation's bar reads its world once a second: where it runs (this tab), its beat, what it holds by kind
-    let live: { census: [string, number][], beat: string, house: string } | null = $state(null)
+    let live: { census: [string, number][], beat: string, house: string, code?: { dige: string, layer: string, taken: number, waiting: number } | null } | null = $state(null)
+    // CODE MOVING INTO PLACE: when the creation takes in a new build its dige changes — the badge flashes for a few seconds
+    let code_was = ''
+    let code_new = $state(false)
+    $effect(() => {
+        const d = live?.code?.dige ?? ''
+        if (d && code_was && d !== code_was) { code_new = true; setTimeout(() => { code_new = false }, 4000) }
+        if (d) code_was = d
+    })
     $effect(() => {
         const wf = world
         if (!wf) { live = null; return }
@@ -171,10 +189,14 @@
         })()
         return () => { dead = true; view?.destroy(); view = null }
     })
-    // the row's line, to the top — on mount and whenever an align moves it
+    // the row's line, to the top — on mount and whenever an align moves it.  ONLY when it moved: the parent rebuilds its pane objects
+    //  every read (a playing creation: each second), and Svelte re-runs this on each — which threw a reader scrolling the code back to
+    //   the row's line every second (found 2026-11-22, headless: scrollTop 1600 → 0 within 100ms)
+    let line_had = ''
     $effect(() => {
-        const v = view, want = line
-        if (!v) return
+        const v = view, want = line, key = (v ? 'v' : '') + want + '|' + at
+        if (!v || key === line_had) return
+        line_had = key
         const l = v.state.doc.line(Math.max(1, Math.min(want || 1, v.state.doc.lines)))
         // the editor's own scroller only — CM's scrollIntoView effect also scrolls the page to bring the editor into view
         requestAnimationFrame(() => { v.scrollDOM.scrollTop = v.lineBlockAt(l.from).top })
@@ -186,9 +208,21 @@
     })
     // the reading, on or off (after any new text, so its lines are the ones it read)
     $effect(() => {
-        const v = view, s = see, t = text, hot = ran, held = caught
+        const v = view, s = see, t = text, hot = ran, held = caught, ka = kind_at
         if (!v || t !== v.state.doc.toString()) return
-        v.dispatch({ effects: seeing.reconfigure(see_ext(s, v.state, hot, held)) })
+        v.dispatch({ effects: seeing.reconfigure([see_ext(s, v.state, hot, held), kind_ext(ka, v.state)]) })
+    })
+    // a kind newly lit takes the code to the first line naming it — the lit lines are no use off-screen
+    let kinds_had: string[] = []
+    $effect(() => {
+        const v = view, ks = kinds, at = kind_at
+        const fresh = ks.find((k) => !kinds_had.includes(k))
+        kinds_had = [...ks]
+        if (!v || !fresh) return
+        const first = Object.keys(at).map(Number).sort((p, q) => p - q).find((ln) => at[ln] === fresh)
+        if (!first) return
+        const l = v.state.doc.line(Math.min(first, v.state.doc.lines))
+        requestAnimationFrame(() => { v.scrollDOM.scrollTop = Math.max(0, v.lineBlockAt(l.from).top - 40) })
     })
     const legend = SEE_KINDS
 </script>
@@ -204,9 +238,12 @@
     {#if play}
         <div class="play" class:paused={play.paused}>
             <span class="where" title="this creation runs IN THIS TAB — its heart beats here a few times a second, not on a runner; close the pane and it rests">{play.paused ? '⏸' : '●'} {play.name} {play.paused ? 'paused' : 'running'} here, in this tab</span>
+            {#if live?.code}<span class="code" class:new={code_new} class:waiting={live.code.waiting > 0}
+                title="the code it runs: {live.code.layer} @{live.code.dige.slice(0, 12) || '(not all loaded)'} — {live.code.taken ? 'taken in ' + live.code.taken + ' new build' + (live.code.taken === 1 ? '' : 's') + ' while running' : 'as it started'}{live.code.waiting ? ' · a new build is WAITING' : ''} (Theory %TheACode — a rebuilt .g is pushed to the A and taken in between its turns)">⧉{live.code.dige.slice(0, 6)}{#if live.code.taken}<sup>+{live.code.taken}</sup>{/if}{code_new ? ' new code' : ''}</span>{/if}
             {#if live?.beat}<span class="beat" title="the creation's own step count">beat {live.beat}</span>{/if}
-            {#if live}<span class="census" title={'what its world holds right now, by kind: ' + live.census.map(([k, c]) => k + (c > 1 ? ' ×' + c : '')).join(' · ')}>{#each live.census as [k, c]}<span>{k}{c > 1 ? ' ×' + c : ''}</span>{/each}</span>{/if}
+            {#if live}<span class="census" title={'what its world holds right now, by kind: ' + live.census.map(([k, c]) => k + (c > 1 ? ' ×' + c : '')).join(' · ')}>{#each live.census as [k, c] (k)}{#if onkind}<button type="button" class="kind" class:on={kinds.includes(k)} title="light every line that names %{k}" onclick={() => onkind(k)}>{k}{c > 1 ? ' ×' + c : ''}</button>{:else}<span>{k}{c > 1 ? ' ×' + c : ''}</span>{/if}{/each}</span>{/if}
             <span class="ctl">
+                {#if onworld}<button type="button" title="its world beside the code — every particle it holds, live" onclick={onworld}>🌍</button>{/if}
                 {#if onpause}<button type="button" title={play.paused ? 'run it again' : 'pause it — the numbers stop winding up'} onclick={onpause}>{play.paused ? '▶' : '⏸'}</button>{/if}
                 {#if onstep}<button type="button" title="one step, then pause — walk it a beat at a time" onclick={onstep}>⏭</button>{/if}
                 {#if onreset}<button type="button" title="zero the gold counts (the tap keeps counting from now)" onclick={onreset}>↺ counts</button>{/if}
@@ -214,7 +251,7 @@
         </div>
     {/if}
     {#if see}
-        <div class="legend">{#each legend as x}{#if see.count[x.k]}<span class="see-{x.k}" title="{see.count[x.k]} on this doc">{x.g} {x.legend}</span>{/if}{/each}{#if Object.keys(see.compiled).length}<span class="see-go">⟶ what the line becomes</span>{/if}{#if caught_n}<span class="see-caught" title="a catch (:catch <fn> --when=<query>) — hover its ⚑ for each call it kept">⚑ {caught_n} caught</span>{/if}{#if ran_lines}<span class="see-ran" title="lines that ran since the tap was armed — the count beside each">● {ran_lines} line{ran_lines === 1 ? "" : "s"} ran</span>{:else if heat}<span class="quiet" title="arm the tap (:electrode arm) and the lines that run here will light up with how often">○ nothing measured — :electrode arm</span>{/if}</div>
+        <div class="legend">{#each legend as x}{#if see.count[x.k]}<span class="see-{x.k}" title="{see.count[x.k]} on this doc">{x.g} {x.legend}</span>{/if}{/each}{#if Object.keys(see.compiled).length}<span class="see-go">⟶ what the line becomes</span>{/if}{#if caught_n}<span class="see-caught" title="a catch (:catch <fn> --when=<query>) — hover its ⚑ for each call it kept">⚑ {caught_n} caught</span>{/if}{#if kind_n}<span class="see-kind-k" title="lines naming {kinds.map((k) => '%' + k).join(' ')} — tap the kind again to put it out">▍{kind_n} name {kinds.join(' · ')}</span>{/if}{#if ran_lines}<span class="see-ran" title="lines that ran since the tap was armed — the count beside each">● {ran_lines} line{ran_lines === 1 ? "" : "s"} ran</span>{:else if heat}<span class="quiet" title="arm the tap (:electrode arm) and the lines that run here will light up with how often">○ nothing measured — :electrode arm</span>{/if}</div>
     {/if}
     <div class="cm" bind:this={el}></div>
 </div>
@@ -257,9 +294,17 @@
     .play.paused { background: #2a2412 }
     .play.paused .where { color: #f0d27a }
     .play .beat { color: #ffd76a }
-    .play .where, .play .beat { flex: none }
+    .play .where, .play .beat, .play .code { flex: none }
+    .play .code { color: #9fd8ff; font-family: ui-monospace, monospace; font-size: 11px; padding: 0 4px; border-radius: 3px; transition: background .4s }
+    .play .code.new { background: #2a6aa0; color: #fff }
+    .play .code.waiting { color: #ffd76a }
     .play .census { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #b8d0a0 }
-    .play .census span + span::before { content: ' · '; opacity: .5 }
+    .play .census > * + *::before { content: ' · '; opacity: .5 }
+    .play .census .kind { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer }
+    .play .census .kind:hover { text-decoration: underline }
+    .play .census .kind.on { color: #ff9ad8; font-weight: bold }
+    .cm :global(.see-kind) { box-shadow: inset -5px 0 0 #ff9ad8; background-image: linear-gradient(90deg, #ff9ad80c, #ff9ad830) }
+    .see-kind-k { color: #ff9ad8 }
     .play .ctl { flex: none; margin-left: auto; display: flex; gap: 4px; padding-left: 8px; background: inherit; box-shadow: -10px 0 10px -4px #1b2a12 }
     .play .ctl button { margin-left: 0; border: 1px solid #4a6a2a; border-radius: 4px; padding: 0 6px; font-size: 13px }
     .pane :global(.see-caught) { color: #ff7a7a; font-size: 10px; font-weight: bold; cursor: help }

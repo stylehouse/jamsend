@@ -7,6 +7,7 @@
     import LandPane from "./LandPane.svelte"
     import LandFind from "./LandFind.svelte"
     import LandCalls from "./LandCalls.svelte"
+    import LandWorld from "./LandWorld.svelte"
     import LandMember from "./LandMember.svelte"
     import LandGlyph from "./LandGlyph.svelte"
     import TapesFace from "./TapesFace.svelte"
@@ -55,11 +56,11 @@
             }
             const panes = (w?.o({ Pane: 1 }) ?? []).map((r: any) => {
                 const n = String(r.sc.Pane), code = !!r.sc.code
-                const b = !code && r.sc.find == null && !r.sc.calls && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
+                const b = !code && r.sc.find == null && !r.sc.calls && !r.sc.world && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
                 return { n, doc: String(r.sc.doc), code, moved: built[String(r.sc.doc)] ?? '', line: Number(r.sc.line) || 1, at: r.sc.at ? String(r.sc.at) : '',
                     text: String(r.c.text ?? ''), see: r.sc.see ? (r.c.see ?? null) : null,
                     find: r.sc.find != null ? String(r.sc.find) : null, calls: r.sc.calls ? String(r.sc.calls) : null,
-                    graph: r.sc.calls ? graph_rows(r) : null, within: r.sc.in ? String(r.sc.in) : '', all: !!r.sc.all,
+                    graph: r.sc.calls ? graph_rows(r) : null, world: r.sc.world ? String(r.sc.world) : '', kinds: r.o({ Kind: 1 }).map((x: any) => String(x.sc.Kind)), within: r.sc.in ? String(r.sc.in) : '', all: !!r.sc.all,
                     play: r.o({ Play: 1 })[0] ? { name: String(r.o({ Play: 1 })[0].sc.Play), paused: !!r.o({ Play: 1 })[0].sc.paused } : null, focus: new Set<string>(r.o({ Focus: 1 }).map((x: any) => String(x.sc.Focus))), chain: b?.chain ?? [], error: b?.error ?? (!code && !lw ? 'no A:Lagoon standing yet' : ''), lit: lit(n) }
             })
             const layout = String(w?.o({ Layout: 1 })[0]?.sc.Layout ?? 'grid')
@@ -75,7 +76,8 @@
                 defs: x.o({ Def: 1 }).map((d: any) => ({ method: String(d.sc.Def), doc: String(d.sc.doc ?? ''), desc: String(d.sc.desc ?? '') })),
                 cites: x.o({ Cites: 1 }).map((c: any) => String(c.sc.Cites)), tests: x.o({ Tests: 1 }).map((t: any) => String(t.sc.Tests)) }))
             const aim_name = String(w?.o({ Aim: 1 })[0]?.sc.Aim ?? 'Land')
-            return { areas, aim_name, slices, atlas: cen('Atlas'), electrode: cen('Electrode'), lagoon: cen('Lagoon'), code: cen('Code'), exercise: ex, panes, layout, wires, weave }
+            const starting = w ? (w.o({ Starting: 1 })[0]?.sc.doing ?? '') : 'waking the page'
+            return { starting: String(starting), areas, aim_name, slices, atlas: cen('Atlas'), electrode: cen('Electrode'), lagoon: cen('Lagoon'), code: cen('Code'), exercise: ex, panes, layout, wires, weave }
         })
     })
 
@@ -164,7 +166,11 @@
             by.set(k, (by.get(k) ?? 0) + 1)
             if (!beat && r.sc.beat) beat = String(r.sc.beat)
         }
-        return { census: [...by.entries()], beat, house: String(M?.name ?? 'this tab') }
+        // the code it runs (Theory's %TheACode on its A): the chain dige, how many new builds it has taken in, one waiting
+        const cA = M?.o?.({ A: name })[0], code = cA?.o?.({ TheACode: 1 })[0]
+        const runs = code ? { dige: String(code.sc.dige ?? ''), layer: String(code.o({ TheALayer: 1 })[0]?.sc.TheALayer ?? ''),
+            taken: Number(cA.o({ TheACodeTaken: 1 })[0]?.sc.count ?? 0), waiting: cA.o({ TheACodePush: 1 }).length } : null
+        return { census: [...by.entries()], beat, house: String(M?.name ?? 'this tab'), code: runs }
     }
     // a calls pane's graph, read ONLY off its compartment's VIEW — the Stuffica points of w:Calls's `graph` Seem (LandPage.g "THE CALL GRAPH
     //  AS A COMPARTMENT"): walked after a run that moved it, committed when what it shows changed, read here at that commit (untracked —
@@ -185,8 +191,9 @@
                 edges.push({ id: nm(pt.sc.of) + '>' + nm(pt.sc.to), from: nm(pt.sc.of), to: nm(pt.sc.to), n: Number(pt.sc.n) || 0, declared: !!pt.sc.declared, later: !!pt.sc.later })
             }
         }
-        const caught: Record<string, { kept: number, seen: number, ended?: boolean }> = {}
-        for (const k of catches_now()) caught[k.fn] = { kept: k.kept, seen: k.seen, ended: k.ended }
+        const caught: Record<string, any> = {}
+        for (const k of catches_now()) caught[k.fn] = { kept: k.kept, seen: k.seen, ended: k.ended, when: k.when,
+            occ: k.occ.slice(0, 4).map((o) => ({ n: o.n, from: o.chain?.length ? o.chain.join(' ← ') : (o.from || 'outside the tap'), matched: o.matched })) }
         return { nodes, edges, ran, caught, every: Number(cw?.o?.({ Every: 1 })[0]?.sc.ms) || 0, heard: Number(cw?.o?.({ TheAIO: 'tally' })[0]?.sc.heard) || 0,
             commits: Number(cw?.o?.({ TheAView: 'graph' })[0]?.sc.commits) || 0, waiting: r.sc.waiting ? String(r.sc.waiting) : '' }
     }
@@ -287,7 +294,8 @@
     const CELLS: Cell[] = [
         { k: 'look', title: '👁 look', tip: 'how the panes show the code', qs: [
             { q: ':pane see all', tip: 'every code pane says what each line does' }, { q: ':pane see all off', tip: 'plain code again' },
-            { q: ':pane calls', tip: 'a creation’s calls as a graph — arrows thicken as they run' }, { q: ':pane arrange grid' }, { q: ':pane arrange row' }, { q: ':pane arrange column' }, { q: ':pane close all' }] },
+            { q: ':pane calls', tip: 'a creation’s calls as a graph — arrows thicken as they run' },
+            { q: ':pane world', tip: 'a creation’s world beside its code — tap a kind and the code lights every line naming it' }, { q: ':pane arrange grid' }, { q: ':pane arrange row' }, { q: ':pane arrange column' }, { q: ':pane close all' }] },
         { k: 'catch', title: '⚑ catch & count', tip: 'watch the code run: count every call, catch the ones you care about', qs: [
             { q: ':electrode arm', tip: 'start counting — the lines that run glow gold' }, { q: ':electrode top', tip: 'the busiest calls so far' },
             { q: ':electrode reset', tip: 'zero the counts' }, { q: ':electrode disarm', tip: 'stop counting' },
@@ -324,6 +332,7 @@
 </script>
 
 <div class="land">
+    {#if view.starting}<div class="starting" title="the page is still standing up — this goes when it is ready"><span class="spin">◐</span> {view.starting}…</div>{/if}
     <header>
         <b>the land</b> — the bet turned on the code itself
         <a href="/BigWordland" title="the room — docks, Langui, the cave (the Hackarium Book)">the room ↗</a>
@@ -407,7 +416,7 @@
                 <div class="cell play" title="creations under Ghost/Play — each runs HERE, in this tab, while a pane shows it"><b>▶ play</b>
                     {#each plays as n}<button type="button" class="q" disabled={busy} title="play {n} here — it opens seeing, the tap armed" onclick={() => { line = ':pane play ' + n; run(line) }}>{n}</button>{/each}</div>
             {/if}
-            {#each CELLS.map((c) => c.k !== 'look' ? c : { ...c, qs: c.qs.map((x) => x.q !== ':pane calls' ? x : { ...x, q: ':pane calls ' + (own[0]?.name ?? 'Ants') }) }) as c (c.k)}
+            {#each CELLS.map((c) => c.k !== 'look' ? c : { ...c, qs: c.qs.map((x) => x.q === ':pane calls' || x.q === ':pane world' ? { ...x, q: x.q + ' ' + (own[0]?.name ?? 'Ants') } : x) }) as c (c.k)}
                 {#if c.hood}
                     <details class="cell hood"><summary title={c.tip}><b>{c.title}</b></summary>
                         {#each c.qs as x}<button type="button" class="q" disabled={busy} title={x.tip ?? ''} onclick={() => { line = x.q; run(x.q) }}>{x.q}</button>{/each}</details>
@@ -463,6 +472,9 @@
             {#each view.panes as p (p.n)}
                 {#if p.calls}
                     <LandCalls n={p.n} doc={p.calls} graph={p.graph} onpick={(m) => run(`:pane open ${m} --reuse --code`)} onverb={(q) => { line = q; run(q) }} onclose={() => run(`:pane close ${p.n}`)} />
+                {:else if p.world}
+                    <LandWorld n={p.n} name={p.world} {M} census={() => world_of(p.world)} kinds={view.panes.find((x) => x.play?.name === p.world)?.kinds ?? []}
+                        onkind={(k) => run(`:pane kind ${k}`)} onclose={() => run(`:pane close ${p.n}`)} />
                 {:else if p.find != null}
                     <LandFind n={p.n} q={p.find} within={p.within} all={p.all} text={view.panes.find((x) => x.doc === p.within && x.text)?.text ?? ''}
                         seek={seek_of} onhit={(doc, ln, m) => run(`:pane open ${doc}:${ln} --reuse --code${m ? ' --at=' + m : ''}`)}
@@ -471,7 +483,8 @@
                     <LandPane n={p.n} doc={p.doc} text={p.text} line={p.line} at={p.at} moved={p.moved} tint={tint(p.doc)} home={home(p.doc)} onclose={() => run(`:pane close ${p.n}`)}
                         onfold={() => run(`:pane fold ${p.n}`)} see={p.see} heat={p.see ? () => see_heat_of(p.see) : null} onfollow={(m) => run(`:pane open ${m} --reuse --code`)}
                         onfind={(q) => run(`:pane find ${q} --in=${p.doc}`)}
-                        play={p.play} world={p.play ? () => world_of(p.play.name) : null}
+                        play={p.play} world={p.play ? () => world_of(p.play.name) : null} kinds={p.kinds} onkind={p.play ? (k) => run(`:pane kind ${k}`) : undefined}
+                        onworld={p.play ? () => run(`:pane world ${p.play.name}`) : undefined}
                         onpause={() => run(`:pane pause ${p.n}`)} onstep={() => run(`:pane step ${p.n}`)} onreset={() => run(':electrode reset')} onsee={() => run(`:pane see ${p.n}${p.see ? ' off' : ''}`)} />
                 {:else}
                     <LandMember n={p.n} doc={p.doc} chain={p.chain} at={p.at} moved={p.moved} tint={tint(p.doc)} home={home(p.doc)} lit={p.lit} error={p.error}
@@ -520,6 +533,10 @@
     .drawer a { color: #8fd3b0 }
     small { opacity: .65 }
     section { margin: 8px 0 }
+    .starting { position: sticky; top: 0; z-index: 5; margin: -2px 0 6px; padding: 4px 10px; border-radius: 6px; background: #1d3a2c; color: #d8f5e4; font: 13px ui-monospace, monospace;
+        box-shadow: 0 2px 8px #0008 }
+    .spin { display: inline-block; animation: spin 0.9s linear infinite }
+    @keyframes spin { to { transform: rotate(360deg) } }
     .ex { columns: 3 200px; margin: 4px 0; padding-left: 18px }
     .ex a { color: #8fd3b0; text-decoration: none }
     .ex a:hover { text-decoration: underline }

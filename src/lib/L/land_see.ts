@@ -143,3 +143,18 @@ export function see_caught(sites: SeeSite[], catches: SeeCatch[]): Record<number
     }
     return out
 }
+
+// MATTER → CODE — the lines that name a kind of particle (its mainkey), for `:pane kind <Kind>`: a query or a mint (`{ Ant: 1 }`, `{ Ant: name }`),
+//  the sugar (`%Ant`, `oai %Queen:Ma`), or a read of the key itself (`egg.sc.Egg`).  By the text, so it finds the lines Atlas has no row for
+//   (a plain `w.o({...})` is not a mint or a probe to the compiler) — a word inside a sentence is not a kind, only a key is
+export function kind_lines(text: string, kinds: string[]): Record<number, string> {
+    const out: Record<number, string> = {}
+    if (!kinds.length || !text) return out
+    const esc = (k: string) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const res = kinds.map((k) => [k, new RegExp(`(?:[{,]\\s*['"]?|%|\\.sc\\.)${esc(k)}(?![\\w$])`)] as const)
+    text.split('\n').forEach((l, ix) => {
+        if (/^\s*\/\//.test(l)) return
+        for (const [k, re] of res) if (re.test(l)) { out[ix + 1] = k; break }
+    })
+    return out
+}

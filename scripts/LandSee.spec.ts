@@ -3,7 +3,7 @@
 //  Hand-made texts, not the corpus — a ghost changing must not red this.  The .go below is shaped as the compiler writes one: a
 //   header, each def gaining `{`, each method a `},` after.
 import { describe, it, expect } from 'vitest'
-import { land_see, see_compiled, see_heat, see_caught } from '../src/lib/L/land_see'
+import { land_see, see_compiled, see_heat, see_caught, kind_lines } from '../src/lib/L/land_see'
 
 const G = [
     '// Fish.g — a pond',              // 1
@@ -158,5 +158,22 @@ describe('call_stems — the creation said once, as its glyph', () => {
         const s = call_stems(['Atlas_nav', 'Atlas_map_one', 'Land_tell'], 'Ghost/L/LandPage.g')
         expect(s.get('Atlas_map_one')!.rest).toBe('map_one')
         expect(s.get('Land_tell')).toMatchObject({ stem: '', rest: 'Land_tell' })    // one Land_ alone, and the doc is LandPage: kept whole
+    })
+})
+
+describe('kind_lines — the lines that name a kind of particle', () => {
+    it('finds queries, mints, the sugar and a read of the key; not a word in a comment or a longer name', () => {
+        const text = [
+            '// every Ant in the colony',                   // 1 a comment
+            '    for (const ant of w.o({ Ant: 1 })) {',     // 2 a query
+            '    w.i({ Ant: name })',                        // 3 a mint
+            '    w oai %Queen:Ma',                            // 4 the sugar
+            '    let name = egg.sc.Egg',                      // 5 a read of the key
+            '    w.o({ Anteater: 1 })',                       // 6 a longer name
+            '    let x = { a: 1, Ant: 2 }',                   // 7 a later key
+        ].join('\n')
+        expect(kind_lines(text, ['Ant'])).toEqual({ 2: 'Ant', 3: 'Ant', 7: 'Ant' })
+        expect(kind_lines(text, ['Queen', 'Egg'])).toEqual({ 4: 'Queen', 5: 'Egg' })
+        expect(kind_lines(text, [])).toEqual({})
     })
 })

@@ -19,7 +19,7 @@ const NAMES = ['minnow', 'perch', 'carp', 'trout', 'roach', 'bream', 'tench', 'd
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_Play_Pond(): string { return 'a47d39caf0ff8a4f~g1' },
+    Ghostmeta_Ghost_Play_Pond(): string { return 'b0871e5bce8eba15~g1' },
 
 // Pond.g — a creation where the rules MEET.  Watch it in BigWordland: type  :watch Pond  into the hole.
 //
@@ -72,8 +72,8 @@ Pond_older(x) {
 Pond_step(w) {
     if (!w.o({ Egg: 1 }).length && !w.o({ Fish: 1 }).length) {
         // an empty pond starts with two eggs
-        w.i({ Egg: this.Pond_name(w) })
-        w.i({ Egg: this.Pond_name(w) })
+        w.i({ Egg: this.Pond_name(w), age: '0' })
+        w.i({ Egg: this.Pond_name(w), age: '0' })
         return
     }
     for (const egg of w.o({ Egg: 1 })) {
@@ -88,7 +88,7 @@ Pond_step(w) {
         if (age >= OLD_AT) {
             w.drop(fish)
         } else if (age >= GROWN_AT && age % LAY_EVERY === 0 && this.Pond_count(w) < CROWDED) {
-            w.i({ Egg: this.Pond_name(w) })
+            w.i({ Egg: this.Pond_name(w), age: '0' })
         }
     }
     this.Pond_heron(w)

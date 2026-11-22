@@ -156,7 +156,7 @@ Ants_hatch(w):
         if (this.Ants_older(egg) >= HATCH_AT) {
             let name = egg.sc.Egg
             w.drop(egg)
-            w.i({ Ant: name })
+            w.i({ Ant: name, age: '0' })
         }
     }
     for (const s of w.o({ Scent: 1 })) {
@@ -189,9 +189,9 @@ Ants_danger(w):
         ants = ants.filter((a) => a !== victim)
     }
 
-// a fresh ant
+// a fresh ant — born with its age, so it joins its kin in the world pane
 Ants_born(w):
-    w.i({ Ant: this.Ants_name(w) })
+    w.i({ Ant: this.Ants_name(w), age: '0' })
 
 // a name for a new ant or egg: a name and a number, so no two are ever confused
 Ants_name(w):
