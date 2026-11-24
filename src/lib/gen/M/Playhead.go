@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Playhead(): string { return 'c18c56b89204f297~g1' },
+    Ghostmeta_Ghost_M_Playhead(): string { return 'ab765aa0dc61ff5b~g1' },
 
 // Playhead.g — WHAT IS PLAYING: the pump (the detached, era-guarded listen loop that lays chunks on the AudioContext
 //  timeline and turns the dial at the end), the one-AudioDecoder-per-encode decoder, and the file road.  Which road a track takes
@@ -337,6 +337,7 @@ Radio_played_out(radio) {
     //   skip is worth exactly nothing, while sitting through a track is the one ambient signal
     //    the app can honestly read.  No bump — a play-through must never cost a disk write.
     if (radio.c.rec) { this.Heard_through(w, this.Radio_pub(w) || '', radio.c.rec) }
+    this.Radio_tell_ended(radio)
     let left = radio.c.rec
     radio.c.rec = null
     this.Radio_file_let_go(radio, left)
@@ -662,11 +663,22 @@ Radio_start_seq(radio, rec) {
     return this.Ra_rand(radio.c.w, room)
 
 },
+// Radio_tell_ended — the track playing now has ended here: tell its source how long it really played (owner 2026-11-21:
+//  "the client [should] send actually-listened stats up").  Wall time since its open, so a pause counts; the source caps
+//   and judges it (Repli_tally).  Called where a track lets go (a play-through, a skip) BEFORE radio.c.rec is cleared, and by
+//    Radio_open for a straight switch.  Once per open: it spends open_at.  (Until 2026-11-23 only Radio_open sent it, after both
+//     of those had already cleared rec, so not one report ever left.)
+Radio_tell_ended(radio, next) {
+    let rec = radio.c.rec
+    if (!rec || !radio.c.open_at || rec === next) return 0
+    let secs = (Date.now() - radio.c.open_at) / 1000
+    radio.c.open_at = 0
+    return this.Stoker_tell_listened(radio.c.w, rec, secs)
+
+},
 Radio_open(radio, rec) {
     let w = radio.c.w
-    // THE TRACK BEFORE IT ENDED — tell its source how long it really played (owner 2026-11-21: "the client [should] send
-    //  actually-listened stats up").  Wall time since its open, so a pause counts; the source caps and judges it (Repli_tally).
-    if (radio.c.rec && radio.c.open_at && radio.c.rec !== rec) this.Stoker_tell_listened(w, radio.c.rec, (Date.now() - radio.c.open_at) / 1000)
+    this.Radio_tell_ended(radio, rec)
     this.Ra_term_stream_open(w, rec, {})
     radio.c.rec = rec
     radio.c.open_at = Date.now()

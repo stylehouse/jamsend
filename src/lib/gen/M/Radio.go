@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Radio(): string { return '1a215c17c9b2fe58~g1' },
+    Ghostmeta_Ghost_M_Radio(): string { return '8216766b83d41ac4~g1' },
 
 // Radio.g — the RADIO: continuous listening over the Ra chunk machine.  The one wire the
 //  pipeline never had: chunk particles (%Preview|%Stream,seq) DECODED and LAID ON THE REAL
@@ -281,6 +281,7 @@ Radio_skip(radio) {
         this.Radio_dec_close(radio.c.dec)
         radio.c.dec = null
     }
+    this.Radio_tell_ended(radio)
     let left = radio.c.rec
     radio.c.rec = null
     radio.c.file = null

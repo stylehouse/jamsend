@@ -28,10 +28,51 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
       re-stands the trail to its latest point; ◉ marks a point called safe, and going back is re-standing to it.  Today's pieces that feed
        it: the slices (`%Slice` › `%Act` — the half-journal), `Land_session_of` (the verbs), the play bar's ⧉ code badge (`%TheACode` on the
         creation's A — **✓ built 2026-11-23**: a rebuilt .g shows as ⧉<new dige>+1 "new code", seen headless within ~1s of the compile).
+    **✓ BUILT 2026-11-23 — the straight list** (owner: *"build the journey viewport, straight list first.  if it's at the top left of the
+     screen it can squidge out atop or beside whatever else to provide the latest mode of overlaying meaning onto it"*).  How it stands:
+     - **The rows** (`Ghost/L/LandPage.g` THE JOURNEY), on w:Land, in order — the journey IS these, the face only draws them:
+       `%Step:<n>,verb` (a verb a hand applied; `err:1` if it answered an error) · `%Step:<n>,code:<Name>,dige` (⧉ a played creation's
+        `%TheACode` dige changed under it — `Land_journey_code`, each think, ≤2s) · `%Step,verb:(resumed),resumed:<n>` (↻ the page came back)
+         · `%Step,verb,went:<k>` (↶ went back to safe k) · `note:<text>` (✎) · `safe:1` + `%Back:<verb>` children (◉ the verbs that make the
+          screen as it was when marked — `Land_session_of` then).  Wall clock rides `.c.t` only.  `LAND_JOURNEY_MAX` = 60 kept, safe ones always.
+     - **Minting**: `Land_verb` (the one door every hole line and face button goes through) mints a step after `Verb_run` — not while
+        `w.c.resuming` (resume, going back), not for `:journey` itself.
+     - **Kept (resume as C, half way)**: `top.stashed.land = { verbs, journey, at }` — `Land_journey_of` flattens the rows (a safe step's
+        `backs` beside its sc), `Land_journey_restore` re-mints them FIRST in `Land_session_resume`, so the verb replay after doesn't double them.
+         The screen itself still comes back as verbs (item 1).
+     - **The verb** `:journey safe|note <text>|back [k]|clear` (`Land_journey`): safe marks the LATEST step (only the latest — the screen now
+        is what it remembers); note writes on the latest (`--at=k` for another; empty clears); back [k] = the latest safe if no k; clear forgets
+         all but the safe.
+     - **⚠ A verb's `run` executes INSIDE the House's think** (Verb_run enters an `e:Verb` elvis).  Awaiting another verb from it waits on the
+        mutex that think holds — the first `back` hung silently.  So `Land_journey_back` (async: close all, replay the `%Back` verbs, mint ↶)
+         is let go unawaited, as `Land_session_resume` is from `e_Land_grounded`.  Any future verb that replays verbs must do the same.
+     - **The face** `src/lib/L/LandJourney.svelte`: `position: fixed` top-left (under the Mundo strip, z 40), over whatever is there, folds to
+        its bar (`localStorage land.journey.folded` — a per-viewer convenience, guarded).  Each step: a glyph (▶ play · ✦ kind · 👁 see/find/
+         calls/world · ⚑ catch · ⧉ code · ↻ resumed · ↶ went back · ◉ safe), the verb (click = into the hole, not run), ↶ on a safe step, ✎ note
+          under it; ✗-struck if it erred.  Below: **◐ now** — what each pane holds, live off the view (▶ Ants ⏸ ✦Scent · calls … · Pond.g:1 👁)
+           — and **runner: this tab · busiest** (the tap's top call, a playing creation's own first).  Tools: ◉ safe here · ✎ note · clear —
+            each tip says its verb, what it does, and ⚠ if it closes things (the HackEd §2 tooltip standard, first use).
+     - **Verified headless 2026-11-23** (persistent profile, three loads): play Ants → kind Scent → ◉ safe → ✎ note → close all → open Pond →
+        a bad verb (✗) → ↶ back (the screen came back: ▶ Ants ✦Scent + calls) → reload (trail restored, ↻ step, 3 verbs replayed) → Ants.g
+         recompiled mid-play (⧉ Ants.g → 31be1a within the 8s window) → reload again.  No Book covers the page (none stands under Land).
+    **Owed, in order** (each a chunk on its own):
+     a. **Branching** — half built.  ✓ every step minted after a ↶ carries `from:<k>` (copied off the latest step, so it survives a reload)
+         and the face indents it, dashed (verified headless).  Open: a branch is shown only as indentation in time order, not as a tree under its
+          safe step; going back to k twice makes two branches that read as one.  Then the slices and the journey are
+          ONE trail: a slice = a run of steps between quiet gaps (LAND_SLICE_GAP_MS), its `%Doc` matter = the docs those steps held.  Fold
+           `%Slice`/`%Act` into `%Step` (Land_slice_note becomes a `slice:k` on the step) and retire the slices row under the panes.
+     b. **The screen as C, not verbs** (item 1) — `%Back` and `verbs` are still command lines; the rows they make (Pane, Play, Kind) could
+         be kept and re-stood directly.  Do this AFTER a (the same rows carry both).
+     c. **Runners and their obsessions** — today only THIS tab's tap.  A runner's: `:ask state` / `:ask catch` answers (Land_ask) as steps of
+         their own (a ⚡ row: which runner, which Book at which step, its busiest), and a standing line per runner the page has asked lately.
+     d. **A Story step as a step** — "some part of a Story and how to catch and circuit-bend it": `:ask run <Book>` lands a step; its Steps
+         as children; a catch on its runner hangs under it.  Needs c.
+     e. **Notes on any step** (not only the latest) from the face; a step's age (from `.c.t`; not snapped).
+     f. **Five-tap / hover** — a step explodes into what it opened (the pane, the kinds, the code dige) — the HackEd §2 later suite.
      **The catch is a stub** (owner: *"isn't too interesting to me... a stub of a much more high-fidelity feature coming soon once we figure out
       how to lay out endlessly complex expanding foam"*).  A creation's methods are reached from the page's think, so "called by outside the
        tap — it held A:Volcano" is all a catch can say of them today.
-1. **Resume as C, not verbs.**  Today `Land_session_of` keeps the screen as verb lines in `top.stashed.land` and replays them.  Owner:
+1. **Resume as C, not verbs.**  (The journey half is C now — item 0; the screen half is still verbs.)  Today `Land_session_of` keeps the screen as verb lines in `top.stashed.land` and replays them.  Owner:
     *"knowing the ultimate or most relevant subset of a Waft (attention spans) and resuming that, as C structures defining the project state,
      rather than these command-line-syntax as these verbs are (eventually)"* — the session as an attention span: a Waft subset (What › Doc ›
       Point) the panes are a view of, kept and resumed as rows.  Kin of LiesLang's journal (§1 the workbook).

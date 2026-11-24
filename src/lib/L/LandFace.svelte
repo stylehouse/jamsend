@@ -8,6 +8,7 @@
     import LandFind from "./LandFind.svelte"
     import LandCalls from "./LandCalls.svelte"
     import LandWorld from "./LandWorld.svelte"
+    import LandJourney from "./LandJourney.svelte"
     import LandMember from "./LandMember.svelte"
     import LandGlyph from "./LandGlyph.svelte"
     import TapesFace from "./TapesFace.svelte"
@@ -77,7 +78,10 @@
                 cites: x.o({ Cites: 1 }).map((c: any) => String(c.sc.Cites)), tests: x.o({ Tests: 1 }).map((t: any) => String(t.sc.Tests)) }))
             const aim_name = String(w?.o({ Aim: 1 })[0]?.sc.Aim ?? 'Land')
             const starting = w ? (w.o({ Starting: 1 })[0]?.sc.doing ?? '') : 'waking the page'
-            return { starting: String(starting), areas, aim_name, slices, atlas: cen('Atlas'), electrode: cen('Electrode'), lagoon: cen('Lagoon'), code: cen('Code'), exercise: ex, panes, layout, wires, weave }
+            // the journey (LandPage.g THE JOURNEY): its %Step rows in order, as plain values
+            const steps = (w?.o({ Step: 1 }) ?? []).map((x: any) => ({ k: String(x.sc.Step), verb: String(x.sc.verb ?? ''), err: !!x.sc.err, note: String(x.sc.note ?? ''),
+                safe: !!x.sc.safe, code: String(x.sc.code ?? ''), dige: String(x.sc.dige ?? ''), resumed: String(x.sc.resumed ?? ''), went: String(x.sc.went ?? ''), from: String(x.sc.from ?? ''), backs: x.o({ Back: 1 }).length }))
+            return { starting: String(starting), steps, areas, aim_name, slices, atlas: cen('Atlas'), electrode: cen('Electrode'), lagoon: cen('Lagoon'), code: cen('Code'), exercise: ex, panes, layout, wires, weave }
         })
     })
 
@@ -106,6 +110,23 @@
         }
         busy = false
     }
+    // the journey's latest thing, live: what each pane holds now, the kinds lit — and the tap's busiest call on this tab
+    let journey_now = $derived(view.panes.map((p) => p.play ? `▶ ${p.play.name}${p.play.paused ? ' ⏸' : ''}${p.kinds.length ? ' ✦' + p.kinds.join(' ✦') : ''}`
+        : p.calls ? `calls ${p.calls}` : p.world ? `🌍 ${p.world}` : p.find != null ? `🔎 ${p.find}` : `${p.doc.replace(/^.*\//, '')}:${p.line}${p.see ? ' 👁' : ''}`))
+    let journey_busiest = $derived.by(() => {
+        void look.v
+        const T = untrack(() => (H as any)?.top_House?.()?.c?.electrode)
+        // a playing creation's own calls first (Ants_turn, e_Ants_fed) — the page's own machinery (Atlas_db…) only when nothing plays
+        const playing = view.panes.filter((p) => p.play).map((p) => p.play!.name)
+        const own = (to: string) => playing.some((n) => to === n || to.startsWith(n + '_') || to.startsWith('e_' + n + '_'))
+        let top: any = null, any: any = null
+        for (const r of (T?.tally?.values?.() ?? []) as Iterable<any>) {
+            if (!any || r.n > any.n) any = r
+            if (own(String(r.to)) && (!top || r.n > top.n)) top = r
+        }
+        top = playing.length ? top : any
+        return top ? `${top.to} ×${top.n}` : ''
+    })
     // the map's derived bits: the open area, the Ground in view (its closure and .g — Land_aim), a doc's area (its tint)
     let opened = $state('')
     let open_area = $derived(view.areas.find((a) => a.title === opened) ?? null)
@@ -332,6 +353,8 @@
 </script>
 
 <div class="land">
+    <!-- THE JOURNEY — fixed at the top left, over whatever else is here: the steps applied, the breadcrumb back to ◉ safe, the latest thing -->
+    <LandJourney steps={view.steps} now={journey_now} busiest={journey_busiest} onrun={(q) => run(q)} onpick={(q) => { line = q }} />
     {#if view.starting}<div class="starting" title="the page is still standing up — this goes when it is ready"><span class="spin">◐</span> {view.starting}…</div>{/if}
     <header>
         <b>the land</b> — the bet turned on the code itself

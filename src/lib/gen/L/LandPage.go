@@ -17,6 +17,7 @@ const LAND_GROUNDS = ['Land']
 const LAND_TELL_MS = 2000
 // a quiet this long between deliberate acts SUGGESTS a new slice (cut automatically, marked auto — merge it back if wrong)
 const LAND_SLICE_GAP_MS = 120000
+const LAND_JOURNEY_MAX = 60       // steps the journey keeps (its safe steps always)
 // how many neighbouring docs an erupt opens, busiest first
 const LAND_ERUPT_K = 3
 // how many of an area's docs open when it is pressed (the ones holding most of its main functions)
@@ -33,7 +34,7 @@ const LAND_ASK_MS = 20000
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_L_LandPage(): string { return '63c8dc18b8c32f43~g1' },
+    Ghostmeta_Ghost_L_LandPage(): string { return '5e064ef93ee28655~g1' },
 
 // LandPage.g — the land as a page: /Desk?I=<who>&G=Land, the code landscape (spec/Wordland_todo.md §0).  Waft:Everything's land
 //  What wears `main:Land,role:hacker`, so the derived Ground/Land carries Main:Land and Role:hacker, Auto stands A:Land/w:Land on
@@ -77,6 +78,7 @@ Land(A, w) {
             })
             .catch((er) => console.log(`🗺 Land could not stand its Ground — ${String(er?.message ?? er)}`))
     }
+    this.Land_journey_code(w)
     if (this.Land_tell(w)) w.c.ui?.commit?.()
     this.Land_session_keep(w)
     // the censuses move on their own passes and tell nobody, so the page looks again in a while
@@ -153,9 +155,10 @@ Land_session_keep(w) {
     let top = this.top_House()
     if (!top.stashed) return
     let verbs = this.Land_session_of(w)
-    let was = top.stashed.land?.verbs
-    if (was && JSON.stringify(was) === JSON.stringify(verbs)) return
-    top.stashed.land = { verbs: verbs, at: Date.now() }
+    let journey = this.Land_journey_of(w)
+    let was = top.stashed.land
+    if (was && JSON.stringify(was.verbs) === JSON.stringify(verbs) && JSON.stringify(was.journey ?? []) === JSON.stringify(journey)) return
+    top.stashed.land = { verbs: verbs, journey: journey, at: Date.now() }
 
 },
 // once: replay the kept session, if this page holds no panes yet
@@ -164,6 +167,9 @@ async Land_session_resume(w) {
     w.c.resuming = 1
     let top = this.top_House()
     let verbs = top.stashed?.land?.verbs
+    // the journey comes back first, as rows, so the replay below is not a second copy of it — and the resume itself is a step
+    if (!w.o({ Step: 1 }).length) this.Land_journey_restore(w, top.stashed?.land?.journey)
+    if (Array.isArray(verbs) && verbs.length) this.Land_journey_mint(w, { verb: '(resumed)', resumed: '' + verbs.length })
     if (Array.isArray(verbs) && verbs.length && !w.o({ Pane: 1 }).length) {
         let st = w.o({ Starting: 1 })[0]
         if (st) st.sc.doing = 'bringing back where you were — ' + verbs.length + ' step' + (verbs.length === 1 ? '' : 's')
@@ -189,6 +195,161 @@ async Land_session_resume(w) {
     delete w.c.resuming
     for (const st of w.o({ Starting: 1 })) w.drop(st)
     w.c.ui?.commit?.()
+
+},
+// THE JOURNEY (owner 2026-11-23: "resume as C means Waft captures what we're doing and controls it… an attention trail going on… always on
+//  the screen… hold the latest thing we're doing, and the breadcrumb back to where we'd call sane|safe… TheACode moving into place").
+//   A straight list first: one row per step, in order, on w:Land — the journey IS these rows, and the stash keeps them (resume as C):
+//    %Step:<n>,verb          ← a verb a hand applied (Land_verb), err:1 if it answered an error
+//    %Step:<n>,code,dige     ← ⧉ a played creation's code moved into place (its %TheACode dige changed under it)
+//    %Step:<n>,verb,resumed  ← the page came back, replaying that many verbs · went:<k> — went back to safe step k
+//     from:<k>               ← a step on the branch from safe step k (every step after a ↶, until the next)
+//     note:<text>            ← ✎ what the hand wrote on that step
+//     safe:1 + %Back:<verb>… ← ◉ sane to come back to: the verbs that make the screen as it was then (Land_session_of)
+//   The face (LandJourney.svelte) draws it fixed at the top left, over whatever else is there.  Branching is owed (HackTe §0).
+Land_journey_mint(w, sc, r) {
+    let n = 0
+    for (const s of w.o({ Step: 1 })) n = Math.max(n, Number(s.sc.Step) || 0)
+    // A BRANCH: after going back to safe k, every step is on a branch from k (until the next ↶) — the latest step says which
+    let prev = w.o({ Step: 1 }).slice(-1)[0]
+    let from = prev ? (prev.sc.went || prev.sc.from) : null
+    let st = w.i({ Step: '' + (n + 1), ...sc })
+    if (from && !st.sc.went) st.sc.from = String(from)
+    if (r && (r.ok === false || r.result?.error || r.result?.refused)) st.sc.err = 1
+    st.c.t = Date.now()
+    // a long trail keeps its safe steps and forgets the oldest of the rest
+    let steps = w.o({ Step: 1 })
+    let extra = steps.length - LAND_JOURNEY_MAX
+    for (const old of steps) {
+        if (extra <= 0) break
+        if (old.sc.safe) continue
+        w.drop(old)
+        extra = extra - 1
+    }
+    w.c.ui?.commit?.()
+    this.Land_session_keep(w)
+    return st
+
+},
+// the journey as plain rows for the stash (a safe step's %Back verbs ride beside its sc), and back again
+Land_journey_of(w) {
+    return w.o({ Step: 1 }).map((s) => {
+        let row = { ...s.sc }
+        if (s.sc.safe) row.backs = s.o({ Back: 1 }).map((b) => String(b.sc.Back))
+        return row
+    })
+
+},
+Land_journey_restore(w, rows) {
+    if (!Array.isArray(rows)) return
+    for (const row of rows) {
+        let sc = {}
+        for (const k of Object.keys(row)) {
+            if (k !== 'backs' && row[k] != null) sc[k] = String(row[k])
+        }
+        if (!sc.Step) continue
+        let st = w.i(sc)
+        for (const b of row.backs || []) st.i({ Back: String(b) })
+    }
+
+},
+// the step k, or the latest
+Land_journey_at(w, k) {
+    let steps = w.o({ Step: 1 })
+    return k ? steps.find((s) => s.sc.Step === String(k)) : steps[steps.length - 1]
+
+},
+// :journey safe|note|back|clear — the trail's own controls (not steps themselves)
+Land_journey(a) {
+    let w = this.Land_w()
+    if (!w) return { error: 'no w:Land on this tab' }
+    let verb = String(a.verb ?? '')
+    let args = a.args || [verb]
+    let said = null
+    if (verb === 'safe') {
+        // where you are now is sane: the latest step remembers the verbs that make this screen
+        let st = this.Land_journey_at(w, null) || this.Land_journey_mint(w, { verb: '(here)' })
+        for (const b of st.o({ Back: 1 })) st.drop(b)
+        let verbs = this.Land_session_of(w)
+        for (const v of verbs) st.i({ Back: v })
+        st.sc.safe = 1
+        st.bump_version?.()
+        said = { safe: st.sc.Step, verbs: verbs.length }
+    } else if (verb === 'note') {
+        let st = this.Land_journey_at(w, a.at)
+        if (!st) return { error: 'no step to write on yet' }
+        let text = args.slice(1).join(' ').trim()
+        if (text) {
+            st.sc.note = text
+        } else if (st.sc.note) {
+            delete st.sc.note
+        }
+        st.bump_version?.()
+        said = { step: st.sc.Step, note: text || null }
+    } else if (verb === 'back') {
+        let k = args[1]
+        let safes = w.o({ Step: 1 }).filter((s) => s.sc.safe)
+        let st = k ? safes.find((s) => s.sc.Step === String(k)) : safes[safes.length - 1]
+        if (!st) return { error: k ? `step ${k} is not marked safe` : 'no safe step yet — :journey safe marks where you are' }
+        // this runs INSIDE the House's think (a verb is an elvis), and each replayed verb is an elvis of its own — so the replay is let go
+        //  to run after this think, never awaited here (awaiting it would wait on the mutex this think holds)
+        this.Land_journey_back(w, st)
+        said = { going: st.sc.Step, verbs: st.o({ Back: 1 }).length }
+    } else if (verb === 'clear') {
+        let gone = 0
+        for (const s of w.o({ Step: 1 })) {
+            if (s.sc.safe) continue
+            w.drop(s)
+            gone = gone + 1
+        }
+        said = { forgot: gone }
+    } else {
+        return { error: `journey what? — safe|note|back|clear (got '${verb}')` }
+    }
+    w.c.ui?.commit?.()
+    this.Land_session_keep(w)
+    return said
+
+},
+// going back to a safe step: close every pane, replay its verbs through the same doors a hand does — not steps of their own (w.c.resuming)
+//  — then one step saying so
+async Land_journey_back(w, st) {
+    if (w.c.resuming) return
+    let verbs = st.o({ Back: 1 }).map((b) => String(b.sc.Back))
+    w.c.resuming = 1
+    let failed = []
+    try {
+        await this.Land_verb(w, ':pane close all')
+        for (const v of verbs) {
+            let r = await this.Land_verb(w, v)
+            if (r && (r.ok === false || r.result?.error)) failed.push(v)
+        }
+    } catch (er) {
+        failed.push(String(er?.message ?? er))
+    } finally {
+        delete w.c.resuming
+    }
+    let step = this.Land_journey_mint(w, { verb: ':journey back ' + st.sc.Step, went: st.sc.Step })
+    if (failed.length) step.sc.note = 'did not come back: ' + failed.join(' · ')
+
+},
+// ⧉ code moving into place: a played creation's %TheACode dige changed under it (Theory re-stood it on a new build) — a step of its own.
+//  The first sight of a dige is where it started, not a move
+Land_journey_code(w) {
+    let top = this.top_House()
+    for (const p of w.o({ Pane: 1 })) {
+        let play = p.o({ Play: 1 })[0]
+        if (!play) continue
+        let name = String(play.sc.Play)
+        let dige = String(top.o({ A: name })[0]?.o({ TheACode: 1 })[0]?.sc.dige ?? '')
+        if (!dige) continue
+        if (play.c.dige_seen == null || play.c.dige_seen === dige) {
+            play.c.dige_seen = dige
+            continue
+        }
+        play.c.dige_seen = dige
+        this.Land_journey_mint(w, { code: name, dige: dige.slice(0, 6) })
+    }
 
 },
 // Land_say — one census row, moved only when what it reports moved.  kv's absent keys are dropped (a flag rides 1 or absent)
@@ -297,7 +458,10 @@ async Land_verb(w, line) {
     } else if (pos[0]) {
         ask.name = pos[0]
     }
-    return await this.Verb_run(w, name, ask, { hand: 1 })
+    let r = await this.Verb_run(w, name, ask, { hand: 1 })
+    // every verb a hand applies is a step on the journey — not a replay (resume, going back), not the journey's own controls
+    if (!w.c.resuming && name !== 'journey') this.Land_journey_mint(w, { verb: String(line).trim() }, r)
+    return r
 
 },
 // verbs_Land — the page's panes: several docs open at once, each its own CodeMirror (L/LandPane.svelte) with its own EditorState
@@ -315,6 +479,9 @@ verbs_Land() {
         { name: 'ask', where: 'terminal', writes: 0, args: 'ping|state|steps|run|snap|minisnap|console|rungos|tapes|sees|catch [Book|n|path|fn] [--to=<pub>] [--depth=n] [--tail=n] [--grep=re] [--n=k]',
           desc: 'ask a runner over this page’s wire, as runner_ask does — the relay lets it through only once this tab proved a cluster flock key; run drives the RUNNER, never this page',
           run: (w, a) => H.Land_ask(a) },
+        { name: 'journey', where: 'terminal', writes: 0, args: 'safe|note|back|clear [k|text…]',
+          desc: 'the journey — every verb you applied, in order, kept across reloads · safe marks where you are as sane to come back to · note <text> writes on the latest step · back [k] closes the panes and replays the safe step k (the latest safe if no k) · clear forgets the steps that are not safe',
+          run: (w, a) => H.Land_journey(a) },
         { name: 'slice', where: 'terminal', writes: 0, args: 'cut|merge|split|go <k> [act]',
           desc: 'the slices of looking — cut one now · merge k into the one before · split k before its act i · go back to k (acting there branches)',
           run: (w, a) => H.Land_slice(a) },

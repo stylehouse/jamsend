@@ -261,6 +261,7 @@ Radio_skip(radio):
         this.Radio_dec_close(radio.c.dec)
         radio.c.dec = null
     }
+    this.Radio_tell_ended(radio)
     let left = radio.c.rec
     radio.c.rec = null
     radio.c.file = null
