@@ -206,6 +206,18 @@ export function concap_read(opts: { tail?: number; grep?: string } = {}): Con[] 
 }
 export function concap_count(): number { return conRing.length }
 
+// concap_drop — POST the console ring to the serving box's /__log (src/lib/server/log_drop.ts), as plain text.
+//  One file per page life: `boot` names it, so each later drop overwrites the same file.  Used by the Door's
+//   "📤 send log" (armed tabs only) and by Lies_drop_console (an armed music tab drops on its own, 2026-11-25).
+export async function concap_drop(who: { name?: string, pub?: string }): Promise<string> {
+    const pad = (n: number, w = 2) => String(n).padStart(w, '0')
+    const at = (t: number) => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + '.' + pad(d.getMilliseconds(), 3) }
+    const head = ['who ' + (who.name ?? '') + ' ' + (who.pub ?? ''), 'url ' + location.href, 'ua ' + navigator.userAgent, 'at ' + new Date().toString(), '']
+    const body = head.concat(conRing.map(c => at(c.t) + ' ' + c.lv + ' ' + c.line)).join('\n')
+    const r = await fetch('/__log?pub=' + encodeURIComponent(String(who.pub ?? 'anon')) + '&boot=' + SOCKCAP_BOOT, { method: 'POST', body: body.slice(-250000) })
+    return r.ok ? '✓ sent' : '✗ ' + r.status
+}
+
 // Persistent ARM flag (per-browser, localStorage — readable SYNCHRONOUSLY at boot, before the House or the
 //  relay socket exist, which a particle|Dexie flag can't be).  Otro reads socklog_armed() to decide whether
 //   to sockcap_install() this boot; the 🪪 Id toggle flips it.  A flip takes effect on the NEXT reload — the

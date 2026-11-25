@@ -8,6 +8,7 @@
 //
 //  WRITE-ONLY AND BOUNDED: it is the one write a stranger's browser can make on this box, so a drop is capped
 //   (256KB), the endpoint takes at most 20 a minute, and only the newest 60 drops are kept.  Nothing is read back.
+//    Since 2026-11-25 an &socklog-armed music tab drops on its own (Lies_drop_console) and the Door's button shows only there.
 import { mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -36,7 +37,10 @@ export function serve_log_drop(repo_root: string, req: any, res: any): boolean {
             const dir = join(repo_root, DIR)
             mkdirSync(dir, { recursive: true })
             // the box's local time, so "about 6:02" finds it with ls
-            const d = new Date(now), p = (n: number) => String(n).padStart(2, '0')
+            // ONE FILE PER PAGE LIFE (2026-11-25): an armed tab drops every few minutes with its boot id, so it overwrites one
+            //  file stamped with that boot rather than filling the KEEP slots.  No boot (an old tab) = stamped now.
+            const boot = Number(url.searchParams.get('boot') || 0)
+            const d = new Date(boot > 1e12 && boot <= now ? boot : now), p = (n: number) => String(n).padStart(2, '0')
             const stamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
             const name = `drop-${pub}-${stamp}.txt`
             writeFileSync(join(dir, name), Buffer.concat(chunks))

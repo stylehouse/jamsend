@@ -41,7 +41,7 @@
     // the channel-liveness thresholds live in ONE place now (shared with the runner_ask CLI, which
     //  can't import a .ts) — see runner_liveness.mjs.  Was three inline literals that could drift.
     import { SLUGGISH_MS, DEAD_MS, LIVE_MS, PIER_CULL_MS } from "$lib/O/runner_liveness.mjs"
-    import { sockcap_lines, sockcap_count, SOCKCAP_BOOT, socklog_armed } from "$lib/O/sockcap"   // TEMP: relay-socket dump
+    import { sockcap_lines, sockcap_count, SOCKCAP_BOOT, socklog_armed, concap_drop } from "$lib/O/sockcap"   // TEMP: relay-socket dump
     import { ghost_ledger_of } from "$lib/O/lang/compile"   // GhostLedger version identity (become_book version-gate)
     import { ground_read, ground_spine_paths, ground_flavour_gen } from "$lib/A/ground"
     import { origin_navs_stale } from "$lib/O/OriginNav.svelte.ts"   // a push marks the origin tree stale (push, not poll)   // a ?G page's spine is its Ground's Spine: rows
@@ -2277,6 +2277,31 @@
             //  that survives a relay outage, because a heisting tab runs on a LOCAL FSA share (never
             //   the remoteWormhole proxy), so this write never touches the relay.  Armed with socklog.
             ;(H as any).Lies_dump_supply(w)
+            ;(H as any).Lies_drop_console(w)
+        },
+        // Lies_drop_console — AN ARMED MUSIC TAB SENDS ITS CONSOLE HOME (owner 2026-11-25: "it could just be another effect of
+        //  &socklog").  A phone has no folder, so the socklog/supply dumps above land nowhere readable; this POSTs the console
+        //   ring to the serving box (concap_drop → wormhole/_trace/drop-<pub8>-<time>.txt, one file per page life, overwritten).
+        //    First at 60s, then every 5 min.  Not editor|runner tabs (they dump socklog), not inside a
+        //     Story, not on localhost (that box is reachable by runner_ask already).  Fire and forget: a fetch never holds the pass.
+        Lies_drop_console(w: TheC) {
+            const H = this as House
+            if (typeof window === 'undefined' || typeof fetch !== 'function') return
+            if (!socklog_armed()) return
+            if ((H as any).Lies_inside_story?.()) return
+            const role = H.Lies_role(w)
+            if (role === 'editor' || role === 'runner') return
+            const host = String(location.hostname || '')
+            if (!host || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]') return
+            const now = Date.now()
+            if (now - SOCKCAP_BOOT < 60000) return
+            if (w.c.drop_flying || (w.c.last_drop && now - (w.c.last_drop as number) < 300000)) return
+            w.c.last_drop = now
+            w.c.drop_flying = 1
+            const me = (H as any).Lies_self?.(w)
+            concap_drop({ name: me?.name, pub: me?.prepub })
+                .then(r => { w.c.drop_flying = 0; if (!String(r).startsWith('✓')) console.warn('📤 console drop: ' + r) })
+                .catch(e => { w.c.drop_flying = 0; console.warn('📤 console drop failed — ' + (e?.message || e)) })
         },
         // Lies_dump_socklog — write the browser's relay-socket ring (sockcap) to wormhole/_socklog/<role>-
         //  <bootid>.jsonl.  One file per page life (SOCKCAP_BOOT), overwritten each beat, so a reload's
