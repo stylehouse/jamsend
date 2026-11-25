@@ -109,7 +109,9 @@
              label (SSR/first-paint ships the bare tree; the phase peeks in on hydration) and never after a boot
              gave-up (the Butler's failure is about to be revealed). -->
         {#if phase && !urge}
-            <div class="splash-progress">
+            <!-- HELD FOR A TAP, THE PROGRESS GOES UP (2026-11-25, a phone walk: BootGate's bar sits low-centre too, and its
+                 welcome covered the progress line).  `hold` is exactly when that bar is asking. -->
+            <div class="splash-progress" class:splash-up={hold}>
                 <div class="splash-label">
                     <span class="splash-spin"></span>
                     <span>{phase}</span>
@@ -159,6 +161,7 @@
         text-shadow: 0 1px 3px rgba(0,0,0,.6);
         user-select: none;
     }
+    .splash-progress.splash-up { bottom: auto; top: 12%; }
     .splash-label { display: flex; align-items: center; gap: 9px; }
     .splash-spin {
         width: 13px; height: 13px;

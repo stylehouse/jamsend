@@ -402,6 +402,15 @@
     //   unmounting it there would delete the only report of whether the friendship sealed.
     let landing_seen = $state(false)
     $effect(() => { if (landing) landing_seen = true })
+    // AN INVITE RISES OVER THE SPLASH (owner 2026-11-25: "could we remodel that … to be on top of the splash? or take on its
+    //  background, but darkened").  At 55 the card sat UNDER the splash (2,000,000) until OPEN SHARE was tapped, so a stranger's
+    //   first sight was a tree and an OK.  Now an invite landing lifts the Butler to 2050 — over the splash, under BootGate's bar
+    //    (2,100,000), so the OK still shows — wearing the splash's tree, darkened.  The first time, it says hello.
+    let over_splash = $derived(landing_seen)
+    const WELCOMED_KEY = 'jamsend_welcomed'
+    let first_time = $state(false)
+    try { first_time = typeof localStorage !== 'undefined' && localStorage.getItem(WELCOMED_KEY) !== '1' } catch {}
+    $effect(() => { if (over_splash && first_time) { try { localStorage.setItem(WELCOMED_KEY, '1') } catch {} } })
     // A DEVICE-LINK (MyCave) landing is NOT a friend invite — it is THIS device becoming a body of the
     //  scanner's own soul.  The `?Iz` friend path frames it "you were invited" (wrong, and jarring — owner
     //   2026-08-29: *"495 says 'you were invited' and another phase of black machinery flashes"*).  Detect it
@@ -595,9 +604,9 @@
 {#if up}
     <!-- altitude 55: UNDER BootGate's 77 on purpose, even though we suppress it — if the suppression
          ever fails, the permission tap must still come out on top of the news about progress. -->
-    <FaceSucker altitude={55} fullscreen={true}>
+    <FaceSucker altitude={over_splash ? 2050 : 55} fullscreen={true}>
         {#snippet content()}
-            <div class="butler" out:fade={{ duration: 420 }}>
+            <div class="butler" class:over-splash={over_splash} out:fade={{ duration: 420 }}>
                 <div class="aurora" aria-hidden="true"></div>
                 <div class="card" in:fly={{ y: 14, duration: 480, easing: quintOut }}>
                     <!-- THE DOOR. While the token is UNSPENT it is the only thing on this card: a
@@ -615,7 +624,7 @@
                          rather than news about a machine with nobody on it. -->
                     {#if landing_seen || stage === 'door'}
                         {#if landing && is_mycave}<h2 class="ask">🪞 linking this device</h2>
-                        {:else if landing}<h2 class="ask">you were invited</h2>{#if invite_by}<p class="by">by <span class="by-dot" class:here={invite_by.peek === 'here'}>●</span> {#if invite_by.name}{invite_by.name}{:else if invite_by.peek !== 'quiet'}<span class="climb-spin by-spin" aria-label="asking their name"></span>{/if} {invite_by.short}{#if invite_by.to}{' to ' + invite_by.to}{/if}</p>{/if}
+                        {:else if landing}{#if first_time}<h1 class="welcome">welcome to jamsend</h1>{/if}<h2 class="ask">you were invited</h2>{#if invite_by}<p class="by">by <span class="by-dot" class:here={invite_by.peek === 'here'}>●</span> {#if invite_by.name}{invite_by.name}{:else if invite_by.peek !== 'quiet'}<span class="climb-spin by-spin" aria-label="asking their name"></span>{/if} {invite_by.short}{#if invite_by.to}{' to ' + invite_by.to}{/if}</p>{/if}
                         {:else if boot_param('Adopt')}<h2 class="ask">🪞 Link Device</h2>
                         {:else if stage === 'door'}<h2 class="ask">music here is shared with friends</h2>{/if}
                         <!-- `arrival` ONLY while an invite is actually being worked through
@@ -668,12 +677,8 @@
                                 title="stop waiting on this invite and go into the app — open the link again, or ask for a fresh one, to retry">
                                 continue alone
                             </button>
-                        {:else if landing && !friendless}
-                            <button class="later" onclick={() => { dismiss_invite(pending_iz); tick++ }}
-                                title="stop holding the whole screen for THIS invite — it stays on the page’s own door with its join button, and a different invite would still stop you">
-                                ✕ put this to the side
-                            </button>
                         {/if}
+                        <!-- (✕ put this to the side went 2026-11-25, owner: "it vanishes itself anyway") -->
                     {/if}
 
                     {#if stage === 'door'}
@@ -877,6 +882,13 @@
     h2 { font-weight: 400; font-size: 1.35rem; margin: 0; max-width: 22em; line-height: 1.4;
          letter-spacing: .01em; }
     h2.ask { font-size: 1.7rem; font-weight: 300; }
+    /* OVER THE SPLASH: the tree, darkened, and the card high so BootGate's bar keeps the bottom of the screen */
+    .butler.over-splash {
+        background: linear-gradient(rgba(4, 8, 14, .62), rgba(4, 8, 14, .78)), url(/tree.webp) center / cover no-repeat;
+        align-items: flex-start;
+    }
+    .butler.over-splash .card { min-height: 0; max-height: 62vh; background: rgba(6, 12, 22, .45); backdrop-filter: blur(3px); }
+    h1.welcome { margin: 0; font-size: 2rem; font-weight: 300; letter-spacing: .02em; color: #fff3dc; }
     p.by { margin: -0.4rem 0 0.8rem; opacity: 0.7; font-size: 1rem; }
     /* Door's friend dot (DoorFace .df-dot): lit = they answered */
     .by-dot { color: #5a4a5f; font-size: .7em; vertical-align: .15em; }

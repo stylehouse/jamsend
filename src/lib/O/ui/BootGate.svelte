@@ -77,6 +77,9 @@
     //  silent keep-awake source (open_share → keep_awake_acquire, the coffee-cup trick) stops a hidden tab being throttled,
     //   but not the screen locking.  A screen Wake Lock does that; taken on this tap, given back once the Butler lifts (the
     //    newcomer has arrived) or after 3 minutes.  Absent API or refusal: nothing changes.
+    // THE SCREEN WAKE LOCK taken on the tap: let go once the Butler has been down this long, and never hold it past the cap.
+    const WAKE_AFTER_BUTLER_MS = 5_000
+    const WAKE_MAX_MS = 180_000
     let wake: any = null
     let wake_at = 0
     async function wake_on() {
@@ -86,9 +89,18 @@
         gate.poll
         if (!wake) return
         const up = !!(H as any)?.c?.butler_up
-        if ((!up && Date.now() - wake_at > 5000) || Date.now() - wake_at > 180000) { try { wake.release() } catch {}; wake = null }
+        if ((!up && Date.now() - wake_at > WAKE_AFTER_BUTLER_MS) || Date.now() - wake_at > WAKE_MAX_MS) { try { wake.release() } catch {}; wake = null }
     })
     const tap = () => { open_share(); if (proactive) void wake_on() }
+    // THE NAME BEFORE THE OK (2026-11-25, a phone walk): with the invite card now over the splash, the audio-only OK sat on top of
+    //  its name box.  So the audio ask waits WHILE the Butler's card is up asking for a name (InvitePanel's H.c.door: a token, not yet
+    //   named, no outcome) — the folder ask never waits.  No clock: naming ends it, an outcome ends it, and the Butler going down
+    //    ("continue alone", or a stale door beacon left behind by an unmounted panel) ends it.
+    let invite_waiting = $derived.by(() => {
+        gate.poll
+        const d = (H as any)?.c?.door
+        return !!((H as any)?.c?.butler_up && d?.iz && !d?.named && !d?.note)
+    })
 </script>
 
 <!-- THE SHARE SHOWS THROUGH A CEREMONY; ONLY AUDIO DEFERS (owner 2026-08-29: the deferral "must be only for AC
@@ -114,7 +126,7 @@
      lifted (~"exactly when show guts appears").  This bar sits at z 2,100,000, ABOVE both the splash
      (2,000,000) and the Butler (55,000), so it is the ONE visible host in every phase; and whenever the splash
      is DOWN the Butler is already down too (boot_ready requires !butler_up), so there is never a double. -->
-{#if disk_gated || (ac_wanted && !ac_via_brink && !link_active)}
+{#if disk_gated || (ac_wanted && !ac_via_brink && !link_active && !invite_waiting)}
     <div class="bg-bar">
         <div class="bg-row">
             <button class="bg-open" onclick={tap} disabled={opening_share}>
@@ -133,8 +145,8 @@
             <div class="bg-welcome bg-steps">
                 <p class="bg-i0">Grants access to (read+write) a folder to have music in.</p>
                 <p class="bg-i1">You might start an empty one if paranoid,</p>
-                <p class="bg-i2">your user data is at <code>.jamsend</code>.</p>
-                <p class="bg-later">or: in 🚪, 🔗 or 🔌 later.</p>
+                <p class="bg-i2">your user data is stored there under <code>.jamsend</code>.</p>
+                <p class="bg-later">or later in 🚪, 🔗 or 🔌.</p>
             </div>
         {:else if disk_gated && !gate.fsa_advice}
             <p class="bg-welcome">Re-open your music folder — or later, in 🚪, 🔗 or 🔌.</p>
@@ -239,6 +251,6 @@
     .bg-steps { text-align: left; }
     .bg-steps p { margin: 0; }
     .bg-i1 { padding-left: 1.2em; }
-    .bg-i2 { padding-left: 2.4em; }
-    .bg-later { margin-top: .45em !important; opacity: .85; font-size: .9em; }
+    .bg-i2 { padding-left: 2.4em; font-size: .85em; }
+    .bg-later { margin-top: .45em !important; opacity: .9; font-size: 1.15em; }
 </style>

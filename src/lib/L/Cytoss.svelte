@@ -11,11 +11,16 @@
     //   edge tapes at the compartment's explicit frequency (%Every), and the run commits (LandPage.g "THE CALL GRAPH AS A COMPARTMENT") —
     //    redrawn per commit, nothing polled here.  A fresh cytoscape, none of Cyto's machinery; laid out top-down (dagre: caller above callee) when its shape
     //     changes; an arrow whose count moved since the last dump FLASHES.
+    //  TILTED (owner 2026-11-25): a method leans +30°, a kind on the rack -30° (cytoss_patch tilted — a polygon, its border kept inside: a
+    //   cytoscape 3.33 bug); the rack stands beside the code on the side facing a data pane, and its jacks are filed in cytoss_patch so the
+    //    page can run a cable per kind through the wall to CytossWorld's rack.
     //  THE NAMES ARE STEMMED: the creation's name is said once, as its glyph (🐜), and a node keeps only its own word (turn, fed) — land_calls
     //   call_stems.  Each node wears an INLAY on top of it (HTML over the canvas, kept on the node at every pan|zoom|layout frame — the way
     //    Cytui seats its overlays): the word, how often it ran, a ⚑ when a catch stands on it.  Tap a node: its inlay opens its controls —
     //     ⚑ catch it · ▶ read it · ⌖ align the panes on it · 🔎 find it — each one a :verb, the same the hole runs.
     import { onMount } from "svelte"
+    import { Trail, TRAILS, type TrailMode } from "./cytoss_trail"
+    import { patch_put, patch_drop, patch_facing, patch_shape_of, reflect, wide, kind_hue, tilted } from "./cytoss_patch"
     import { load_cytoscape } from "$lib/O/cyto_lazy"
     import { OUTSIDE, call_stems, call_segments, type CallGraph, type Stemmed, type Touch } from "$lib/L/land_calls"
     type Caught = { kept: number, seen: number, ended?: boolean, when?: string, occ?: { n?: number, from: string, matched?: string }[] }
@@ -44,7 +49,7 @@
     // THE LABEL IS THE NODE (owner 2026-11-22: "labels much bigger … they're under the node … the edges are obscured by the labels"): each node is a
     //  box exactly as wide as its words at 13px, the inlay drawn INSIDE it and scaled with the zoom — so an arrow ends at the words, never
     //   under them.  How busy a node is shows in its fill (gold once it ran) and its border (thicker the more).
-    const WORD = '700 17px ui-monospace, monospace', SMALL = '600 12px ui-monospace, monospace'
+    const WORD = '700 20px ui-monospace, monospace', SMALL = '600 14px ui-monospace, monospace'
     let measurer: CanvasRenderingContext2D | null = null
     const text_w = (t: string, font: string) => { measurer ??= document.createElement('canvas').getContext('2d'); if (!measurer) return t.length * 9; measurer.font = font; return measurer.measureText(t).width }
     // the node's width: its word at 17px, then the count and any ⚑ at 12px, 7px apart (the inlay's gap)
@@ -61,21 +66,82 @@
     const head = (w: number) => Math.max(0.5, Math.min(1.2, 6 / w))
     const LAYOUT = { name: 'dagre', rankDir: 'TB', nodeSep: 34, rankSep: 62, edgeSep: 22, animate: true, animationDuration: 300, fit: true, padding: 20 }
     const WORLD = 'body:world'
+    // the tilt (methods +, the rack's kinds -) — 0: tilted words were unreadable (owner 2026-11-25); tilted() still draws any angle
+    const TILT = 0
+    // the world this doc keeps (its basename: Ghost/Play/Post.g → w:Post) — the name both racks are filed under
+    let world = $derived(doc.split('/').pop()?.replace(/\.\w+$/, '') ?? '')
+    // say where this side's jacks are on the screen (cytoss_patch) — on every seat, and twice a second besides, so a still graph stays fresh
+    function publish() {
+        if (!cy || !el) return
+        const r = el.getBoundingClientRect()
+        patch_put(world, 'code', cy.nodes('.kind').map((k: any) => { const p = k.renderedPosition(); return { kind: k.id().slice(5), x: r.left + p.x, y: r.top + p.y } }), r)
+    }
     // THE LAYOUT: dagre lays the code (abdomens, segments, calls); the world's kinds are dealt into a grid beneath it, about as wide as the
     //  code is — dagre would put every kind in one rank, a strip as long as the world is varied
     const CELL = 84
+    // what the last layout was laid for: the pane's long axis and which way the data pane lies — lay again when either changes (a data
+    //  pane opening below, the panes re-arranged), never on a mere count
+    let laid_for = ''
+    const lay_key = () => (wide(el) ? 'wide' : 'tall') + '|' + patch_facing(world, 'code', el.getBoundingClientRect())
+    function relay_if_moved() { if (cy && cy.nodes().length && lay_key() !== laid_for) lay(); else if (cy) rack(true) }
+    // THE RACK: the world's kinds below (or beside) the code, on the side facing the data pane.  With a data pane saying its shape
+    //  (cytoss_patch patch_shape), the rack IS that shape — the same potato, shrunk to about the code's width and MIRRORED across the wall,
+    //   each jack as big as its kind's body is there (owner 2026-11-25: "a potato-like cluster of them sits in the bottom of the codegraph,
+    //    reflecting the blown-up and filled-in same-shape thing in the datagraph").  Kinds the data side doesn't show (×0) line up past it.
+    //     Without one, a plain row|column.  Re-placed (animated) whenever the shape moves; the code itself isn't laid again
+    let racked_for = ''
+    let mirror = new Map<string, { w: number, h: number }>()
+    function rack(animate: boolean) {
+        const kinds = cy.nodes('.kind')
+        if (!kinds.length) return
+        const code = cy.elements().not('node.kind, node.world, edge.touch')
+        const bb = code.boundingBox(), face = patch_facing(world, 'code', el.getBoundingClientRect()) || (wide(el) ? 'down' : 'right')
+        const across = face === 'left' || face === 'right'
+        const shape = patch_shape_of(world) ?? []
+        const seen = shape.filter((r) => cy.getElementById('kind:' + r.kind).length)
+        const key = face + '|' + Math.round(bb.w) + 'x' + Math.round(bb.h) + '|' + seen.map((r) => [r.kind, Math.round(r.x), Math.round(r.y), Math.round(r.w), Math.round(r.h)].join(',')).join(';')
+        if (animate && key === racked_for) return
+        racked_for = key
+        const put = (k: any, q: { x: number, y: number }) => {
+            const pq = k.position()
+            if (Math.abs(pq.x - q.x) < 0.5 && Math.abs(pq.y - q.y) < 0.5) return
+            if (animate) k.animate({ position: q }, { duration: 420, easing: 'ease-in-out' }); else k.position(q)
+        }
+        const placed = reflect(seen, face, bb, Math.max(260, 0.8 * (across ? bb.h : bb.w)), 90, Math.max(110, 0.4 * (across ? bb.w : bb.h)))
+        mirror = new Map(placed.map((r) => [r.kind, { w: r.w, h: r.h }]))
+        for (const r of placed) {
+            const k = cy.getElementById('kind:' + r.kind)
+            size_jack(k)
+            put(k, r)
+        }
+        // the rest — kinds the data doesn't show now — in a line past the potato
+        const rest = kinds.filter((k: any) => !mirror.has(k.id().slice(5)))
+        const far = placed.length ? (face === 'down' ? Math.max(...placed.map((r) => r.y + r.h / 2)) + 40 : face === 'up' ? Math.min(...placed.map((r) => r.y - r.h / 2)) - 40
+            : face === 'right' ? Math.max(...placed.map((r) => r.x + r.w / 2)) + 80 : Math.min(...placed.map((r) => r.x - r.w / 2)) - 80)
+            : (face === 'down' ? bb.y2 + 110 : face === 'up' ? bb.y1 - 110 : face === 'right' ? bb.x2 + 150 : bb.x1 - 150)
+        const gap = across ? Math.max(50, bb.h / Math.max(1, rest.length)) : Math.max(130, bb.w / Math.max(1, rest.length))
+        const c0 = (across ? bb.y1 + bb.h / 2 : bb.x1 + bb.w / 2) - (gap * (rest.length - 1)) / 2
+        rest.forEach((k: any, i: number) => { size_jack(k); put(k, across ? { x: far, y: c0 + i * gap } : { x: c0 + i * gap, y: far }) })
+        // a moved rack that ran past the pane's edge: fit once it has landed
+        if (animate) setTimeout(() => { if (!cy) return; const r = cy.elements().renderedBoundingBox(); if (r.x1 < 0 || r.y1 < 0 || r.x2 > el.clientWidth || r.y2 > el.clientHeight) cy.fit(undefined, 20) }, 460)
+    }
+    // a jack's box: its mirror's size when the data side shows the kind (never smaller than its words), else as long as its words and as
+    //  thick as how many there are
+    function size_jack(node: any) {
+        const k = node.id().slice(5), lbl = node.data('lbl') ?? k, n = Number(node.data('n')) || 0
+        const m = mirror.get(k), tw = Math.round(text_w(lbl, SMALL) + 22)
+        const tb = m ? tilted(Math.max(tw, Math.round(m.w)), Math.max(24, Math.round(m.h)), -TILT) : tilted(tw, Math.round(20 + 12 * Math.sqrt(n / Math.max(1, most_kind))), -TILT)
+        if (node.data('wd') !== tb.bw || node.data('ht') !== tb.bh) { node.data({ wd: tb.bw, ht: tb.bh }); node.style('shape-polygon-points', tb.points) }
+    }
+    let most_kind = 1
     function lay() {
         if (!cy) return
+        laid_for = lay_key()
         const code = cy.elements().not('node.kind, node.world, edge.touch')
-        const l = code.layout({ ...LAYOUT, fit: false, animate: false })
+        // along the pane's long axis: a wide pane reads left → right (caller left of callee), a tall one top → bottom
+        const l = code.layout({ ...LAYOUT, rankDir: wide(el) ? 'LR' : 'TB', fit: false, animate: false })
         l.one('layoutstop', () => {
-            const kinds = cy.nodes('.kind')
-            if (kinds.length) {
-                const bb = code.boundingBox()
-                const cols = Math.max(1, Math.min(kinds.length, Math.round(Math.max(bb.w, CELL) / CELL)))
-                const x0 = bb.x1 + bb.w / 2 - (cols * CELL) / 2
-                kinds.forEach((k: any, i: number) => { k.position({ x: x0 + (i % cols + 0.5) * CELL, y: bb.y2 + 90 + Math.floor(i / cols) * CELL }) })
-            }
+            rack(false)
             cy.fit(undefined, 20)
         })
         l.run()
@@ -109,7 +175,10 @@
                     node = cy.add({ group: 'nodes', data: { id: x.id, ...(parent ? { parent } : {}) }, classes: 'method' })
                     shaped = true
                 }
-                node.data({ ran: x.ran, wd: Math.ceil(node_w(x.id, x.ran)) + 24, bw: border(x.ran) })
+                // a method leans +30° (the rack's kinds lean -30°): a tilted box, its corners the node's polygon
+                const tb = tilted(Math.ceil(node_w(x.id, x.ran)) + 24, 38, TILT)
+                node.data({ ran: x.ran, wd: tb.bw, ht: tb.bh, bw: border(x.ran) })
+                node.style('shape-polygon-points', tb.points)
                 node.toggleClass('caught', !!graph?.caught?.[x.id] && !graph?.caught?.[x.id]?.ended)
                 node.toggleClass('outside', x.id === OUTSIDE)
                 node.toggleClass('event', x.kind === 'e' || /^e_/.test(x.id))
@@ -146,7 +215,12 @@
                     shaped = true
                 }
                 const n = matter.find((m) => m.kind === k)?.n ?? 0
-                node.data({ lbl: k + (n ? ' ×' + n : ''), wd: Math.round(Math.max(text_w(k + ' ×' + n, SMALL) + 18, 28 + 46 * Math.sqrt(n / most_k))) })
+                // a jack on the rack: a box leaning -30°, as long as its words, as thick as how many there are
+                const lbl = k + (n ? ' ×' + n : '')
+                most_kind = most_k
+                node.data({ lbl, n })
+                size_jack(node)
+                node.style({ 'background-color': `hsl(${kind_hue(k)},45%,34%)`, 'border-color': `hsl(${kind_hue(k)},70%,70%)` })
                 node.toggleClass('none', !n)
             }
             for (const t of touches) {
@@ -172,6 +246,7 @@
         seat_pending = requestAnimationFrame(() => {
             seat_pending = 0
             if (!cy) return
+            publish()
             const z = cy.zoom()
             zoom_ok = z >= 0.3
             zoom = z
@@ -184,51 +259,16 @@
     }
     const verb = (q: string) => { onverb?.(q); open = '' }
 
-    // THE PAST, PULLED AWAY — a feedback canvas under the graph.  Each tick: the history drawn back into itself through the manifold
-    //  (bigger about the middle, and turned — swirl — or sheared in sine bands — wave), fainter and a little blurred; then this frame of the
-    //   graph laid in faintly.  The graph itself draws on top, bright.  Looks only: nothing is kept, it is a canvas (and off is off).
-    const TRAILS = ['swirl', 'wave', 'off'] as const
-    let trail: typeof TRAILS[number] = $state('swirl')
+    // THE PAST, PULLED AWAY (cytoss_trail.ts) — off here by default: the code graph barely changes, so it only costs (owner 2026-11-25)
+    let trail: TrailMode = $state('off')
     let hist: HTMLCanvasElement
     let stage: HTMLDivElement
-    let buf: HTMLCanvasElement | null = null
-    function trail_tick() {
-        if (!cy || !hist || !stage || trail === 'off' || document.hidden) return
-        const dpr = window.devicePixelRatio || 1
-        const bw = Math.max(1, Math.round(stage.clientWidth * dpr)), bh = Math.max(1, Math.round(stage.clientHeight * dpr))
-        buf ??= document.createElement('canvas')
-        if (hist.width !== bw || hist.height !== bh) { hist.width = bw; hist.height = bh; buf.width = bw; buf.height = bh }
-        const b = buf.getContext('2d'), h = hist.getContext('2d')
-        if (!b || !h) return
-        b.setTransform(1, 0, 0, 1, 0, 0)
-        b.clearRect(0, 0, bw, bh)
-        const cx = bw / 2, cy_ = bh / 2, t = performance.now() / 1000
-        b.globalAlpha = 0.9
-        b.filter = 'blur(0.6px)'
-        if (trail === 'swirl') {
-            b.translate(cx, cy_); b.rotate(0.011); b.scale(1.028, 1.028); b.translate(-cx, -cy_)
-            b.drawImage(hist, 0, 0)
-        } else {
-            // the wave: bands of the past, each pulled out from the middle and slid along its own sine
-            const s = 1.022, band = Math.max(4, Math.round(10 * dpr))
-            for (let y = 0; y < bh; y += band) {
-                const dx = Math.sin(y / (70 * dpr) + t * 1.3) * 3 * dpr
-                b.setTransform(s, 0, 0, s, cx - cx * s + dx, cy_ - cy_ * s)
-                b.drawImage(hist, 0, y, bw, band, 0, y, bw, band)
-            }
-        }
-        b.setTransform(1, 0, 0, 1, 0, 0)
-        b.filter = 'none'
-        b.globalAlpha = 0.3
-        for (const c of el.querySelectorAll('canvas')) b.drawImage(c as HTMLCanvasElement, 0, 0, bw, bh)
-        b.globalAlpha = 1
-        h.globalCompositeOperation = 'copy'
-        h.drawImage(buf, 0, 0)
-        h.globalCompositeOperation = 'source-over'
-    }
+    let trailer: Trail | null = null
     $effect(() => {
-        if (trail === 'off') { hist?.getContext('2d')?.clearRect(0, 0, hist.width, hist.height); return }
-        const iv = setInterval(trail_tick, 90)
+        if (!hist || !stage) return
+        trailer ??= new Trail(hist, stage, () => el.querySelectorAll('canvas') as any)
+        if (trail === 'off') { trailer.clear(); return }
+        const iv = setInterval(() => trailer?.tick(trail), 90)
         return () => clearInterval(iv)
     })
     let unobserve = () => {}
@@ -248,7 +288,7 @@
                     { selector: 'node.open', style: { 'overlay-color': '#ffffff', 'overlay-opacity': 0.12, 'overlay-padding': 5 } },
                     { selector: 'node.quiet', style: { 'background-color': '#1e2a22', 'border-color': '#4a6a5a', 'border-style': 'dashed' } },
                     { selector: 'edge', style: { 'width': 'data(w)', 'curve-style': 'bezier', 'line-color': '#e8c060', 'target-arrow-color': '#e8c060',
-                        'target-arrow-shape': 'triangle', 'arrow-scale': 'data(as)', 'label': 'data(lbl)', 'font-size': 12, 'font-family': 'ui-monospace, monospace', 'color': '#ffe08a',
+                        'target-arrow-shape': 'triangle', 'arrow-scale': 'data(as)', 'label': 'data(lbl)', 'font-size': 14, 'font-family': 'ui-monospace, monospace', 'color': '#ffe08a',
                         'text-background-color': '#0b1310', 'text-background-opacity': 0.85, 'text-background-padding': 2, 'text-background-shape': 'roundrectangle', 'text-rotation': 'autorotate', 'transition-property': 'line-color, target-arrow-color, width', 'transition-duration': 200 } },
                     { selector: 'edge.unrun', style: { 'line-style': 'dotted', 'line-color': '#5a8a72', 'target-arrow-color': '#5a8a72', 'opacity': 0.85 } },
                     { selector: 'edge.later', style: { 'line-style': 'dashed', 'line-color': '#c792ea', 'target-arrow-color': '#c792ea', 'color': '#d8b0ff' } },
@@ -256,11 +296,12 @@
                     // the bodies: an abdomen per stem, its segments inside, the world beside them
                     { selector: 'node.abdomen, node.segment, node.world', style: { 'label': 'data(lbl)', 'text-valign': 'top', 'text-halign': 'center', 'font-family': 'ui-monospace, monospace',
                         'font-weight': 700, 'shape': 'round-rectangle', 'corner-radius': 28, 'padding': 16, 'text-margin-y': -4 } },
-                    { selector: 'node.abdomen', style: { 'background-color': '#3a2f12', 'background-opacity': 0.45, 'border-color': '#c9a24a', 'border-width': 2, 'font-size': 20, 'color': '#f0d27a' } },
-                    { selector: 'node.segment', style: { 'background-color': '#4a3c16', 'background-opacity': 0.5, 'border-color': '#a8893e', 'border-width': 1.5, 'border-style': 'dashed', 'font-size': 15, 'color': '#e8cf8a', 'padding': 10 } },
-                    { selector: 'node.world', style: { 'background-color': '#12382a', 'background-opacity': 0.5, 'border-color': '#5ad1a0', 'border-width': 2, 'font-size': 18, 'color': '#9ff0c8' } },
-                    { selector: 'node.kind', style: { 'shape': 'ellipse', 'width': 'data(wd)', 'height': 'data(wd)', 'background-color': '#2f8f6a', 'border-color': '#9ff0c8', 'border-width': 2,
-                        'label': 'data(lbl)', 'text-valign': 'center', 'font-size': 12, 'font-weight': 600, 'font-family': 'ui-monospace, monospace', 'color': '#eafff4',
+                    { selector: 'node.abdomen', style: { 'background-color': '#3a2f12', 'background-opacity': 0.45, 'border-color': '#c9a24a', 'border-width': 2, 'font-size': 24, 'color': '#f0d27a' } },
+                    { selector: 'node.segment', style: { 'background-color': '#4a3c16', 'background-opacity': 0.5, 'border-color': '#a8893e', 'border-width': 1.5, 'border-style': 'dashed', 'font-size': 18, 'color': '#e8cf8a', 'padding': 10 } },
+                    { selector: 'node.world', style: { 'background-color': '#12382a', 'background-opacity': 0.5, 'border-color': '#5ad1a0', 'border-width': 2, 'font-size': 20, 'color': '#9ff0c8' } },
+                    { selector: 'node.method', style: { 'shape': 'polygon', 'height': 'data(ht)', 'border-position': 'inside' } },  // ⚠ cytoscape 3.33: a polygon's border outside its box looks up nodeShapes['polygon'] (undefined) — keep it inside
+                    { selector: 'node.kind', style: { 'shape': 'polygon', 'border-position': 'inside', 'width': 'data(wd)', 'height': 'data(ht)', 'background-color': '#2f8f6a', 'border-color': '#9ff0c8', 'border-width': 2,
+                        'label': 'data(lbl)', 'text-valign': 'center', 'font-size': 14, 'font-weight': 600, 'font-family': 'ui-monospace, monospace', 'color': '#eafff4',
                         'text-outline-color': '#0b1310', 'text-outline-width': 2, 'transition-property': 'width, height', 'transition-duration': 300 } },
                     { selector: 'node.kind.none', style: { 'background-color': '#18302a', 'border-style': 'dashed', 'opacity': 0.7 } },
                     { selector: 'edge.touch', style: { 'label': '', 'width': 1.5, 'arrow-scale': 0.8, 'curve-style': 'bezier', 'opacity': 0.75 } },
@@ -277,9 +318,10 @@
             cy.on('tap', (ev: any) => { if (ev.target === cy) { open = ''; cy.nodes().removeClass('open') } })
             cy.on('render', seat)
             // the pane settles its size after cytoscape measured it (a grid reflowing, a pane opening beside) — measure again, and fit what was laid
-            const ro = new ResizeObserver(() => { if (!cy) return; cy.resize(); cy.fit(undefined, 20); seat() })
+            const ro = new ResizeObserver(() => { if (!cy) return; cy.resize(); cy.fit(undefined, 20); seat(); relay_if_moved() })
             ro.observe(el)
-            unobserve = () => ro.disconnect()
+            const pub = setInterval(() => { publish(); relay_if_moved() }, 500)
+            unobserve = () => { ro.disconnect(); clearInterval(pub); patch_drop(world, 'code') }
             ready = true
         })()
         return () => { dead = true; unobserve(); if (seat_pending) cancelAnimationFrame(seat_pending); cy?.destroy(); cy = null }
@@ -317,9 +359,9 @@
                     {@const c = graph?.caught?.[x.id]}
                     <div class="inlay" class:outside={x.outside} class:event={x.event} class:quiet={!x.ran && !x.outside} class:open={open === x.id}
                         style="left:{x.x}px; top:{x.y}px; transform: translate(-50%, -50%) scale({zoom})" title={x.id}>
-                        <span class="word">{word_of(x.id)}</span>
+                        <span class="face" style="transform: rotate({TILT}deg)"><span class="word">{word_of(x.id)}</span>
                         {#if x.ran}<small class="ran">{short(x.ran)}</small>{/if}
-                        {#if c}<small class="flag" class:ended={c.ended} title="⚑ caught {c.kept} of {c.seen}{c.ended ? ' (ended)' : ''}">⚑{c.kept}/{c.seen}</small>{/if}
+                        {#if c}<small class="flag" class:ended={c.ended} title="⚑ caught {c.kept} of {c.seen}{c.ended ? ' (ended)' : ''}">⚑{c.kept}/{c.seen}</small>{/if}</span>
                         {#if open === x.id && !x.outside}
                             <span class="tools">
                                 {#if c}
@@ -366,8 +408,9 @@
     .inlay.event { color: #24103a }
     .inlay.outside, .inlay.quiet { color: #b8d0c0 }
     .inlay.open { z-index: 2; pointer-events: auto }
-    .inlay .word { font: 700 17px ui-monospace, monospace }
-    .inlay .ran, .inlay .flag { font-size: 12px !important }
+    .inlay .face { display: inline-flex; gap: 7px; align-items: baseline; white-space: nowrap }
+    .inlay .word { font: 700 20px ui-monospace, monospace }
+    .inlay .ran, .inlay .flag { font-size: 14px !important }
     .caught-say { display: block; flex-basis: 100%; white-space: normal; width: 300px; font: 12px/1.35 ui-monospace, monospace; color: #e8f3ec; padding: 2px 4px 4px }
     .caught-say small { opacity: .7 }
     .tools { flex-wrap: wrap; justify-content: center; position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); display: flex; gap: 3px; padding: 3px; border-radius: 5px;

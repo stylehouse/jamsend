@@ -22,7 +22,7 @@ A music page (`/Radio`, `/`) is **invisible to every tool until it is diagnostic
 - `verbs --player=<pub>` lists the controls its loaded ghosts offer; run one from the hole as `:verb args` (spec/Verbs_todo.md).
    A verb that `writes` is refused on a music page by design.  `poke <Verb> --player=` fires an allowlisted no-argument UI button.
 
-**An armed tab also sends its console home** (2026-11-25, `Lies_drop_console`): an armed music tab on a non-localhost host POSTs its
+**An armed tab also sends its console home** (2026-11-25, `Lies_drop_console`): an armed music tab on a non-localhost host, production included (the Supervisor drives it), POSTs its
  console ring 60s after boot and every 5 min after that.  Each drop lands as `wormhole/_trace/drop-<pub8>-<boot time>.txt`, one file per page life
  (`src/lib/server/log_drop.ts`, which keeps the newest 60 drops).  This is the way to read a phone, which has no folder and can be unreachable.
   The Door's "📤 send log" shows only on an armed tab and sends the drop right away.

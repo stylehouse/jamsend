@@ -217,6 +217,25 @@ export async function concap_drop(who: { name?: string, pub?: string }): Promise
     const r = await fetch('/__log?pub=' + encodeURIComponent(String(who.pub ?? 'anon')) + '&boot=' + SOCKCAP_BOOT, { method: 'POST', body: body.slice(-250000) })
     return r.ok ? '✓ sent' : '✗ ' + r.status
 }
+// concap_drop_on_hide — …AND ONE LAST DROP AS THE PAGE GOES (2026-11-25: strangers left inside five minutes, before any drop).
+//  A `keepalive` fetch outlives the page, but its body is capped at 64KB, so this sends the tail.  Armed once; `who` is read at
+//   hide time.  pagehide is reliable on a desktop close or navigation; a phone killed from the app switcher may never fire it.
+let hide_who: (() => { name?: string, pub?: string }) | null = null
+export function concap_drop_on_hide(who: () => { name?: string, pub?: string }): void {
+    if (hide_who || typeof window === 'undefined') { hide_who = who; return }
+    hide_who = who
+    try {
+        window.addEventListener('pagehide', () => {
+            try {
+                const w = hide_who?.() ?? {}
+                const at = (t: number) => new Date(t).toISOString().slice(11, 23)
+                const head = ['who ' + (w.name ?? '') + ' ' + (w.pub ?? ''), 'url ' + location.href, 'ua ' + navigator.userAgent, 'at ' + new Date().toString() + ' (pagehide)', '']
+                const body = head.concat(conRing.map(c => at(c.t) + ' ' + c.lv + ' ' + c.line)).join('\n')
+                fetch('/__log?pub=' + encodeURIComponent(String(w.pub ?? 'anon')) + '&boot=' + SOCKCAP_BOOT, { method: 'POST', body: body.slice(-60000), keepalive: true }).catch(() => {})
+            } catch {}
+        })
+    } catch {}
+}
 
 // Persistent ARM flag (per-browser, localStorage — readable SYNCHRONOUSLY at boot, before the House or the
 //  relay socket exist, which a particle|Dexie flag can't be).  Otro reads socklog_armed() to decide whether

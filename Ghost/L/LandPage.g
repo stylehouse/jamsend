@@ -121,6 +121,8 @@ Land_session_of(w):
             out.push(':pane calls ' + p.sc.calls)
         } else if (p.sc.world) {
             out.push(':pane world ' + p.sc.world)
+        } else if (p.sc.data) {
+            out.push(':pane data ' + p.sc.data)
         } else if (p.sc.find != null) {
             out.push(':pane find ' + p.sc.find + (p.sc.in ? ' --in=' + p.sc.in : ''))
             if (p.sc.all) out.push(':pane widen')
@@ -443,7 +445,7 @@ async Land_verb(w, line):
 verbs_Land():
     let H = this
     return [
-        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play|pause|step|find|widen|calls|world|kind <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
+        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play|pause|step|find|widen|calls|world|data|kind <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
           desc: 'panes — docs side by side as members (their objects) or CodeMirror (code n) · wires between them · weave <Book> colours the wires by its Exercise · see n|all — what each line does, and what a .g line becomes · play <Name> — a creation under Ghost/Play, living while you look at it',
           read: (w, a) => H.Land_pane_read(a),
           land: (w, a, got) => H.Land_pane_land(a, got) },
@@ -824,6 +826,21 @@ Land_pane_land(a, got):
             wp = w.i({ Pane: '' + (n + 1), doc: '(world)', world: name })
         }
         said = { world: name, pane: wp.sc.Pane, try: 'tap a kind (Ant, Scent…) and the code lights every line that names it' }
+    } else if (verb === 'data') {
+        // THE DATA GRAPH (Cytoss, owner 2026-11-25: "I'd like another graph pane for data"): a world drawn as CytossWorld.svelte — every
+        //  particle a node in a slot it keeps, sprouting and vanishing, its past streaming away behind.  `data [Name]` — any A on the top
+        //   House with a same-named w (a creation playing, if no Name; Land, Post, Electrode…).  One data pane per world
+        let name = String(a.args && a.args[1] ? a.args[1] : a.name ?? '').trim()
+        if (!name) name = String(w.o({ Pane: 1 }).map((x) => x.o({ Play: 1 })[0]).find((x) => x)?.sc.Play ?? '')
+        if (!name) return { error: 'the data of what? — :pane play Post first, or :pane data Post' }
+        if (!this.top_House().o({ A: name })[0]?.o({ w: name })[0]) return { error: 'no ' + name + ' world stands — :pane play ' + name }
+        let dp = w.o({ Pane: 1 }).find((x) => x.sc.data === name)
+        if (!dp) {
+            let n = 0
+            for (const x of w.o({ Pane: 1 })) n = Math.max(n, Number(x.sc.Pane) || 0)
+            dp = w.i({ Pane: '' + (n + 1), doc: '(data)', data: name })
+        }
+        said = { data: name, pane: dp.sc.Pane, try: 'watch them sprout and vanish — tap one to read its row; ≈ cycles the trail' }
     } else if (verb === 'kind') {
         // MATTER → CODE: `kind <Kind>` lights, in every pane showing a played creation, the lines that name that kind of particle — a
         //  %Kind row on the pane, toggled (lit anywhere → unlit everywhere); `kind off` clears them all.  The face reads the rows
@@ -930,7 +947,7 @@ Land_pane_land(a, got):
     let wires = this.Land_wires(w)
     if (wires) said.wires = wires
     // a deliberate act that changed what is held is an Act in the current slice (Trail); a seek hit only moving a pane is a glance
-    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area', 'see', 'play', 'find', 'calls', 'world'].indexOf(verb) >= 0) {
+    if (['open', 'close', 'align', 'weave', 'erupt', 'ghosts', 'aim', 'area', 'see', 'play', 'find', 'calls', 'world', 'data'].indexOf(verb) >= 0) {
         let rest = a.args && a.args.length > 1 ? a.args.slice(1).join(' ') : String(a.name ?? '')
         this.Land_slice_note(w, (verb + ' ' + rest).trim(), a.reuse ? 1 : 0)
     }

@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Dial(): string { return '5001848ca231c997~g1' },
+    Ghostmeta_Ghost_M_Dial(): string { return 'd6e137c1f8afba66~g1' },
 
 // Dial.g — WHAT PLAYS NEXT: where music can come from (Radio_sources), the dial that picks a record (fresh first),
 //  a choice of source as an arrival (Dial_decide, Radio_press — AtheoryArrive_todo §7 rung 3), and the lineup, the standing
@@ -900,6 +900,11 @@ Radio_remember_ms() {
 //    share with no music in it, which is the thing the owner asked to notice.
 Radio_probe_shelf(w, sup) {
     if (!w) return { verdict: 'unknown', note: 'no radio world' }
+    // A LISTENER WITH NO FOLDER HAS NO SHARE TO BE EMPTY (2026-11-25, prod health logs: every stranger's tab reported this one
+    //  watch given-up — 'no music found here' — so none was ever 'happy').  Chose '…without a folder', or a browser with no
+    //   folder picker (a phone): nothing was asked of this claim, so it is moot, not wrong.
+    let topc = this.top_House().c
+    if (topc.listen_only || (typeof window !== 'undefined' && typeof window.showDirectoryPicker !== 'function')) return { verdict: 'moot', note: 'listening without a folder' }
     let pub = this.Radio_pub(w) || 'me'
     let home = w.o({ Mine: 1, pub: pub })[0]
     let shelf = home ? home.o({ stock: 1, pub: pub })[0] : null

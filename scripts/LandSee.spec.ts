@@ -203,3 +203,71 @@ describe('Cytoss — abdomens and the body\'s matter', () => {
         ])
     })
 })
+
+import { Slots, pack } from '../src/lib/L/cytoss_world'
+import { Turns } from '../src/lib/L/cytoss_frames'
+import { tilted, patch_put, patch_cables, patch_drop, reflect } from '../src/lib/L/cytoss_patch'
+describe('CytossWorld — stillness and taking turns', () => {
+    it('the potato: nothing overlaps; a body keeps its place; a ghost holds a place nobody else takes', () => {
+        const items = [{ id: 'a', w: 200, h: 60 }, { id: 'b', w: 80, h: 40 }, { id: 'c', w: 120, h: 90 }, { id: 'd', w: 60, h: 30 }]
+        const one = pack(items, new Map(), [], 20)
+        const rs = [...one.values()]
+        for (const r of rs) for (const q of rs) if (r !== q) expect(Math.abs(r.x - q.x) * 2 >= r.w + q.w + 40 || Math.abs(r.y - q.y) * 2 >= r.h + q.h + 40).toBe(true)
+        const was = new Map([...one].map(([id, r]) => [id, { x: r.x, y: r.y }]))
+        const two = pack(items, was, [], 20, 1, 0)
+        for (const [id, r] of two) expect([r.x, r.y]).toEqual([was.get(id)!.x, was.get(id)!.y])
+        const ghost = { ...one.get('a')! }
+        const three = pack([{ id: 'e', w: 50, h: 20 }], new Map(), [ghost], 20)
+        const e = three.get('e')!
+        expect(Math.abs(e.x - ghost.x) * 2 >= e.w + ghost.w + 40 || Math.abs(e.y - ghost.y) * 2 >= e.h + ghost.h + 40).toBe(true)
+    })
+    it("across the wall: the data side's top is the code side's bottom, shrunk to the span", () => {
+        const shape = [{ kind: 'Top', x: 0, y: 0, w: 100, h: 20 }, { kind: 'Low', x: 0, y: 200, w: 100, h: 20 }]
+        const r = reflect(shape, 'down', { x1: 0, y1: 0, x2: 400, y2: 300 }, 50, 90)
+        const top = r.find((x) => x.kind === 'Top')!, low = r.find((x) => x.kind === 'Low')!
+        expect(top.y).toBeGreaterThan(low.y)
+        expect(low.y).toBeGreaterThan(300)
+        expect([top.w, top.x]).toEqual([50, 200])
+    })
+    it('a frame offered mid-animation waits politely, only the latest kept; hurry ends the animation and applies now', async () => {
+        const ran: string[] = []
+        let hurried = 0
+        const t = new Turns(() => hurried++)
+        t.offer(() => { ran.push('a'); return 40 })
+        t.offer(() => { ran.push('b'); return 0 })
+        t.offer(() => { ran.push('c'); return 0 })
+        expect(ran).toEqual(['a'])
+        expect(t.idle()).toBe(false)
+        await new Promise((r) => setTimeout(r, 70))
+        expect(ran).toEqual(['a', 'c'])
+        t.offer(() => { ran.push('d'); return 1000 })
+        t.offer(() => { ran.push('e'); return 0 }, 'hurry')
+        expect([ran.slice(-2), hurried]).toEqual([['d', 'e'], 1])
+        t.stop()
+    })
+    it('a slot is held for life; a gone one is reused; moving groups frees the old', () => {
+        const s = new Slots()
+        expect([s.take('k', 'a'), s.take('k', 'b'), s.take('k', 'c')]).toEqual([0, 1, 2])
+        s.keep_only(new Set(['a', 'c']))
+        expect(s.take('k', 'c')).toBe(2)
+        expect(s.take('k', 'd')).toBe(1)
+        expect(s.take('j', 'a')).toBe(0)
+        expect(s.take('k', 'e')).toBe(0)
+        expect(s.span('k')).toBe(3)
+    })
+})
+describe('cytoss_patch — tilted boxes and cables through the wall', () => {
+    it('a box turned 90° swaps its sides; its corners stay in the -1..1 frame', () => {
+        const t = tilted(100, 20, 90)
+        expect([t.bw, t.bh]).toEqual([20, 100])
+        for (const v of t.points.split(' ').map(Number)) expect(Math.abs(v)).toBeLessThanOrEqual(1.001)
+    })
+    it('a cable runs for a kind on both racks, each end inside its own pane', () => {
+        const r = (left: number, right: number) => ({ left, top: 0, right, bottom: 100 } as DOMRect)
+        patch_put('W', 'code', [{ kind: 'Ant', x: 50, y: 50 }, { kind: 'Egg', x: 60, y: 50 }, { kind: 'Far', x: 500, y: 50 }], r(0, 100))
+        patch_put('W', 'data', [{ kind: 'Ant', x: 150, y: 40 }, { kind: 'Far', x: 160, y: 40 }], r(100, 200))
+        expect(patch_cables().filter((c) => c.world === 'W').map((c) => c.kind)).toEqual(['Ant'])
+        patch_drop('W', 'data')
+        expect(patch_cables().filter((c) => c.world === 'W')).toEqual([])
+    })
+})

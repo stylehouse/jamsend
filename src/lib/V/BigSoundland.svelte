@@ -608,9 +608,15 @@
              the listen-only choice so the OPEN SHARE gate returns for anyone who wants their disk after all. -->
         <section class="scape-thin">
             <h1>🎧 listening only</h1>
+            <!-- A PHONE CANNOT OPEN A FOLDER (2026-11-25, a phone walk was offered one): say where sharing lives instead. -->
+            {#if typeof window !== 'undefined' && typeof (window as any).showDirectoryPicker === 'function'}
             <p>no music library yet — your sounds pool in this browser. Open a folder to keep a bigger
                 collection on your own disk, or paste a share link someone sent you.</p>
             <button class="thin-open" onclick={reopen_share}>open a folder</button>
+            {:else}
+            <p>no music library here — what you hear pools in this browser. To share your own music, 🔗 Link Device
+                (in the 🚪 Door) to a computer running Chrome.</p>
+            {/if}
         </section>
     {:else}
         <!-- the glass isn't drawing — show what the machine is doing so we can scan out what's wrong -->

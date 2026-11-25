@@ -1164,6 +1164,9 @@ Supervisor_log_where(w, cfg):
 //   and being late by a tick on a 300-second interval costs nothing.  The FETCH itself is what must
 //    never block the loop, and it does not — it is fired detached below and settles onto `.c`.
 Supervisor_log_tick(w):
+    // AN ARMED MUSIC TAB SENDS ITS CONSOLE HOME (2026-11-25) — LiesLies' Lies_drop_console; it needs &socklog and throttles
+    //  itself.  Ahead of the /log dormancy below: that is a different door (the health lines), and its 404 must not stop this.
+    if (this.top_House().c.humdinger && this.Lies_drop_console) this.Lies_drop_console(w)
     let cfg = w.o({ Logging: 1 })[0]
     if (!cfg || cfg.sc.dormant) return
     // PLAYER TABS ONLY.  A Book or a bare runner reporting would put a network call inside a fixture

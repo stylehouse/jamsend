@@ -533,7 +533,7 @@
     // the DOOR BEACON — the glass's DoorFace reads this (runtime .c, never snapped): the same
     //  landing state this panel holds privately, shared so the prioritised face can show it.
     $effect(() => {
-        if (H?.c) H.c.door = { iz: !!iz, landed: !!invite, from: invite?.friendly || invite?.prepub || '', note: joined || iz_err || '' }
+        if (H?.c) H.c.door = { iz: !!iz, landed: !!invite, from: invite?.friendly || invite?.prepub || '', note: joined || iz_err || '', named }
     })
     // strip_iz — drop the spent-or-complete invite token from the address bar (the human: "the
     //  Invite should be removed from the page location if spent or complete").  A single-use ?Iz
@@ -866,7 +866,8 @@
                     </button>
                 {/if}
             {:else if invite}
-                <span class="ip-title">📨 an invite from <b>{inviter}</b> — {invite.to}</span>
+                <!-- in the Butler's arrival card the heading above already says who and to what (2026-11-25: said twice) -->
+                {#if !arrival}<span class="ip-title">📨 an invite from <b>{inviter}</b> — {invite.to}</span>{/if}
                 {#if !named}
                     <!-- THE HINT IS ONE SHORT SENTENCE (the owner 2026-08-12: *"just say 'your
                          friends will see this name' under it"*).  What was here read *"what do

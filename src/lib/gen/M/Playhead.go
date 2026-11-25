@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Playhead(): string { return 'ab765aa0dc61ff5b~g1' },
+    Ghostmeta_Ghost_M_Playhead(): string { return '1d4f0f19f883230f~g1' },
 
 // Playhead.g — WHAT IS PLAYING: the pump (the detached, era-guarded listen loop that lays chunks on the AudioContext
 //  timeline and turns the dial at the end), the one-AudioDecoder-per-encode decoder, and the file road.  Which road a track takes
@@ -663,6 +663,15 @@ Radio_start_seq(radio, rec) {
     return this.Ra_rand(radio.c.w, room)
 
 },
+// Radio_hide_arm — A CLOSED TAB STILL SAYS HOW LONG IT LISTENED (2026-11-25: every stranger's tally read played:0, and every one
+//  left inside five minutes).  Once per radio: on `pagehide` the playing track is told ended.  Best effort — the frame is handed to
+//   the station as the page dies and may not get out, and a phone killed from the app switcher fires nothing.  Live tabs only.
+Radio_hide_arm(radio) {
+    if (radio.c.hide_armed || typeof window === 'undefined' || !this.top_House().c.humdinger) return
+    radio.c.hide_armed = 1
+    window.addEventListener('pagehide', () => { try { this.Radio_tell_ended(radio) } catch (er) {} })
+
+},
 // Radio_tell_ended — the track playing now has ended here: tell its source how long it really played (owner 2026-11-21:
 //  "the client [should] send actually-listened stats up").  Wall time since its open, so a pause counts; the source caps
 //   and judges it (Repli_tally).  Called where a track lets go (a play-through, a skip) BEFORE radio.c.rec is cleared, and by
@@ -679,6 +688,7 @@ Radio_tell_ended(radio, next) {
 Radio_open(radio, rec) {
     let w = radio.c.w
     this.Radio_tell_ended(radio, rec)
+    this.Radio_hide_arm(radio)
     this.Ra_term_stream_open(w, rec, {})
     radio.c.rec = rec
     radio.c.open_at = Date.now()

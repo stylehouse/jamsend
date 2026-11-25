@@ -9,7 +9,7 @@
         altitude?: number;
         fullscreen: boolean;
     } = $props();
-    let z = altitude * 1000
+    let z = $derived(altitude * 1000)   // reactive: the Butler rises over the splash once an invite lands
 </script>
 
 

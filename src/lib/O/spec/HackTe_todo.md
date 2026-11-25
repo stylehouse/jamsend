@@ -95,6 +95,88 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
         MANIFOLD (swirl: scale 1.028 + turn 0.011rad about the middle; wave: scale 1.022 with each 10px band slid along its own sine), at
          alpha .9 and a 0.6px blur; then this frame's cytoscape layer canvases laid in at .3.  The graph draws bright on top.  ≈ on the bar
           cycles swirl · wave · off.  Looks only — nothing kept.  Headless: a tunnel of gold frames behind the Ants abdomen.
+     - **Then the same day — the trail moved to DATA** (owner: *"that effect is quite lovely. but expensive, and pointless there as the code graph
+        doesn't change that much... I want it in a data-exploring graph... Stuffmush somehow stabilised, watching the past detail by twists in the
+         streaks coming from the thing... presented as a wave in motion?  I'd like to see the %Letters and all sprouting|vanishing, the cluster
+          painting itself out along time"* — *"I'd like another graph pane for data"*).  The trail is `src/lib/L/cytoss_trail.ts` (class Trail;
+           modes drift · swirl · wave · off), **off by default on the call graph**, **drift by default on data**: no zoom, the past slides
+            down-right while each 6px band twists on a sine whose phase travels — a vanished particle leaves a twisting streak.
+     - **`:pane data [Name]`** (LandPage.g, a `%Pane,doc:(data),data:<Name>`; kept in the session like `world`) → `src/lib/L/CytossWorld.svelte`:
+        every particle of w:<Name> a node (`src/lib/L/cytoss_world.ts`).  **Identity is what it IS** — `Letter:7`, not the object — so a letter
+         carried Office → Postie (a drop and a mint) GLIDES; twins take `#2`.  **Stillness is a slot** (class Slots): a top row holds the lowest
+          free slot in its kind's body for life, a child the lowest free slot on a sunflower spiral round its row — nothing reshuffles when
+           something else comes or goes.  No layout engine: positions are placed (preset), only what moved animates; a new one sprouts (grows,
+            white rim), a gone one shrinks and fades (the trail keeps its streak); re-fit only when it outgrows the pane.  Tap → the row's sc.
+             Headless: Post (Town, Office, Postie with its letter, 3 Houses, Dog) and Ants (✚24 ✕14 in 25s — Food fading, Scent slots holding).
+     - **Through the wall** (owner: *"it'd be nice if they could sense each other... the code graph knows what data is hooked up where, which
+        goes down to a patch panel… which leads 'through the wall' of this 2-up pane layout across to the data graph… code nodes rotate 30deg,
+         datatype nodes rotate -30deg, and a corresponding rack of them exists on the datagraph side"*).  `src/lib/L/cytoss_patch.ts`: each
+          side files its RACK's jack screen positions (patch_put, per world name) on every draw and twice a second; LandFace runs one SVG
+           cable per kind both racks hold (patch_cables: both fresh <2s, each end inside its pane), sagging, hue per kind (kind_hue, shared),
+            dashes flowing code → data.  Each rack faces the other pane (patch_other).  Tilt = `tilted(w,h,deg)`: a turned rectangle as a
+             cytoscape polygon (its bbox for the layout, its corners for the arrows); method inlays rotate their words +30° (the ⚑ tools stay
+              level).  Headless: Ants calls ⟷ Ants data, 4 cables (Colony, Queen, Ant, Paused).
+        ⚠ **cytoscape 3.33 bug**: a `shape: polygon` node whose border extends OUTSIDE its box crashes the bounds pass
+         (`updateBoundsFromMiter` reads `nodeShapes['polygon']` — undefined → "reading 'hasMiterBounds'") and the whole batch dies.  Keep
+          `'border-position': 'inside'` on every polygon node.
+     - **Rounded down the same evening** (owner: *"it's positioning them as if the panes were left-right but they are top-bottom, so the
+        cross-pane edges make a huge S-bend and everything's unreadable rotated! wind up the font size... the cross pane edges are way too
+         cpu-intense, we gotta turn them off. I think I was thinking of a long skinny space, this is a spastic tumbly puddle... turn off the glow
+          effect"*): **the cables are OFF** (`CABLES = false` in LandFace — the racks still file their jacks, cheaply, which is how each rack
+           knows where the other pane is); **the tilt is 0** (`TILT` in Cytoss; `tilted()` still draws any angle); **the trail is off by default
+            on both** and lost its blur (a canvas filter is its own full-pane pass); fonts up (method words 20px, counts 14, bodies 17–24, data
+             rows 13/9); **racks face the real direction** (`patch_facing`: up|down|left|right — a top-bottom 2-up puts the code's rack along its
+              bottom and the data's along its top, each jack over its own body); **both lie along the pane's long axis** (`wide()`: dagre LR in a
+               wide pane; the data bodies in ONE row); the code graph **re-lays when its shape or the data pane's direction changes**
+                (`relay_if_moved`, every 500ms and on resize).  Headless: arrange column → a strip of code over a strip of data.
+     - **The layout question** (owner: *"we can set node positions like that huh? which get left still and constrained to on layout? or is it every
+        node for themselves except those constraints like above|left|x-aligned etc?"*): both exist.  Today: dagre lays the code, then the rack is
+         PLACED after (fixed x, stacked y) — dagre takes no constraints.  **fcose** (loaded already, cyto_lazy) takes exactly the second kind:
+          `fixedNodeConstraint` (pin these at x,y), `alignmentConstraint` ({vertical: [[a,b,c]]} — x-aligned), `relativePlacementConstraint`
+           ({left:a, right:b, gap} / {top, bottom}) — every other node for itself.  cola has similar (gaps, alignment).  The data side uses no
+            engine at all (slots), which is why it stays still.
+     - **Next shape, owner's word: LAYERS AS SUBTRACTIONS** (*"it seems to need more structure to suspend this changing data gracefully... more
+        layers of cyto made of subtractions of the greater cyto"*).  Reading: ONE greater graph (code + racks + bodies + particles), and each
+         layer a cytoscape (or canvas) drawing a SUBSET of it, stacked: the still skeleton (abdomens, bodies, racks — laid once, constrained),
+          the slow layer (methods, counts), the fast layer (particles sprouting), the trail under all.  A change re-renders only its layer; the
+           skeleton is what holds the moving matter up.  Today's pieces are already that split by accident (dagre code / placed rack / slotted
+            particles / trail canvas) — owed: name it, one model, the layers as views of it (a Stuffica view per layer: the compartment idiom).
+             The owner also: *"we're always moving towards a higher level of cyto and presentation layer... I don't know if the past examples are
+              worth looking at now"* — Cyto/Cytui/Matstyle/Vyto are not the template; raid them later if at all.
+     - **The data graph became Stuffmush, inlaid** (owner: *"we need to compress that data a little more, as it's bouncing around
+        everywhere... what's the Cytoss pipeline look like now? any Seem at all? any code in a .g? ... is it layerable? see Cyto which has an
+         animation frame factory that its client can politely wait for or hurry along... I think we need to inlay Stuffmush everywhere, it's
+          not reading much like C** data yet"*).  Before: the code side rode a Seem (LandPage.g `Calls_woken` → the Stuffica view `graph`),
+           the data side rode NOTHING — a raw 300ms walk of w in the .svelte, one dot per particle.  Now CytossWorld is three layers, each a
+            subtraction of the one before: **world** (w:<Name>) → **view** (a Screen standing a deep, open-gated Seem `mush`, walked only when
+             the world stirred; `Stuffmush_tree` groups it — Stuffica.g, so the data layer IS .g now) → **glass** (one cytoscape node per top
+              group, sized to its inlaid card, in its Slot along the long axis; the rack on the facing side).  The card is
+               `src/lib/O/ui/MushLevel.svelte` — Stuffmush's level, factored out so Stuffmush and CytossWorld draw with ONE renderer; a click
+                in a card is an arrival on the view (open|pin), the card grows, the bodies after it slide.  ✚n/✕n flashes on a card whose rows
+                 changed.  **Taking turns**: `src/lib/L/cytoss_frames.ts` (class Turns) — a frame offered mid-slide waits politely (only the
+                  latest), a click hurries (jump running animations to their end, apply now); `idle()` for a fit|snapshot.  Gone: world_items,
+                   the per-particle sprout|glide, the sunflower orbit.  Headless: Post = 7 cards (Town, Office:sorting, Postie, House ×3 Ada Bo Cy…),
+                    Ants = 6 (Ant ×3 with its carrying spread, Food, Scent ×2…).  Owed: Cytoss (the code side) onto Turns; the jacks and the
+                     card colours from one hue (MushLevel's ground vs kind_hue differ); Stuffmush's openness kept in the session.
+     - **Ghosts, the potato, the shape across the wall** (owner, same evening: *"keep ghostly figures in the spaces where nodes were over time,
+        such that returning nodes reappear in the same space and a scrolling series of nodes would look like it was scrolling... not have the
+         MainKeys listed in a straight row, but a constellation whose shape can be reflected across the divide... a potato-like cluster of them
+          sits in the bottom of the codegraph, reflecting the blown-up and filled-in same-shape thing in the datagraph! ...the first /* should
+           be open"*).  `pack()` (cytoss_world.ts): bodies of any size round the middle — each where it was if it still fits (after trying a
+            15% step inward, so holes close slowly), else the nearest free place on a sunflower spiral from there, striding wider than tall
+             for a wide card.  A gone body is a **ghost** (dashed, faint, its kind said) for 30s, an obstacle to the packing, so a returner
+              lands in its own place.  The data side files its shape (`patch_shape`: one rect per kind, its biggest group's); Cytoss's
+               `rack()` draws the same constellation through `reflect()` — shrunk to ~80% of the code's width, ≤40% of its depth, MIRRORED
+                across the wall (the data's near edge is the rack's near edge), each jack its body's size (never smaller than its words);
+                 kinds the data doesn't show line up past it.  Re-placed, animated, when the shape moves; dagre isn't re-run.  Top rows that
+                  hold something open the first time they're seen (a shut after is kept).  The data-side jack row is gone — its bodies are
+                   the jacks.  Headless: Ants and Post, arrange column.
+        **For the students** (owner: *"I think I'm going to be taking uni students into most of these problems"*) — the open problems, each
+         small enough to hand over: ghosts at ROW level (inside a card: Stuffica's `%TheALimbo,keep` already holds a gone point n walks —
+          draw it); a scrolling series reading as scrolling (a procession: slots that advance rather than refill); the potato's stability
+           under growth (a growing body pushes neighbours by spiral today — a real overlap-removal, or fcose with the old positions fixed);
+            the mirror's fidelity (a jack forced up to its words' width breaks the shape — scale the words instead, or a label outside);
+             layers as subtractions (below); the trail's real delay and manifolds (Owed i–ii).
      **Owed**: (i) **real delay** — a ring of past frames (createImageBitmap every ~1s) blended at their ages, so the "monitor" lags rather than
        only smears; (ii) **shapely manifolds** — a displacement field (WebGL, or a mesh of drawImage tiles) that pulls history ALONG the
         call flows (out of busy edges) or away from the abdomens, not one affine for the whole screen; (iii) **several systems at once** —

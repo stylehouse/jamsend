@@ -8,6 +8,8 @@
     import LandFind from "./LandFind.svelte"
     import Cytoss from "./Cytoss.svelte"
     import LandWorld from "./LandWorld.svelte"
+    import CytossWorld from "./CytossWorld.svelte"
+    import { patch_cables, kind_hue, type Cable } from "./cytoss_patch"
     import LandJourney from "./LandJourney.svelte"
     import LandMember from "./LandMember.svelte"
     import LandGlyph from "./LandGlyph.svelte"
@@ -57,11 +59,11 @@
             }
             const panes = (w?.o({ Pane: 1 }) ?? []).map((r: any) => {
                 const n = String(r.sc.Pane), code = !!r.sc.code
-                const b = !code && r.sc.find == null && !r.sc.calls && !r.sc.world && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
+                const b = !code && r.sc.find == null && !r.sc.calls && !r.sc.world && !r.sc.data && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
                 return { n, doc: String(r.sc.doc), code, moved: built[String(r.sc.doc)] ?? '', line: Number(r.sc.line) || 1, at: r.sc.at ? String(r.sc.at) : '',
                     text: String(r.c.text ?? ''), see: r.sc.see ? (r.c.see ?? null) : null,
                     find: r.sc.find != null ? String(r.sc.find) : null, calls: r.sc.calls ? String(r.sc.calls) : null,
-                    graph: r.sc.calls ? graph_rows(r) : null, world: r.sc.world ? String(r.sc.world) : '', kinds: r.o({ Kind: 1 }).map((x: any) => String(x.sc.Kind)), within: r.sc.in ? String(r.sc.in) : '', all: !!r.sc.all,
+                    graph: r.sc.calls ? graph_rows(r) : null, world: r.sc.world ? String(r.sc.world) : '', data: r.sc.data ? String(r.sc.data) : '', kinds: r.o({ Kind: 1 }).map((x: any) => String(x.sc.Kind)), within: r.sc.in ? String(r.sc.in) : '', all: !!r.sc.all,
                     play: r.o({ Play: 1 })[0] ? { name: String(r.o({ Play: 1 })[0].sc.Play), paused: !!r.o({ Play: 1 })[0].sc.paused } : null, focus: new Set<string>(r.o({ Focus: 1 }).map((x: any) => String(x.sc.Focus))), chain: b?.chain ?? [], error: b?.error ?? (!code && !lw ? 'no A:Lagoon standing yet' : ''), lit: lit(n) }
             })
             const layout = String(w?.o({ Layout: 1 })[0]?.sc.Layout ?? 'grid')
@@ -110,9 +112,28 @@
         }
         busy = false
     }
+    // THROUGH THE WALL (cytoss_patch): a calls pane's rack and a data pane's rack on the same world, joined by one cable per kind — read
+    //  from where each side last said its jacks are, ~15 times a second; nothing to draw, nothing redrawn
+    //  ⚠ OFF (owner 2026-11-25: "the cross pane edges are way too cpu-intense, we gotta turn them off") — the racks still file their jacks
+    //   (cheap, and how each rack knows which way the other pane lies); flip CABLES to draw them again
+    const CABLES = false
+    let cables: Cable[] = $state([])
+    $effect(() => {
+        if (!CABLES) return
+        let raf = 0, last = 0
+        const loop = (t: number) => {
+            raf = requestAnimationFrame(loop)
+            if (t - last < 66) return
+            last = t
+            const c = patch_cables()
+            if (c.length || cables.length) cables = c
+        }
+        raf = requestAnimationFrame(loop)
+        return () => cancelAnimationFrame(raf)
+    })
     // the journey's latest thing, live: what each pane holds now, the kinds lit — and the tap's busiest call on this tab
     let journey_now = $derived(view.panes.map((p) => p.play ? `▶ ${p.play.name}${p.play.paused ? ' ⏸' : ''}${p.kinds.length ? ' ✦' + p.kinds.join(' ✦') : ''}`
-        : p.calls ? `calls ${p.calls}` : p.world ? `🌍 ${p.world}` : p.find != null ? `🔎 ${p.find}` : `${p.doc.replace(/^.*\//, '')}:${p.line}${p.see ? ' 👁' : ''}`))
+        : p.calls ? `calls ${p.calls}` : p.world ? `🌍 ${p.world}` : p.data ? `≈ ${p.data}` : p.find != null ? `🔎 ${p.find}` : `${p.doc.replace(/^.*\//, '')}:${p.line}${p.see ? ' 👁' : ''}`))
     let journey_busiest = $derived.by(() => {
         void look.v
         const T = untrack(() => (H as any)?.top_House?.()?.c?.electrode)
@@ -320,7 +341,7 @@
         { k: 'look', title: '👁 look', tip: 'how the panes show the code', qs: [
             { q: ':pane see all', tip: 'every code pane says what each line does' }, { q: ':pane see all off', tip: 'plain code again' },
             { q: ':pane calls', tip: 'a creation’s calls as a graph — arrows thicken as they run' },
-            { q: ':pane world', tip: 'a creation’s world beside its code — tap a kind and the code lights every line naming it' }, { q: ':pane arrange grid' }, { q: ':pane arrange row' }, { q: ':pane arrange column' }, { q: ':pane close all' }] },
+            { q: ':pane world', tip: 'a creation’s world beside its code — tap a kind and the code lights every line naming it' }, { q: ':pane data', tip: 'the data graph — every particle of a world a node, sprouting and vanishing, its past streaming away behind' }, { q: ':pane arrange grid' }, { q: ':pane arrange row' }, { q: ':pane arrange column' }, { q: ':pane close all' }] },
         { k: 'catch', title: '⚑ catch & count', tip: 'watch the code run: count every call, catch the ones you care about', qs: [
             { q: ':electrode arm', tip: 'start counting — the lines that run glow gold' }, { q: ':electrode top', tip: 'the busiest calls so far' },
             { q: ':electrode reset', tip: 'zero the counts' }, { q: ':electrode disarm', tip: 'stop counting' },
@@ -358,6 +379,16 @@
 
 <div class="land">
     <!-- THE JOURNEY — fixed at the top left, over whatever else is here: the steps applied, the breadcrumb back to ◉ safe, the latest thing -->
+    {#if cables.length}
+        <svg class="patch" aria-hidden="true">
+            {#each cables as c (c.world + ':' + c.kind)}
+                {@const dx = Math.max(60, Math.abs(c.b.x - c.a.x) / 2) * (c.b.x >= c.a.x ? 1 : -1)}
+                {@const sag = 30 + Math.abs(c.b.x - c.a.x) / 12}
+                <path class="cable" d="M{c.a.x},{c.a.y} C{c.a.x + dx},{c.a.y + sag} {c.b.x - dx},{c.b.y + sag} {c.b.x},{c.b.y}" stroke="hsl({kind_hue(c.kind)},70%,62%)" />
+                <circle cx={c.a.x} cy={c.a.y} r="3.5" fill="hsl({kind_hue(c.kind)},80%,75%)" /><circle cx={c.b.x} cy={c.b.y} r="3.5" fill="hsl({kind_hue(c.kind)},80%,75%)" />
+            {/each}
+        </svg>
+    {/if}
     <LandJourney steps={view.steps} now={journey_now} busiest={journey_busiest} onrun={(q) => run(q)} onpick={(q) => { line = q }} />
     {#if view.starting}<div class="starting" title="the page is still standing up — this goes when it is ready"><span class="spin">◐</span> {view.starting}…</div>{/if}
     <header>
@@ -443,7 +474,7 @@
                 <div class="cell play" title="creations under Ghost/Play — each runs HERE, in this tab, while a pane shows it"><b>▶ play</b>
                     {#each plays as n}<button type="button" class="q" disabled={busy} title="play {n} here — it opens seeing, the tap armed" onclick={() => { line = ':pane play ' + n; run(line) }}>{n}</button>{/each}</div>
             {/if}
-            {#each CELLS.map((c) => c.k !== 'look' ? c : { ...c, qs: c.qs.map((x) => x.q === ':pane calls' || x.q === ':pane world' ? { ...x, q: x.q + ' ' + (own[0]?.name ?? 'Ants') } : x) }) as c (c.k)}
+            {#each CELLS.map((c) => c.k !== 'look' ? c : { ...c, qs: c.qs.map((x) => x.q === ':pane calls' || x.q === ':pane world' || x.q === ':pane data' ? { ...x, q: x.q + ' ' + (own[0]?.name ?? 'Ants') } : x) }) as c (c.k)}
                 {#if c.hood}
                     <details class="cell hood"><summary title={c.tip}><b>{c.title}</b></summary>
                         {#each c.qs as x}<button type="button" class="q" disabled={busy} title={x.tip ?? ''} onclick={() => { line = x.q; run(x.q) }}>{x.q}</button>{/each}</details>
@@ -499,6 +530,8 @@
             {#each view.panes as p (p.n)}
                 {#if p.calls}
                     <Cytoss n={p.n} doc={p.calls} graph={p.graph} onpick={(m) => run(`:pane open ${m} --reuse --code`)} onverb={(q) => { line = q; run(q) }} onclose={() => run(`:pane close ${p.n}`)} />
+                {:else if p.data}
+                    <CytossWorld H={M} n={p.n} name={p.data} world={() => M?.o?.({ A: p.data })[0]?.o?.({ w: p.data })[0] ?? null} onclose={() => run(`:pane close ${p.n}`)} />
                 {:else if p.world}
                     <LandWorld n={p.n} name={p.world} {M} census={() => world_of(p.world)} kinds={view.panes.find((x) => x.play?.name === p.world)?.kinds ?? []}
                         onkind={(k) => run(`:pane kind ${k}`)} onclose={() => run(`:pane close ${p.n}`)} />
@@ -560,6 +593,8 @@
     .drawer a { color: #8fd3b0 }
     small { opacity: .65 }
     section { margin: 8px 0 }
+    .patch { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30 }
+    .cable { fill: none; stroke-width: 2.5; opacity: .8 }
     .starting { position: sticky; top: 0; z-index: 5; margin: -2px 0 6px; padding: 4px 10px; border-radius: 6px; background: #1d3a2c; color: #d8f5e4; font: 13px ui-monospace, monospace;
         box-shadow: 0 2px 8px #0008 }
     .spin { display: inline-block; animation: spin 0.9s linear infinite }
