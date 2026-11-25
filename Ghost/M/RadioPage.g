@@ -460,6 +460,7 @@ Sound_woken(w, synapse, pulse):
 //        %Focus,cell:Link             ← the main cell, when it isn't the Radio
 //        %Link,face:Link              ← the device-link ceremony's cell — cast while focused, or while a link is in flight
 //        %PierView,face:PierView,of:<pub>   ← a friend's cell, re-pointed per open — cast while focused
+//        %Plug,face:Plug              ← the folders this browser holds handles to (PlugFace) — cast while focused
 
 Page_w():
     return this.top_House().o({ A: 'Radio' })[0]?.o({ w: 'Radio' })[0] ?? null
@@ -522,6 +523,25 @@ Page_pier_open(pub):
         pv.bump()
     }
     return this.Page_focus('PierView')
+
+// the Door's 🔌: the folders this browser can reach (owner 2026-11-25), a cell that folds when you leave it
+Page_plug_open():
+    let w = this.Page_w()
+    if (!w) return 0
+    let plug = w.o({ Plug: 1 })[0]
+    if (!plug) {
+        plug = w.i({ Plug: 1, face: 'Plug' })
+        plug.c.up = w
+    }
+    return this.Page_focus('Plug')
+
+Page_plug_close():
+    let w = this.Page_w()
+    if (!w) return 0
+    this.Page_focus('Door')
+    let plug = w.o({ Plug: 1 })[0]
+    if (plug) w.drop(plug)
+    return 1
 
 Page_pier_close():
     let w = this.Page_w()
@@ -617,6 +637,7 @@ Page_cast():
     try { linking = this.Swarm_link_active ? this.Swarm_link_active(w) : 0 } catch (er) {}
     if (f === 'Link' || linking) add(w.o({ Link: 1 })[0])
     if (f === 'PierView') add(w.o({ PierView: 1 })[0])
+    if (f === 'Plug') add(w.o({ Plug: 1 })[0])
     // what landed (HaulFace, the %Hauls bag) — no minicell of its own any more; the Yay cell links it, and naming it brings it in
     if (f === 'Hauls') add(w.o({ Hauls: 1 })[0])
     return out

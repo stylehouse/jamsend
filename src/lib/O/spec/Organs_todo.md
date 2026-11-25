@@ -115,6 +115,10 @@
     others pair by pair (BootGate for a link ceremony, the Butler for a device link, …), so a new ask must learn every old one.
 - **Owed before `/` points at /Radio:** /Radio (Otro) mounts only BootGate and ArriveSplash: no Butler (so no invite
    arrival, no name, no climb), no screen decision, no share hold.  Invites still land on `/` (BigSoundland), which has all of it.
+- **The folder ask vs the identity arrest** (2026-11-25): a Dexie miss (IndexedDB answering late) with the share still behind
+   OPEN SHARE used to arrest into the 🪪 Cluster identity hatch after 5s.  `Clustation_ensure_identity` now holds while the folder
+    is asked (`disk_gated`, or `fsa_expired`: a remembered handle whose grant lapsed, named on the splash).  The 🔌 Plug cell
+     (Door → `PlugFace`) lists every Dexie `Handle` row: re-open, switch, forget.  Unverified live.
 - **Owed (owner 2026-11-20):** knowing there is no folder (a phone) should never hold the load back, and should quiet the asks
    that only a folder can answer.  The phone's first-boot bar now mentions SoundPooling.
 

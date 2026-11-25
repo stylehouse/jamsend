@@ -1,6 +1,6 @@
 Credulation,of_Book:VytoSketch
-  run=0,at=1794388397.065,ok,ok_pct,mode:check
-    TheACode:Ground/Core,dige:2682d56be9e219ea
+  run=0,at=1795564579.68,ok,ok_pct,mode:check
+    TheACode:Ground/Core,dige:849da145adea639e
     TheACode:Ground/Glass,dige:e323f92d62cd7e52
     TheACode:Ground/GlassTesting,dige:cae3261c06349b6a
     uses:Ghost_V_Voro,dige:e0323dccaf9924f8~g1
@@ -8,6 +8,6 @@ Credulation,of_Book:VytoSketch
     uses:Ghost_V_VytoTesting,dige:63d8fa84ff5d490e~g1
     uses:Ghost_Story_VoroTesting,dige:ba7f8d826ff81866~g1
     uses:Ghost_O_Supervisor,dige:1321f637bc8c032f~g1
-    uses:Ghost_A_Theory,dige:bc1f5fad74703498~g1
+    uses:Ghost_A_Theory,dige:9b960d3c45f828f9~g1
     uses:Ghost_A_Stuffica,dige:a6371235df378ec7~g1
-    uses:Ghost_A_Ground,dige:470a1c17b0c9fb46~g1
+    uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1

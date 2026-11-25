@@ -143,6 +143,11 @@
     //         wire itself stays silent — no hello signs with a wrong/missing key) and pops the IdHatch
     //          so a human explicitly resolves it — paste the real key, or Generate a new identity.
     async Clustation_ensure_identity(this: House, H?: House): Promise<boolean> {
+        // A FOLDER BEING ASKED FOR IS STILL COMING (2026-11-25, the owner's tab: IndexedDB answered 17s late, so the key
+        //  missed, the share sat behind OPEN SHARE, and 5s later this arrested into the 🪪 Cluster identity hatch — "set up
+        //   cluster trust" over a listener's boot).  While the share is solicited (disk_gated, or a remembered handle
+        //    awaiting re-grant: fsa_expired) and not declined, the disk seed below is only waiting for a tap, so hold.
+        const folder_asked = (top: any) => { const c: any = top?.c ?? {}; return !!(c.disk_gated || c.fsa_expired) && !c.listen_only }
         H = (H ?? this) as House
         let param = boot_param('I')
         if (!param) return true                       // no identity layer requested — done
@@ -171,7 +176,7 @@
             const nav = typeof (H as any).Crate_nav === 'function' ? (H as any).Crate_nav() : null
             if (!nav || typeof (H as any).Swarm_account_list !== 'function') {
                 const t0 = (topS.c as any).identity_seed_since ??= Date.now()
-                if (Date.now() - t0 < 5000) return false
+                if (Date.now() - t0 < 5000 || folder_asked(topS)) return false
             } else if (!(topS.c as any).identity_short_tried) {
                 ;(topS.c as any).identity_short_tried = 1
                 const all: string[] = (nav as any).atime_async ? [] : await (H as any).Swarm_account_list(nav, '')
@@ -275,8 +280,9 @@
             const nav = (H as any).Crate_nav()
             if (!nav) {
                 // disk not up yet — hold the arrest open for a beat, then fall through to it.
+                //  …or for as long as the folder is being ASKED for (folder_asked): the key is on that disk.
                 const t0 = (topH.c as any).identity_seed_since ??= Date.now()
-                if (Date.now() - t0 < SEED_WAIT_MS) return false
+                if (Date.now() - t0 < SEED_WAIT_MS || folder_asked(topH)) return false
             } else if ((nav as any).atime_async) {
                 ;(topH.c as any).identity_seed_tried = 1
                 console.warn(`🪪 identity disk-seed skipped — nav is REMOTE; ${APP_DATA_DIR} never crosses the wire.`)
@@ -687,6 +693,9 @@
             //  on the next bump rather than latching this identity un-mirrored for the whole session.
             delete (top.c as any).account_mirror_mark
             console.warn(`🪪 account mirror failed — ${String(er).slice(0, 120)}`)
+            // A REFUSED WRITE IS A LAPSED GRANT (owner 2026-11-25: "NotAllowedError … it didn't bother asking for an FSA").  Housing's
+            //  Wormhole tick re-checks the handle's permission and, if it is gone, raises the OPEN SHARE bar naming the folder.
+            if (/NotAllowed/.test(String((er as any)?.name || er))) (top.c as any).fsa_lapsed = 1
             return false
         }
     },

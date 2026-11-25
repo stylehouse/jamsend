@@ -49,7 +49,12 @@
 
 <div class="iq" class:iq-bare={bare}>
     {#if url}
-        <div class="iq-qr"><QrCode value={url} {size} padding={pad} background={bg} color={ink} /></div>
+        <!-- A QR THAT THROWS COSTS ONLY THE QR (2026-11-25: one tab's svelte-qrcode bundle threw inside its mount and took the whole
+             Door cell down to its label).  The link below still copies. -->
+        <svelte:boundary onerror={(e) => console.warn('🔳 InviteQR: the QR would not draw —', e)}>
+            <div class="iq-qr"><QrCode value={url} {size} padding={pad} background={bg} color={ink} /></div>
+            {#snippet failed()}<p class="iq-empty">the QR would not draw here — copy the link instead</p>{/snippet}
+        </svelte:boundary>
         {#if caption}<p class="iq-cap">{caption}</p>{/if}
         <button class="iq-link" title="copy the invite link" onclick={copy}>
             {copied ? '✓ copied' : 'copy link'}

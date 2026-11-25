@@ -105,7 +105,7 @@ describe('see_caught — a catch pinned to its def line', () => {
     })
 })
 
-import { calls_graph, call_stems, OUTSIDE } from '../src/lib/L/land_calls'
+import { calls_graph, call_stems, call_segments, calls_touches, OUTSIDE } from '../src/lib/L/land_calls'
 describe('calls_graph — declared and measured on one graph', () => {
     const rows = [
         { def: 1, method: 'Pond', line: '3' },
@@ -175,5 +175,31 @@ describe('kind_lines — the lines that name a kind of particle', () => {
         expect(kind_lines(text, ['Ant'])).toEqual({ 2: 'Ant', 3: 'Ant', 7: 'Ant' })
         expect(kind_lines(text, ['Queen', 'Egg'])).toEqual({ 4: 'Queen', 5: 'Egg' })
         expect(kind_lines(text, [])).toEqual({})
+    })
+})
+
+describe('Cytoss — abdomens and the body\'s matter', () => {
+    it('a stem is an abdomen; a next word two methods share is a segment; the rest is the leaf', () => {
+        const ids = ['Land', 'Land_journey', 'Land_journey_mint', 'Land_journey_back', 'Land_say', 'e_Land_grounded', 'helper']
+        const seg = call_segments(call_stems(ids, 'Ghost/L/LandPage.g'))
+        expect(seg.get('Land_journey_mint')).toEqual({ abdomen: 'Land', segment: 'journey', leaf: 'mint' })
+        expect(seg.get('Land_journey')).toEqual({ abdomen: 'Land', segment: 'journey', leaf: 'journey' })
+        expect(seg.get('Land_say')).toEqual({ abdomen: 'Land', segment: '', leaf: 'say' })
+        expect(seg.get('Land')).toEqual({ abdomen: 'Land', segment: '', leaf: 'think' })
+        expect(seg.get('e_Land_grounded')).toEqual({ abdomen: 'Land', segment: '', leaf: 'grounded' })
+        expect(seg.get('helper')).toEqual({ abdomen: '', segment: '', leaf: 'helper' })
+    })
+    it('a method that makes or asks after a kind touches it — a maker said once, unknown methods left out', () => {
+        const rows = [
+            { mint: 1, mainkey: 'Ant', via: 'Ants_born' },
+            { probe: 1, mainkey: 'Scent', via: 'Ants_turn' },
+            { probe: 1, mainkey: 'Ant', via: 'Ants_born' },
+            { mint: 1, mainkey: 'Egg', via: 'elsewhere' },
+            { call: 1, method: 'x', via: 'Ants_turn' },
+        ]
+        expect(calls_touches(rows, ['Ants_born', 'Ants_turn'])).toEqual([
+            { from: 'Ants_born', to: 'Ant', how: 'mint' },
+            { from: 'Ants_turn', to: 'Scent', how: 'probe' },
+        ])
     })
 })

@@ -697,6 +697,9 @@
                     {#if face.prepub && !naming}<button class="df-edit" onclick={name_open} title="name yourself — friends see this">✎</button>{/if}
                     <!-- the prepub: one day the identity switcher (owner 2026-10-14), a plain tag for now -->
                     {#if face.prepub}<span class="df-pub" title="your identity · {face.prepub}">{String(face.prepub).slice(0, 8)}</span>{/if}
+                    <!-- THE PLUG (owner 2026-11-25: "up on the name+prepub line") — the folders this browser holds, in a cell of their own -->
+                    <button class="df-edit" onclick={() => page_nav(H, 'plug_open')}
+                        title="🔌 Plug — the folders this browser can reach: re-open an expired one, switch, or forget it">🔌</button>
                     {#if face.instance && (face.instance.role !== 'Captain' || face.family.length || cave_piers.length)}<span class="df-role"> · {face.instance.role}{#if face.instance.name && face.instance.name !== face.name} {face.instance.name}{/if}</span>{/if}
                     {#if face.magnet.show && face.instance?.prepub && face.magnet.can.includes(face.instance.prepub)}
                         <button class="df-mag" class:on={face.magnet.at === face.instance.prepub} onclick={() => magnet_to(face.instance.prepub)}
@@ -737,8 +740,9 @@
                         </button>
                     {/if}
                 {/if}
+
             </div>
-            <div class="df-ourrow"><button class="df-linkdev" onclick={log_send} disabled={log_sent === 'sending…'}
+            <div class="df-ourrow"><button class="df-linkdev df-bg" onclick={log_send} disabled={log_sent === 'sending…'}
                 title="send this tab's console log to the server, for whoever is helping you">📤 send log</button>{#if log_sent}<span class="df-note">{log_sent}</span>{/if}</div>
             <!-- NO FOLDER HERE (owner 2026-11-19: the warning "should be inside YOU") — said beside the Link Device that answers it -->
             {#if no_fsa}<div class="df-note">⚠ this browser can’t open a music folder — to share your own music, 🔗 Link Device to a computer running Chrome</div>{/if}
@@ -936,6 +940,9 @@
     }
     .df-linkdev:hover { color: #d9a9ef; }
     .df-linkdev.live { color: #e8d7f5; font-size: 11px; }
+    /* BACKGROUNDY (owner 2026-11-25): send log is for whoever is helping you, not a thing to do — faint until hovered */
+    .df-bg { font-size: 8px; opacity: .35; }
+    .df-bg:hover { opacity: 1; }
     .df-linkdev-chip {
         display: inline-block; padding: 1px 7px; border-radius: 999px;
         border: 1px solid #b48fc9; background: rgba(180, 143, 201, 0.18); font-weight: 600;

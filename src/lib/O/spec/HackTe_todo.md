@@ -72,6 +72,36 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
      **The catch is a stub** (owner: *"isn't too interesting to me... a stub of a much more high-fidelity feature coming soon once we figure out
       how to lay out endlessly complex expanding foam"*).  A creation's methods are reached from the page's think, so "called by outside the
        tap — it held A:Volcano" is all a catch can say of them today.
+0b. **CYTOSS — the cytoscape appliance (owner 2026-11-25: *"this new cyto appliance… Cytoss? while Cyto still exists, then we could rename
+     later… makes a compound node out of the Post_* etc stemming of methods... then we should see systems as abdomins!  I'm thinking the data's
+      current state needs dumped into Cytoss as well, then perhaps we could snapshot that canvas, and blend past versions of itself into the
+       background, so it looks like it's a video looking at its own monitor with some delay over time... then we'd just need to have some warp
+        manifolds pulling history away in shapely ways around the gleaming central graph of now..."*).**  ✓ BUILT the same day, headless-seen:
+     - **The name**: `src/lib/L/Cytoss.svelte` — `git mv` of LandCalls.svelte (the calls pane is its first use).  Cyto (Cyto.svelte/Cytui) is
+        untouched; one of them takes the other's name later.
+     - **Abdomens** (`land_calls.ts call_segments`, tested in LandSee.spec): a stem's methods sit in one compound `abd:<stem>` (labelled 🐜 Ants);
+        a next word ≥2 of them share is a segment `seg:<stem>_<word>` inside it (LandPage.g: Land › journey, session, slice, calls, play…);
+         a node says only its leaf.  dagre lays compounds (cytoscape-dagre `compound: true`; it can't route edges ON a compound — ours join
+          leaves only).
+     - **The data's current state**: the calls compartment's reading carries two more strings — `touches` (`calls_touches`: Atlas %Map mint|probe
+        rows by their `via`) and `matter` (`Land_calls_matter`: the doc's w:<basename> counted by first key) — and `Calls_woken` makes
+         `%Touch:<method>,to,how` and `%Matter:<Kind>,n` rows beside %Method/%Flow; the Stuffica view lists all four.  Drawn as "🌍 the world,
+          now": a circle per kind, sized by √(n/most), ×0 dashed (a kind never leaves once seen, so the shape holds while counts breathe);
+           green → makes it, blue ⋯● asks after it.  ⚠ matter is found by the doc's BASENAME: Ghost/Play/Ants.g → w:Ants ✓, but
+            Ghost/L/LandPage.g → no w:LandPage (its world is w:Land) — only the declared touches show there.  Owed: the doc→world map.
+     - **The layout** (`lay()`): dagre on the code only, then the kinds dealt into a grid beneath it, as wide as the code; fit; minZoom 0.05
+        (a 45-method doc needs < 0.2 to fit); a ResizeObserver re-measures when the pane settles.  Inlays hide below zoom 0.3 (LandPage.g).
+     - **The past, pulled away**: a `<canvas class="trail">` under the graph.  Every 90ms: the history is drawn back into itself through the
+        MANIFOLD (swirl: scale 1.028 + turn 0.011rad about the middle; wave: scale 1.022 with each 10px band slid along its own sine), at
+         alpha .9 and a 0.6px blur; then this frame's cytoscape layer canvases laid in at .3.  The graph draws bright on top.  ≈ on the bar
+          cycles swirl · wave · off.  Looks only — nothing kept.  Headless: a tunnel of gold frames behind the Ants abdomen.
+     **Owed**: (i) **real delay** — a ring of past frames (createImageBitmap every ~1s) blended at their ages, so the "monitor" lags rather than
+       only smears; (ii) **shapely manifolds** — a displacement field (WebGL, or a mesh of drawImage tiles) that pulls history ALONG the
+        call flows (out of busy edges) or away from the abdomens, not one affine for the whole screen; (iii) **several systems at once** —
+         `:pane calls a b c` so Post, Land, Electrode lie as abdomens side by side, cross-doc calls between them; (iv) the doc→world map
+          for matter (above); (v) a kind opened into its rows (the expanding foam — Stuffmush seated in the world body); (vi) the trail
+           canvas costs a full-pane drawImage ×(1 + layers) per tick per pane — measure with three calls panes before making it default-on
+            everywhere.
 1. **Resume as C, not verbs.**  (The journey half is C now — item 0; the screen half is still verbs.)  Today `Land_session_of` keeps the screen as verb lines in `top.stashed.land` and replays them.  Owner:
     *"knowing the ultimate or most relevant subset of a Waft (attention spans) and resuming that, as C structures defining the project state,
      rather than these command-line-syntax as these verbs are (eventually)"* — the session as an attention span: a Waft subset (What › Doc ›
@@ -160,7 +190,7 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
     thing, with arrows"; then "in the image of Stuff and Seem … Stuffica … an explicit frequency that it dumps state from the in-tab-runner into
      itself").  The in-tab runner DUMPS into the pane's own rows at the row's explicit `every` (LandPage.g `Land_calls_dump` + its pump):
       `%Pane,calls:<doc>,every,dumps` › `%Method:<name>,ran,kind` › `%Flow,of:<callee>,n,declared,later` (Electrode's reduce shape), writing only
-       what moved and committing the page once; `LandCalls.svelte` draws ONLY those rows, per commit — a fresh cytoscape (dagre, caller above
+       what moved and committing the page once; `Cytoss.svelte` (was LandCalls) draws ONLY those rows, per commit — a fresh cytoscape (dagre, caller above
         callee), none of Cyto's machinery.  Declared (Atlas: defs, calls, elvisto → its e_ handler, dashed "later") + measured (the tally;
          a caller the tap can't see is "⟵ outside") on one graph (`land_calls.ts`, gated in LandSee.spec.ts).  A moved arrow flashes; a node
           tapped opens in the code.  Seen: Ants 146 ← outside → Ants_step 55 → Ants_turn 400 → follow 207 / wander 91 / home 102; e_Ants_fed ◆ 98;
@@ -170,7 +200,7 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
       the compartment's `%Every,ms` — the explicit frequency — or its `%Wake`) reads Atlas + the tally and TAPES it (`TheA_io` → `%TheAIO:tally` ›
        `%TheAHeard`, three strings: ran · flows · kinds) only when it changed, knocking the House; the run loop moves the compartment; the MOVE
         (`Calls_woken`, sync, its own rows only) rebuilds `%Method:<name>,ran,kind` + `%Flow:<caller>,to,n,declared,later` and the next `%Wake`;
-         `TheA_edge` walks the Stuffica view (`%TheAView:graph`, kinds Method+Flow) and commits it if what it shows changed; LandCalls draws
+         `TheA_edge` walks the Stuffica view (`%TheAView:graph`, kinds Method+Flow) and commits it if what it shows changed; Cytoss draws
           `Stuffica_points` only.  The bar: "⟳ read every 1s · 30 readings · 30 commits" — a quiet or paused program tapes nothing and commits
            nothing.  Not deep, on purpose: a deep Seem over its own compartment walks the points it's making (Theory TheA_seem_source, the 10-25
             freeze), so a Flow sits beside its Method.  `:pane play` opens the graph beside the code.  Seen headless: 30 readings in 30s at 1s.

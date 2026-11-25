@@ -23,6 +23,7 @@ import LinkFace from './ui/LinkFace.svelte'
 import WikipediaFace from './ui/WikipediaFace.svelte'
 import YayFace from './ui/YayFace.svelte'
 import PierViewFace from './ui/PierViewFace.svelte'
+import PlugFace from './ui/PlugFace.svelte'
 
 export const GLASS_KINDS: Record<string, any> = {
     Radio: RadioFace,     // the continuous listen — play/pause/skip, now-playing
@@ -34,6 +35,7 @@ export const GLASS_KINDS: Record<string, any> = {
     Supervisor: SupervisorFace, // the ONE sanity cell — quiet when healthy, loud with the worst thing when not
     Door: DoorFace,       // who am I + who's with me — identity, landings, pulse liveness
     Link: LinkFace,       // the device-link ceremony (copy this account to a Cave) — its own takeover cell
+    Plug: PlugFace,       // THE FOLDERS this browser holds handles to — music share, creds, the Pile's; re-open / forget
     PierView: PierViewFace, // ONE FRIEND — opened from their Door dot: ☆ star · a note · ⊘ ban; gone when you leave it
     Riffle: RiffleFace,   // rifle a collection — the deck: crates, folders, deal/sweep
     Riff: RiffFace,       // one dealt card — a track (▶ tunes) or a folder (open descends)

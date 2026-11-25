@@ -4,7 +4,7 @@
  rulings behind it are in `Wordland_todo.md` §0 ("ANSWERED", "THE WEAVE", and the 2026-11-20/22 hacker-room-ladder entries).  The
   code: `Ghost/L/LandPage.g` (the think, and every `pane`/`slice`/`ask` verb), `src/lib/L/LandFace.svelte` (the page, the hole, the
    cells).  Four kinds of pane: `LandMember.svelte` (a doc as its objects), `LandPane.svelte` (a doc as CodeMirror — plain, seeing,
-    or playing), `LandFind.svelte` (a search), `LandCalls.svelte` (a call graph) — behind the last two, two pure readers,
+    or playing), `LandFind.svelte` (a search), `Cytoss.svelte` (a call graph — systems as abdomens, the world beside, its past pulled away behind) — behind the last two, two pure readers,
      `src/lib/L/land_see.ts` and `src/lib/L/land_calls.ts`.  The creations you can play live under `Ghost/Play/` (`Ants.g`,
       `Garden.g`, `Pond.g`).
 
@@ -221,7 +221,7 @@ A:Land  %TheAAttend:run
     %TheAIO:tally → %TheAHeard   ← each reading taken, as three plain strings (ran, flows, kinds)
     %Method:<name>,ran,kind      ← what the last reading's MOVE made of it
     %Flow:<caller>,to,n,declared,later
-    %TheAView:graph              ← the Stuffica view LandCalls actually draws
+    %TheAView:graph              ← the Stuffica view Cytoss actually draws
 ```
 
 Three parts, each doing exactly one thing: **the edge senses** (on the clock, at `%Every`) — reads Atlas's declared calls plus

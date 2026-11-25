@@ -294,7 +294,10 @@
     //    the folder can still be opened without the tree pinned over the ceremony).  This was the "splash never
     //     lifts" deadend: `hold` defers the Splash fade (Splash.svelte:63), and a ceremony tab kept disk_gated's
     //      hold long enough to wedge the tree over the Link cell.
-    let boot_share_hold = $derived.by(() => { void H?.version; const c: any = (H as any)?.top_House?.()?.c; return !!c?.disk_gated && !c?.listen_only && c?.screen?.dominant !== 'ceremony' })
+    // …AND FOR THE AUDIO TAP (owner 2026-11-25: "staying on the splash is more elegant"): boot_gate mirrors ac_wanted onto .c; the
+    //  ceremony exclusion covers BootGate's own deferral of the audio ask during a link.
+    let boot_share_hold = $derived.by(() => { void H?.version; const c: any = (H as any)?.top_House?.()?.c; const hc: any = (H as any)?.c
+        return ((!!c?.disk_gated && !c?.listen_only) || !!(c?.ac_wanted || hc?.ac_wanted)) && c?.screen?.dominant !== 'ceremony' })
     // A MEANINGFUL SPINNER (owner 2026-09-02: "takes forever to get through the splash before we can tell it's
     //  doing anything … a MEANINGFUL SPINNER").  The boot already moves through legible phases, each a fact the
     //   ghosts ALREADY write to `top.c` (all off-snap `.c`, 1-or-absent — no Book fixture sees them): the
@@ -320,6 +323,9 @@
         const top: any = (H as any)?.top_House?.()
         const c: any = top?.c
         if (!c) return { label: '', frac: 0 }
+        // A LAPSED FOLDER GRANT HOLDS THE TREE AND SAYS SO (owner 2026-11-25) — the boot waits on OPEN SHARE (boot_share_hold), so the
+        //  label names the wait instead of a stage that is not moving.  fsa_expired is Housing's restore stamp (the folder's name).
+        if (c.fsa_expired && c.disk_gated && !c.listen_only) return { label: `handle expired — OPEN SHARE re-opens ${c.fsa_expired}`, frac: 0.3 }
         // the spine: %Creduler_pending rides as a particle on H:Mundo while ghosts import; gone once all live.
         const spine_pending = (() => { try { return top?.oa?.({ Creduler_pending: 1 }) } catch { return false } })()
         if (spine_pending) return { label: 'starting engines…', frac: 0.15 }

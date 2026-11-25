@@ -2468,6 +2468,10 @@ export class House extends StorableHousing {
                             const got = await row.handle.requestPermission({ mode: 'readwrite' })
                             if (got === 'granted') return row.handle
                         }
+                        // EXPIRED, SAID (owner 2026-11-25: "we stay on the splash when the FSA needs reopening, and it says
+                        //  Handle expired…").  The folder's name rides .c so the splash and the gate can name it; dropped
+                        //   the moment a real share opens (below).
+                        if (perm === 'prompt') H.top_House().c.fsa_expired = String(row.handle?.name || 'your folder')
                     } catch { await db.Handle.delete(key) }   // queryPermission threw: the handle itself is dead
                     return null
                 },
@@ -2650,7 +2654,25 @@ export class House extends StorableHousing {
                 H.atime_part('> fsh.list.expand', performance.now() - t0)
                 this.main()
             }
+            // …UNLESS ITS GRANT LAPSED UNDER US (2026-11-25): the account mirror's write was refused (Auto sets fsa_lapsed).  Ask the
+            //  handle; while it is not granted, hold the OPEN SHARE bar up (open_dir's tap re-grants a stale handle in its gesture).
+            //   Still granted means the refusal was something else: say so once and stand down.
+            if (H.top_House().c.fsa_lapsed) {
+                let perm = 'granted'
+                try { perm = await (fsh.handle as any).queryPermission({ mode: 'readwrite' }) } catch { perm = 'gone' }
+                if (perm !== 'granted') {
+                    if (!H.top_House().c.disk_gated) console.warn(`📁 the grant to ${fsh.list.name} lapsed (${perm}) — asking to re-open it`)
+                    H.top_House().c.disk_gated = true
+                    H.top_House().c.fsa_expired = String(fsh.list.name || 'your folder')
+                    return
+                }
+                if (!H.top_House().c.disk_gated) console.warn(`📁 a write to ${fsh.list.name} was refused, yet its grant still reads granted — not asking`)
+                delete H.top_House().c.fsa_lapsed
+            }
             H.top_House().c.disk_gated = false   // a real share is open — drop any FaceSucker gate
+            delete H.top_House().c.fsa_expired
+            // a folder has been opened in this browser (boot_gate's FSA_EVER): later asks are a re-open, worded shorter
+            try { localStorage.setItem('fsaEver', '1') } catch {}
             w.i({ see: `📁 ${fsh.list.name} (${fsh.list.files.length} files)` })
             return
         }

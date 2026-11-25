@@ -124,11 +124,23 @@
                 <button class="bg-q" onclick={() => (explain = !explain)} aria-label="what is this?" title="what is this?">?</button>
             {/if}
         </div>
-        {#if disk_gated && !gate.fsa_advice}
-            <p class="bg-welcome">You should open a folder to save music in, or link another device to do so later.</p>
+        <!-- THE WORDS BY HISTORY (owner 2026-11-25).  A lapsed handle (a browser restart) is named and said to need this click; a
+             first ask says what the grant is, each sentence indented further, then where it can be done later; a browser that
+              has opened a folder before gets the short line.  The Door, Link and Plug cells all reach a folder afterwards. -->
+        {#if disk_gated && !gate.fsa_advice && gate.expired}
+            <p class="bg-welcome">Handle expired — the browser dropped its grant to <b>{gate.expired}</b> (a restart does this), so it really needs this click to re-open it.</p>
+        {:else if disk_gated && !gate.fsa_advice && !gate.fsa_ever}
+            <div class="bg-welcome bg-steps">
+                <p class="bg-i0">Grants access to (read+write) a folder to have music in.</p>
+                <p class="bg-i1">You might start an empty one if paranoid,</p>
+                <p class="bg-i2">your user data is at <code>.jamsend</code>.</p>
+                <p class="bg-later">or: in 🚪, 🔗 or 🔌 later.</p>
+            </div>
+        {:else if disk_gated && !gate.fsa_advice}
+            <p class="bg-welcome">Re-open your music folder — or later, in 🚪, 🔗 or 🔌.</p>
         {:else if phone_welcome}
             <!-- no folder: say what is still possible, and name SoundPooling for later (owner 2026-11-20: mention it, don't open it) -->
-            <p class="bg-welcome bg-pool">No folder here, but you can still play.<br><span class="bg-small">🏊 SoundPooling can keep music on this phone for offline.</span></p>
+            <p class="bg-welcome bg-pool">No folder here, but you can still play.<br><span class="bg-small">🏊 SoundPooling can keep music on this phone for offline.</span><br><span class="bg-small">To share your own music, 🔗 Link Device (in the 🚪 Door) to a computer running Chrome.</span></p>
         {/if}
         {#if disk_gated && explain}
             <p class="bg-explain">this device keeps your music &amp; account in a folder you pick, so they survive across visits and stay on YOUR disk — not a server. or listen without one and it pools in browser storage.</p>
@@ -136,7 +148,7 @@
         {#if share_error}<p class="bg-err">{share_error}</p>{/if}
         {#if disk_gated && gate.fsa_advice && !share_error}<p class="bg-err">{gate.fsa_advice}</p>{/if}
         {#if disk_gated && !gate.fsa_advice}
-            <button class="bg-listen" onclick={gate.listen_only}>🎧 listen without a folder</button>
+            <button class="bg-listen" class:bg-quiet={gate.fsa_ever} onclick={gate.listen_only}>🎧 …without a folder</button>
         {/if}
     </div>
 {/if}
@@ -222,4 +234,11 @@
         transition: background 160ms ease;
     }
     .bg-listen:hover { background: rgba(255, 255, 255, 0.18); }
+    /* they have opened a folder here before: going without one is the exception, so it asks less of the eye */
+    .bg-listen.bg-quiet { font-size: .75rem; padding: .25em .8em; opacity: .7; }
+    .bg-steps { text-align: left; }
+    .bg-steps p { margin: 0; }
+    .bg-i1 { padding-left: 1.2em; }
+    .bg-i2 { padding-left: 2.4em; }
+    .bg-later { margin-top: .45em !important; opacity: .85; font-size: .9em; }
 </style>

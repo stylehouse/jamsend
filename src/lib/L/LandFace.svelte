@@ -6,7 +6,7 @@
     import { untrack } from "svelte"
     import LandPane from "./LandPane.svelte"
     import LandFind from "./LandFind.svelte"
-    import LandCalls from "./LandCalls.svelte"
+    import Cytoss from "./Cytoss.svelte"
     import LandWorld from "./LandWorld.svelte"
     import LandJourney from "./LandJourney.svelte"
     import LandMember from "./LandMember.svelte"
@@ -198,7 +198,7 @@
     //   Stuffica_points reads the view's handle and nothing else).  Its frequency, readings and commits come off the same compartment's rows
     function graph_rows(r: any) {
         const cw = M?.o?.({ A: 'Land' })[0]?.o?.({ A: String(r.sc.compartment ?? '') })[0]?.o?.({ w: 'Calls' })[0]
-        const nodes: any[] = [], edges: any[] = []
+        const nodes: any[] = [], edges: any[] = [], touches: any[] = [], matter: any[] = []
         let ran = 0
         const pts = cw && typeof H?.Stuffica_points === 'function' ? H.Stuffica_points(cw, 'graph') as any[] : []
         // the reading carried a name's spaces as no-break spaces (⟵ outside); the screen says them plain
@@ -210,12 +210,16 @@
                 ran += n
             } else if (pt.sc.TheATrace === 'Flow') {
                 edges.push({ id: nm(pt.sc.of) + '>' + nm(pt.sc.to), from: nm(pt.sc.of), to: nm(pt.sc.to), n: Number(pt.sc.n) || 0, declared: !!pt.sc.declared, later: !!pt.sc.later })
+            } else if (pt.sc.TheATrace === 'Touch') {
+                touches.push({ from: nm(pt.sc.of), to: String(pt.sc.to), how: String(pt.sc.how) })
+            } else if (pt.sc.TheATrace === 'Matter') {
+                matter.push({ kind: String(pt.sc.of), n: Number(pt.sc.n) || 0 })
             }
         }
         const caught: Record<string, any> = {}
         for (const k of catches_now()) caught[k.fn] = { kept: k.kept, seen: k.seen, ended: k.ended, when: k.when,
             occ: k.occ.slice(0, 4).map((o) => ({ n: o.n, from: o.chain?.length ? o.chain.join(' ← ') : (o.from || 'outside the tap'), matched: o.matched })) }
-        return { nodes, edges, ran, caught, every: Number(cw?.o?.({ Every: 1 })[0]?.sc.ms) || 0, heard: Number(cw?.o?.({ TheAIO: 'tally' })[0]?.sc.heard) || 0,
+        return { nodes, edges, ran, caught, touches, matter, every: Number(cw?.o?.({ Every: 1 })[0]?.sc.ms) || 0, heard: Number(cw?.o?.({ TheAIO: 'tally' })[0]?.sc.heard) || 0,
             commits: Number(cw?.o?.({ TheAView: 'graph' })[0]?.sc.commits) || 0, waiting: r.sc.waiting ? String(r.sc.waiting) : '' }
     }
     // the reader's seek, for a find pane widened to everywhere
@@ -494,7 +498,7 @@
         <section class="panes scrollbig {view.layout}" bind:this={panes_el}>
             {#each view.panes as p (p.n)}
                 {#if p.calls}
-                    <LandCalls n={p.n} doc={p.calls} graph={p.graph} onpick={(m) => run(`:pane open ${m} --reuse --code`)} onverb={(q) => { line = q; run(q) }} onclose={() => run(`:pane close ${p.n}`)} />
+                    <Cytoss n={p.n} doc={p.calls} graph={p.graph} onpick={(m) => run(`:pane open ${m} --reuse --code`)} onverb={(q) => { line = q; run(q) }} onclose={() => run(`:pane close ${p.n}`)} />
                 {:else if p.world}
                     <LandWorld n={p.n} name={p.world} {M} census={() => world_of(p.world)} kinds={view.panes.find((x) => x.play?.name === p.world)?.kinds ?? []}
                         onkind={(k) => run(`:pane kind ${k}`)} onclose={() => run(`:pane close ${p.n}`)} />

@@ -9,8 +9,24 @@
     let { H = null }: { H?: any } = $props()
 
     let fold = $state({ ready: false, urge: false, phase: 'starting…', frac: 0 })
+    // THE TREE WAITS FOR THE TAP (owner 2026-11-25: "staying on the splash is more elegant… it really does require audio").  While
+    //  OPEN SHARE is owed — the audio gesture (boot_gate mirrors ac_wanted onto .c) or a folder not declined — the splash holds and
+    //   says so; BootGate's bar floats above it.  Not during a device-link ceremony: BootGate defers the audio ask for that, so a
+    //    hold there would pin the tree with no button.
+    let hold = $state(false)
+    let hold_say = $state('')
     $effect(() => {
         const ask = () => {
+            const Mc: any = (H?.top_House ? H.top_House() : H)?.c ?? {}
+            const hc: any = H?.c ?? {}
+            let linking = false
+            try { linking = !!(H?.Swarm_link_fresh?.(null) ?? H?.Swarm_link_active?.(null)) } catch {}
+            const folder = !!(Mc.disk_gated || hc.disk_gated) && !(Mc.listen_only || hc.listen_only)
+            const audio = !!(Mc.ac_wanted || hc.ac_wanted) && !linking
+            const h = folder || audio
+            const say = !h ? '' : (Mc.fsa_expired && folder) ? `handle expired — OPEN SHARE re-opens ${Mc.fsa_expired}` : ''   // the audio tap keeps the boot's own progress line — it still moves (owner 2026-11-25)
+            if (h !== hold) hold = h
+            if (say !== hold_say) hold_say = say
             // the Butler holds the screen for an arriving invite (Otro mounts it on /Radio for one): the tree steps aside for the
             //  door at once, rows or not — and once faded it never returns (Splash latches)
             if (H?.c?.butler_up) { if (!fold.ready) fold = { ...fold, ready: true }; return }
@@ -37,4 +53,4 @@
     })
 </script>
 
-<Splash ready={fold.ready} urge={fold.urge} phase={fold.phase} frac={fold.frac} />
+<Splash ready={fold.ready} urge={fold.urge} {hold} phase={hold_say || fold.phase} frac={fold.frac} />

@@ -1,4 +1,4 @@
-// land_calls — a doc's CALL GRAPH, for the land page's calls pane (LandCalls.svelte; `:pane calls <Name|doc>`).  Pure: Atlas's %Map rows for
+// land_calls — a doc's CALL GRAPH, for the land page's calls pane (Cytoss.svelte; `:pane calls <Name|doc>`).  Pure: Atlas's %Map rows for
 //  the doc say what is DECLARED (every def a node, every call between them an arrow, every elvisto a dashed "left for later" arrow to its
 //   e_ handler); Electrode's lossless tally says what was MEASURED (caller → callee, n).  The two are laid on one graph, so the arrows that
 //    never ran stay faint and the ones that run thicken — what the program could do, and what it did.
@@ -76,4 +76,44 @@ export function call_stems(ids: string[], doc = ''): Map<string, Stemmed> {
         out.set(id, { stem, glyph: stem ? stem_glyph(stem) : '', rest, event })
     }
     return out
+}
+
+// ABDOMENS — a system's methods as a body (owner 2026-11-25: "a compound node out of the Post_* etc stemming of methods... then we should
+//  see systems as abdomens!").  The stem is the abdomen; within it, a next word two or more of its methods share is a SEGMENT
+//   (Land_journey_mint, Land_journey_back → Land › journey), and a node keeps only its own last word (mint, back).  A method named just
+//    the segment (Land_journey) sits in it as its head.  Ids are cytoscape parents: `abd:<stem>`, `seg:<stem>_<segment>`.
+export type Segmented = { abdomen: string, segment: string, leaf: string }
+export function call_segments(stems: Map<string, Stemmed>): Map<string, Segmented> {
+    const firsts = new Map<string, number>()
+    for (const s of stems.values()) {
+        if (!s.stem) continue
+        const f = s.rest.split('_')[0]
+        const k = s.stem + '_' + f
+        firsts.set(k, (firsts.get(k) ?? 0) + 1)
+    }
+    const out = new Map<string, Segmented>()
+    for (const [id, s] of stems) {
+        if (!s.stem) { out.set(id, { abdomen: '', segment: '', leaf: s.rest }); continue }
+        const parts = s.rest.split('_'), k = s.stem + '_' + parts[0]
+        const seg = (firsts.get(k) ?? 0) >= 2 ? parts[0] : ''
+        out.set(id, { abdomen: s.stem, segment: seg, leaf: seg ? (parts.slice(1).join('_') || parts[0]) : s.rest })
+    }
+    return out
+}
+
+// MATTER → THE BODY — which methods make (✚ mint) or ask after (? probe) which kind of particle, off Atlas's %Map rows (each carries the
+//  enclosing method as `via`): the declared bridge from the code graph to the world's current state (its kinds, counted live)
+export type Touch = { from: string, to: string, how: 'mint' | 'probe' }
+export function calls_touches(rows: any[], methods: Iterable<string>): Touch[] {
+    const have = new Set(methods)
+    const out = new Map<string, Touch>()
+    for (const r of rows) {
+        const how = r.mint ? 'mint' : r.probe ? 'probe' : ''
+        if (!how || !r.mainkey || !r.via || !have.has(String(r.via))) continue
+        const k = r.via + '>' + r.mainkey
+        // a method that both makes and asks after a kind is said once, as its maker
+        if (out.get(k)?.how === 'mint') continue
+        out.set(k, { from: String(r.via), to: String(r.mainkey), how: how as 'mint' | 'probe' })
+    }
+    return [...out.values()]
 }

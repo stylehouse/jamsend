@@ -24,7 +24,7 @@ IMPORT()
     import { ground_include, ground_closure, ground_loads } from "$lib/A/ground"
     import { land_map } from "$lib/L/land_map"
     import { land_see } from "$lib/L/land_see"
-    import { calls_graph } from "$lib/L/land_calls"
+    import { calls_graph, calls_touches } from "$lib/L/land_calls"
     import DOCINDEX from "$lib/O/spec/DocIndex.md?raw"
     // the hand-kept map, shipped with the code for a folderless page (a page with a folder reads the wormhole — fresher: vite's
     //  watcher ignores wormhole/, so this copy can lag until the server restarts, as Ground's shipped tocs do)
@@ -756,7 +756,7 @@ Land_pane_land(a, got):
             stop: 'close the pane (:pane close ' + p.sc.Pane + ') and it rests' }
     } else if (verb === 'calls') {
         // a CALL GRAPH pane: a doc's methods as nodes, its calls as arrows — declared (Atlas) and measured (Electrode), drawn live by
-        //  LandCalls.svelte.  `calls <Name|doc>`: a bare Name means the creation Ghost/Play/<Name>.g.  One graph per doc
+        //  Cytoss.svelte.  `calls <Name|doc>`: a bare Name means the creation Ghost/Play/<Name>.g.  One graph per doc
         let what = String(a.args && a.args[1] ? a.args[1] : a.name ?? '').trim()
         if (!what) return { error: 'calls of what? — :pane calls Ants (a creation) or :pane calls Ghost/L/LandPage.g' }
         let doc = what.indexOf('/') >= 0 ? what : 'Ghost/Play/' + what + '.g'
@@ -1006,13 +1006,14 @@ async Land_see_doc(nav, aw, doc, have_text):
 //          %Every,ms:500                       ← THE EXPLICIT FREQUENCY: how often the edge reads this tab's runner
 //          %Wake,ms:22000                      ← the move asks for its next reading by then
 //          %Method:Ants,ran:146 · %Flow:Ants,to:Ants_step,n:55,declared      ← what the move made of the reading
-//          %TheAView:graph · %TheASeem:graph (Method, Flow)                    ← the Stuffica view LandCalls draws
+//          %Touch:Ants_born,to:Ant,how:mint · %Matter:Ant,n:12                 ← the body's matter: declared makes|asks, the world now
+//          %TheAView:graph · %TheASeem:graph (Method, Flow, Matter, Touch)    ← the Stuffica view Cytoss draws
 //
 //   - THE EDGE SENSES (Land_calls_sense, on the clock): the graph read off Atlas (declared) and Electrode's tally (measured) — land_calls.ts —
 //      said as three plain strings, and TAPED (TheA_io) only when it changed: a quiet program is no news, so nothing runs and nothing commits.
 //   - THE MOVE DECIDES (Calls_woken, sync, its own rows only, from the reading alone): the %Method / %Flow rows, and the next %Wake.
 //   - THE VIEW COMMITS (Theory TheA_edge → Stuffica_commit, after the run): walked because the run moved it, committed only if what it shows
-//      changed — one bump of the page's handle; LandCalls reads Stuffica_points, nothing else.
+//      changed — one bump of the page's handle; Cytoss reads Stuffica_points, nothing else.
 //  A view is NOT deep here, on purpose: a deep Seem reading its own compartment walks into the points it is making (Theory TheA_seem_source,
 //   the 2026-10-25 freeze) — so a Flow is a row beside its Method (%Flow:<caller>,to:<callee>), not under it.
 
@@ -1035,7 +1036,7 @@ Land_calls_stand(cp, every):
     let ev = cw.o({ Every: 1 })[0]
     if (!ev) ev = cw.i({ Every: 1 })
     ev.sc.ms = '' + every
-    if (this.Stuffica_view) this.Stuffica_view(cw, 'graph', ['Method', 'Flow'], this.Land_w()?.c.ui)
+    if (this.Stuffica_view) this.Stuffica_view(cw, 'graph', ['Method', 'Flow', 'Matter', 'Touch'], this.Land_w()?.c.ui)
     cp.sc.compartment = name
     return cw
 
@@ -1065,13 +1066,30 @@ Land_calls_sense(cp):
         ran: g.nodes.map((x) => id(x.id) + '=' + x.ran).join(' '),
         flows: g.edges.map((e) => id(e.from) + '>' + id(e.to) + '=' + e.n + ':' + (e.declared ? 'd' : '') + (e.later ? 'l' : '')).join(' '),
         kinds: g.nodes.filter((x) => x.kind).map((x) => id(x.id) + '=' + x.kind).join(' '),
+        // THE BODY'S MATTER (Cytoss): which methods make|ask after which kinds (declared, off the map), and how many of each kind the doc's
+        //  own world holds now (a creation's w:<Name>, when it stands on this tab) — the data's current state, beside the calls
+        touches: calls_touches(map.o({}).map((r) => r.sc), g.nodes.map((x) => x.id)).map((t) => id(t.from) + '>' + t.to + '=' + t.how).join(' '),
+        matter: this.Land_calls_matter(doc),
     }
     let tape = cw.o({ TheAIO: 'tally' })[0]
     let last = tape ? tape.o({ TheAHeard: 1 }).slice(-1)[0] : null
-    if (last && last.sc.ran === r.ran && last.sc.flows === r.flows && last.sc.kinds === r.kinds) return null
+    if (last && last.sc.ran === r.ran && last.sc.flows === r.flows && last.sc.kinds === r.kinds && last.sc.touches === r.touches && last.sc.matter === r.matter) return null
     let heard = this.TheA_io(String(cp.sc.compartment), 'tally', { ms: Math.round(performance.now()), ...r })
     this.knock?.('calls', 'Land')
     return heard
+
+// the world a doc keeps, counted by kind (the first key of each row is what it IS): `Ant=12 Scent=3` — a creation's w:<Name> on this tab
+Land_calls_matter(doc):
+    let name = String(doc).split('/').pop().replace(/\.\w+$/, '')
+    let cw = this.top_House().o({ A: name })[0]?.o({ w: name })[0]
+    if (!cw) return ''
+    let by = new Map()
+    for (const r of cw.o({})) {
+        let k = Object.keys(r.sc)[0]
+        if (!k || k === 'self') continue
+        by.set(k, (by.get(k) || 0) + 1)
+    }
+    return [...by.entries()].map(([k, n]) => k + '=' + n).join(' ')
 
 // THE CLOCK: time arrives when the compartment waits for it — the next reading at its %Wake, or one %Every from now.  It stops, and the
 //  compartment goes, when its pane closes.  The timer's handle rides cp.c: a runtime ref, not state
@@ -1144,6 +1162,39 @@ Calls_woken(w, synapse, pulse):
     }
     for (const row of w.o({ Flow: 1 })) {
         if (!seen.has(row.sc.Flow + '>' + row.sc.to)) w.drop(row)
+    }
+    // the body's matter: %Touch:<method>,to:<Kind>,how:mint|probe (declared) · %Matter:<Kind>,n (the world now)
+    let touched = new Set()
+    for (const t of String(s.touches || '').split(' ')) {
+        let tm = /^(.+)>(.+)=(mint|probe)$/.exec(t)
+        if (!tm) continue
+        touched.add(tm[1] + '>' + tm[2])
+        let row = w.o({ Touch: tm[1], to: tm[2] })[0]
+        if (!row) {
+            w.i({ Touch: tm[1], to: tm[2], how: tm[3] })
+        } else if (row.sc.how !== tm[3]) {
+            row.sc.how = tm[3]
+        }
+    }
+    for (const row of w.o({ Touch: 1 })) {
+        if (!touched.has(row.sc.Touch + '>' + row.sc.to)) w.drop(row)
+    }
+    let counted = new Set()
+    for (const kv of String(s.matter || '').split(' ')) {
+        if (!kv) continue
+        let at = kv.lastIndexOf('=')
+        let k = kv.slice(0, at)
+        let n = kv.slice(at + 1)
+        counted.add(k)
+        let row = w.o({ Matter: k })[0]
+        if (!row) {
+            w.i({ Matter: k, n: n })
+        } else if (row.sc.n !== n) {
+            row.sc.n = n
+        }
+    }
+    for (const row of w.o({ Matter: 1 })) {
+        if (!counted.has(row.sc.Matter)) w.drop(row)
     }
     let every = Number(w.o({ Every: 1 })[0]?.sc.ms) || LAND_CALLS_EVERY
     for (const old of w.o({ Wake: 1 })) w.drop(old)

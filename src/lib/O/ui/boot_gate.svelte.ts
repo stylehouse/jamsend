@@ -176,6 +176,10 @@ export function boot_gate(H_in: any, opts: { proactive?: boolean } = {}) {
         // the no-picker fact + the one sentence both faces render for it (empty when capable) —
         //  shown WITHOUT waiting for a doomed tap, so the button never has to lie first.
         get fsa_missing() { return no_fsa },
+        // a REMEMBERED folder whose permission lapsed (a browser restart) — its name, stamped by Housing's restore; '' when none
+        get expired()     { poll; const c: any = H()?.top_House?.()?.c ?? H()?.c; return String(c?.fsa_expired || '') },
+        // a folder was opened in this browser before (Housing sets 'fsaEver' on every real share) — the ask is then a re-open
+        get fsa_ever()    { poll; try { if (localStorage.getItem('fsaEver') === '1') return true } catch {} return !!this.expired },
         get fsa_advice()  { return fsa_advice },
         // the picker was CANCELLED — a choice worth answering with the listen-only road, not an error.
         get declined()    { return declined },
