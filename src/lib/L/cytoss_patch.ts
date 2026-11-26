@@ -81,12 +81,22 @@ export function patch_shape_of(world: string): Shape | null {
 //   re-centred EVERY jack.  Held, the frame only widens: its bounds grow (never shrink back) and its scale only falls, and the data's
 //    own origin — pinned to the data pane's middle — stays the middle along the divide.  So a jack moves only when its own body moved,
 //     or when the potato outgrew everything seen before.
-export type Hold = { x1: number, y1: number, x2: number, y2: number, s: number }
+//  But not for ever (owner 2026-11-26: "now it's a little too static... they could all be pushed together a bit more"): once the potato has
+//   stayed smaller than the held frame for LET_GO ms, the frame takes the potato as it is — the rack closes up, like a sticky size.
+export type Hold = { x1: number, y1: number, x2: number, y2: number, s: number, since: number }
+const LET_GO = 8000
 export function reflect(shape: Shape, face: Facing, box: { x1: number, y1: number, x2: number, y2: number }, span: number, gap = 90, depth = Infinity, hold?: Partial<Hold>): Shape {
     if (!shape.length) return []
     let x1 = Math.min(...shape.map((r) => r.x - r.w / 2)), x2 = Math.max(...shape.map((r) => r.x + r.w / 2))
     let y1 = Math.min(...shape.map((r) => r.y - r.h / 2)), y2 = Math.max(...shape.map((r) => r.y + r.h / 2))
     const across = face === 'left' || face === 'right'
+    if (hold && hold.x1 !== undefined) {
+        const now = performance.now()
+        const inside = x1 > hold.x1! + 24 || x2 < hold.x2! - 24 || y1 > hold.y1! + 24 || y2 < hold.y2! - 24
+        if (!inside) hold.since = 0
+        else if (!hold.since) hold.since = now
+        else if (now - hold.since > LET_GO) { for (const k of ['x1', 'x2', 'y1', 'y2', 's', 'since'] as const) delete hold[k] }
+    }
     if (hold) {
         // grown, never shrunk back
         x1 = Math.min(x1, hold.x1 ?? x1); x2 = Math.max(x2, hold.x2 ?? x2); y1 = Math.min(y1, hold.y1 ?? y1); y2 = Math.max(y2, hold.y2 ?? y2)

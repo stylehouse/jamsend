@@ -23,10 +23,11 @@
     import { load_cytoscape } from "$lib/O/cyto_lazy"
     import { Screen } from "$lib/O/ui/screen.svelte"
     import MushLevel, { Places, ghost_opacity, type Placed } from "$lib/O/ui/MushLevel.svelte"
-    import { pack, type Rect } from "./cytoss_world"
+    import { pack, Foam, type Rect } from "./cytoss_world"
     import { Turns } from "./cytoss_frames"
     import { Trail, TRAILS, type TrailMode } from "./cytoss_trail"
     import { patch_put, patch_drop, patch_shape, kind_hue, type Shape } from "./cytoss_patch"
+    import { poly_centroid } from "$lib/O/vyto_geometry"
     let { H = null, n = '', name = '', world, every = 300, onclose }: { H?: any, n?: string, name?: string, world: () => any, every?: number, onclose?: () => void } = $props()
     let el: HTMLDivElement
     let hist: HTMLCanvasElement
@@ -36,6 +37,21 @@
     // off until asked: the trail costs a full-pane redraw ~12×/s (owner 2026-11-25: "turn off the glow effect and I can see it at a decent fps")
     let trail: TrailMode = $state('off')
     let stood = $state(true)
+    // THE LOOK — boxes (cytoscape's potato of round rects, cards inlaid) or CELLS (owner 2026-11-26: "the datagraph side of things could use
+    //  a little more bending into cell-shape, voronoi has worked well before... can it be a toggle?" — then: "the cell layout needs to totally
+    //   replace the current layout algorithm (unrelated cytoscape nodes with inlays?) to take up the whole space").  In CELLS cytoscape is
+    //    put away: the pane IS the layout — a Voronoi treemap (cytoss_world Foam) cuts the whole pane into one cell per body, each cell's
+    //     area its card's share of the room, relaxed a few steps a frame until it settles, then still.  The cards sit in their cells; a cell
+    //      can be dragged by its margin.  Same bodies, same places (Places), same cards — switching either way is cheap.  Kept per viewer
+    const LOOKS = ['boxes', 'cells'] as const
+    let look: (typeof LOOKS)[number] = $state((() => { try { return localStorage.getItem('cytoss_look') === 'cells' ? 'cells' : 'boxes' } catch { return 'boxes' } })())
+    $effect(() => {
+        const l = look
+        try { localStorage.setItem('cytoss_look', l) } catch {}
+        if (ready && cy) untrack(() => { cells = []; tick().then(() => { if (l === 'boxes') cy?.resize(); turns?.offer(() => frame(tree), 'hurry') }) })
+    })
+    type Cell = { id: string, d: string, bd: string, bg: string, ghost: boolean }
+    let cells: Cell[] = $state([])
 
     // 2. the VIEW
     const VIEW = 'mush'
@@ -111,6 +127,7 @@
     //    (patch_shape).  Says how long its slide runs, so the next frame can take its turn
     function frame(groups: any[]): number {
         if (!cy) return 0
+        if (look === 'cells') return foam_frame(groups)
         const alive = new Set(groups.map((g) => g.id))
         const now = performance.now()
         // the places: each body where it first stood; a gone one a ghost (its last card, fading) holding its place for GHOST_MS, an
@@ -125,8 +142,8 @@
         const back = new Set<string>()
         for (const e of standing) {
             const node = cy.getElementById('body:' + e.key)
-            if (e.ghost) node.addClass('ghost')
-            else if (node.hasClass('ghost')) { node.removeClass('ghost'); back.add(e.key) }
+            if (e.ghost) node.addClass('ghost').ungrabify()
+            else if (node.hasClass('ghost')) { node.removeClass('ghost').grabify(); back.add(e.key) }
         }
         const ghosts = cy.nodes('.body.ghost')
         const order = standing.filter((e) => !e.ghost).map((e) => ({ g: e.item }))
@@ -195,6 +212,7 @@
         seat_pending = requestAnimationFrame(() => {
             seat_pending = 0
             if (!cy) return
+            if (look === 'cells') return foam_seat()
             publish()
             const z = cy.zoom(), now = performance.now()
             // the cards: every body standing, a ghost's its last; a group not yet framed sits off-screen to be measured
@@ -208,6 +226,117 @@
                 return { id: e.key, g: e.item, ghost: e.ghost, age: e.age, x: p.x, y: p.y, z, born: !node.length || node.hasClass('born'), delta: d && now - d.t < 1600 ? d.d : 0 }
             })
         })
+    }
+
+    // ── CELLS: the foam ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    const foam = new Foam()
+    let foam_items: { id: string, area: number }[] = []
+    let foam_run = 0, foam_ticks = 0
+    // the cards' scale in the foam: 1 while they fit (about half the pane), stepping OUT only (as the boxes' zoom) — ⤢ resets
+    const FOAM_ZOOMS = [1, 0.85, 0.7, 0.55, 0.45]
+    let foam_z = 1
+    // STRETCH: the foam is cut in a space squashed by the cards' typical aspect (wide cards, wide cells — unsquashed, a wide short pane cut
+    //  into tall strips and every card spilled out of its cell); quantized so it seldom changes
+    let ax = 1
+    // where each card was last seated — it moves only when its cell's middle moved more than SETTLE px (then slides there)
+    const SETTLE = 24
+    const sat = new Map<string, { x: number, y: number }>()
+    function foam_frame(groups: any[]): number {
+        const now = performance.now()
+        standing = bodies.see(groups, (g) => g.id, now)
+        const W = stage.clientWidth, Ht = stage.clientHeight
+        if (!W || !Ht) return 0
+        let fill = 0, aw = 0, aa = 0
+        for (const e of standing) { const b = boxes.get(e.key); if (b && !e.ghost) { aw += (b.w / b.h) * b.w * b.h; aa += b.w * b.h } }
+        const want = Math.round(Math.max(1, Math.min(3, aa ? aw / aa : 1)) * 4) / 4
+        if (Math.abs(want - ax) >= 0.25) ax = want
+        foam.size(W / ax, Ht)
+        foam_items = standing.map((e) => {
+            const c = cards.get(e.key), b = e.ghost ? boxes.get(e.key) : sticky(e.key, (c?.offsetWidth ?? 120) + 2 * PAD, (c?.offsetHeight ?? 30) + 2 * PAD, now)
+            const a = (b?.w ?? 120) * (b?.h ?? 40)
+            if (!e.ghost) fill += a
+            // a ghost's room shrinks as it fades — its cell closes and the neighbours take it
+            // rounded to ~15% steps, so a card breathing a row doesn't re-target the foam
+            const q = (v: number) => Math.round(Math.pow(1.15, Math.round(Math.log(Math.max(1, v)) / Math.log(1.15))))
+            return { id: e.key, area: q(e.ghost ? a * 0.3 * (1 - e.age) + 1 : a) }
+        })
+        const key = ax + '|' + W + 'x' + Ht + '|' + foam_items.map((i) => i.id + ':' + i.area).join(';')
+        const need = Math.sqrt((0.5 * W * Ht) / Math.max(1, fill))
+        const step = FOAM_ZOOMS.find((z) => z <= need) ?? FOAM_ZOOMS[FOAM_ZOOMS.length - 1]
+        foam_z = Math.min(foam_z, step)
+        for (const { item: g } of standing) {
+            const rows = g.rows.length, was_n = last_n.get(g.id)
+            if (was_n !== undefined && was_n !== rows) delta_at.set(g.id, { d: rows - was_n, t: now })
+            last_n.set(g.id, rows)
+        }
+        // relax only when what it's fitted to changed — between changes the foam is still
+        if (key !== foam_key) { foam_key = key; foam_go() } else foam_seat()
+        return 0
+    }
+    let foam_key = ''
+    // relax a few steps a frame until it settles (moved < .3px), then stop — still is the resting state
+    function foam_go() {
+        foam_ticks = 0
+        if (foam_run) return
+        const tickf = () => {
+            foam_run = 0
+            if (look !== 'cells' || !cy) return
+            const { moved } = foam.relax(foam_items, 3, 3)
+            foam_seat()
+            if (moved > 0.6 && ++foam_ticks < 300) foam_run = requestAnimationFrame(tickf)
+        }
+        foam_run = requestAnimationFrame(tickf)
+    }
+    function foam_seat() {
+        const now = performance.now(), z = foam_z
+        const fresh = untrack(() => tree).filter((g) => !standing.some((e) => e.key === g.id)).map((g) => ({ key: g.id, item: g, ghost: false, age: 0 }))
+        const ghost_of = new Map(standing.map((e) => [e.key, e]))
+        cells = [...foam.polys].map(([id, p]) => {
+            const e = ghost_of.get(id), h = kind_hue(e?.item?.kind ?? id)
+            return { id, d: 'M' + p.map((q) => (q.x * ax).toFixed(1) + ',' + q.y.toFixed(1)).join('L') + 'Z', bd: `hsl(${h},55%,55%)`, bg: `hsl(${h},34%,13%)`, ghost: !!e?.ghost }
+        })
+        // a card sits in its cell: its box centred on the cell's centroid, the card at the box's top-left (it grows right and down)
+        const W = stage.clientWidth, Ht = stage.clientHeight
+        seats = [...standing, ...fresh].map((e) => {
+            const p = foam.polys.get(e.key), b = boxes.get(e.key)
+            const c0 = p ? poly_centroid(p) : null
+            let c = c0 ? { x: c0.x * ax, y: c0.y } : null
+            if (c) {
+                const was = sat.get(e.key)
+                if (was && Math.hypot(was.x - c.x, was.y - c.y) < SETTLE) c = was
+                else sat.set(e.key, c)
+            } else sat.delete(e.key)
+            // centred on its cell's middle, kept inside the pane
+            const at = c && b ? { x: Math.max(4, Math.min(W - b.w * z - 4, c.x - (b.w / 2) * z)) + PAD * z, y: Math.max(4, Math.min(Ht - b.h * z - 4, c.y - (b.h / 2) * z)) + PAD * z } : { x: -9999, y: -9999 }
+            const d = delta_at.get(e.key)
+            return { id: e.key, g: e.item, ghost: e.ghost, age: e.age, x: at.x, y: at.y, z, born: !c, delta: d && now - d.t < 1600 ? d.d : 0 }
+        })
+        // the shape across the wall: each kind's biggest cell, as a rect about the pane's middle
+        const shape = new Map<string, Shape[number]>()
+        for (const e of standing) {
+            const p = foam.polys.get(e.key)
+            if (e.ghost || !p) continue
+            const xs = p.map((q) => q.x * ax), ys = p.map((q) => q.y)
+            const r = { kind: e.item.kind, x: (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - Ht / 2, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }
+            const had = shape.get(r.kind)
+            if (!had || had.w * had.h < r.w * r.h) shape.set(r.kind, r)
+        }
+        patch_shape(name, [...shape.values()])
+        // the jacks for the cables: each cell's centroid on the screen
+        if (stage && name) {
+            const R = stage.getBoundingClientRect()
+            patch_put(name, 'data', standing.filter((e) => !e.ghost && foam.polys.get(e.key)).map((e) => { const c = poly_centroid(foam.polys.get(e.key)!); return { kind: e.item.kind, x: R.left + c.x * ax, y: R.top + c.y } }), R)
+        }
+    }
+    // drag a cell by its margin: its seed follows the pointer, and the foam relaxes round it when let go
+    function cell_drag(ev: PointerEvent, id: string) {
+        const s = foam.seeds.get(id)
+        if (!s) return
+        const R = stage.getBoundingClientRect()
+        ;(ev.target as Element).setPointerCapture?.(ev.pointerId)
+        const move = (m: PointerEvent) => { s.x = (m.clientX - R.left) / ax; s.y = m.clientY - R.top; foam.relax(foam_items, 1, 3); foam_seat() }
+        const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); foam_go() }
+        addEventListener('pointermove', move); addEventListener('pointerup', up)
     }
 
     // the first /*: a top row that holds something opens the first time it's seen — after that it's the viewer's (a shut is kept)
@@ -262,13 +391,15 @@
             el.addEventListener('wheel', () => { held = true }, { passive: true })
             cy.on('tapstart', (ev: any) => { if (ev.target === cy) held = true })
             cy.on('position', 'node', seat)
+            // a body dragged: a frame where it was dropped (it keeps that home while it fits), so the shape — and the code side's rack — follow
+            cy.on('dragfree', 'node.body', () => turns?.offer(() => frame(untrack(() => tree)), 'hurry'))
             ready = true
             refresh()
             iv = setInterval(refresh, every)
         })()
         const ro = new ResizeObserver(() => { if (cy) { cy.resize(); zoomed_for = 0; turns?.offer(() => frame(untrack(() => tree)), 'hurry'); seat() } })
         ro.observe(el)
-        return () => { dead = true; clearInterval(iv); ro.disconnect(); turns?.stop(); cancelAnimationFrame(seat_pending); patch_drop(name, 'data'); cy?.destroy(); cy = null }
+        return () => { dead = true; clearInterval(iv); ro.disconnect(); turns?.stop(); cancelAnimationFrame(seat_pending); cancelAnimationFrame(foam_run); patch_drop(name, 'data'); cy?.destroy(); cy = null }
     })
     $effect(() => {
         if (!ready || !hist || !stage) return
@@ -289,17 +420,24 @@
         <small class="dim">/* opens a row</small>
         <button type="button" title="≈ the trail — the world's past, pulled away behind it: {TRAILS.join(' · ')} (now {trail}) — looks only, keeps nothing"
             onclick={() => trail = TRAILS[(TRAILS.indexOf(trail) + 1) % TRAILS.length]}>≈ {trail}</button>
-        <button type="button" title="back to the readable view (cards at their own size) — your own zoom|pan holds until you press this" onclick={() => { held = false; zoomed_for = 0; if (cy) view() }}>⤢</button>
+        <button type="button" title="the look: boxes or cells (a voronoi weighted by each body's size, Vyto's) — the same bodies either way (now {look})"
+            onclick={() => look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]}>{look === 'cells' ? '⬡ cells' : '▢ boxes'}</button>
+        <button type="button" title="back to the readable view (cards at their own size) — your own zoom|pan holds until you press this" onclick={() => { held = false; zoomed_for = 0; foam_z = 1; if (cy) { if (look === 'cells') turns?.offer(() => frame(tree), 'hurry'); else view() } }}>⤢</button>
         {#if onclose}<button type="button" title="close the data graph" onclick={onclose}>×</button>{/if}
     </div>
     <div class="stage" bind:this={stage}>
         <canvas class="trail" bind:this={hist}></canvas>
-        <div class="cy" bind:this={el}></div>
+        <div class="cy" class:away={look === 'cells'} bind:this={el}></div>
+        {#if cells.length}
+            <svg class="cells">
+                {#each cells as c (c.id)}<path role="presentation" onpointerdown={(ev) => cell_drag(ev, c.id)} d={c.d} fill={c.bg} fill-opacity={c.ghost ? 0.15 : 0.75} stroke={c.bd} stroke-width={c.ghost ? 1 : 1.6} stroke-dasharray={c.ghost ? '5 4' : null} stroke-linejoin="round" />{/each}
+            </svg>
+        {/if}
         <div class="cards">
             {#each seats as s (s.id)}
                 {@const g = s.ghost ? s.g : (by_id.get(s.id) ?? s.g)}
                 {#if g}
-                    <div class="card" class:born={s.born && !s.ghost} class:ghost={s.ghost} use:card={s.id} style="transform: translate({s.x}px, {s.y}px) scale({s.z}){s.ghost ? ';opacity:' + ghost_opacity(s.age) : ''}">
+                    <div class="card" class:slides={look === 'cells'} class:born={s.born && !s.ghost} class:ghost={s.ghost} use:card={s.id} style="transform: translate({s.x}px, {s.y}px) scale({s.z}){s.ghost ? ';opacity:' + ghost_opacity(s.age) : ''}">
                         <MushLevel groups={[g]} {arrive} {H} />
                         {#if s.delta}<span class="delta" class:less={s.delta < 0}>{s.delta > 0 ? '✚' : '✕'}{Math.abs(s.delta)}</span>{/if}
                     </div>
@@ -318,8 +456,11 @@
     .cbar button:first-of-type { margin-left: auto }
     .dim { opacity: .55 }
     .stage { position: relative; flex: 1 1 auto; min-height: 240px; overflow: hidden }
-    .cy, .trail, .cards { position: absolute; inset: 0; width: 100%; height: 100% }
-    .trail, .cards { pointer-events: none }
+    .cy, .trail, .cards, .cells { position: absolute; inset: 0; width: 100%; height: 100% }
+    .trail, .cards, .cells { pointer-events: none }
+    .cells path { pointer-events: auto; cursor: grab }
+    .cy.away { visibility: hidden }
+    .card.slides { transition: transform .45s ease-in-out }
     .card { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: max-content; max-width: 380px; pointer-events: auto;
         font: 13px/1.45 ui-monospace, monospace; color: #f4ecf2 }
     .card.born { animation: sprout .9s ease-out }

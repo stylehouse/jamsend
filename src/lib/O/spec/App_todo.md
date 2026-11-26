@@ -39,6 +39,13 @@ The open threads seen across the §0s, each with the doc that owns it:
    `ld-name` inputs now the Door whisks a named arrival to Link; retire the last boot/share `.c` flags
     (`disk_gated`/`listen_choice`/`listen_only`/`account_mirror_owed`/`butler_up`) onto `%Arrival`/`%Share`
      for good; the Disk cell (OPFS quantities, click-through from the Door) — not started.
+- **Friends' music flowing back** (2026-11-26, owner): of nine sealed friends none shares (every Pier's `IveGot count:0`); they are
+   phones, which cannot open a folder.  Their road is Link Device: link a laptop as the same person, and Chrome there meets the
+    folder ask anyway (BootGate, a capable browser), then serves that person's music whenever it is online.  Owed: (a) say so on the
+     phone at a good moment (the first-boot bar already names Link Device once); (b) walk the pair once headless (`arrival_eye` NOFSA
+      phone + a desktop eye) to see the link END in a sharing laptop — unverified live (`LinkDevice_leak_todo.md §0`).  Not this:
+       your own other device as a play source exists only through SoundPooling; the phone reaching the laptop's folder over the wire
+        is `RemoteHeist_todo.md §0`.  No auto-naming of the laptop (`<name>-laptop`) — ruled out.
 - **Radio_circuit §9.9 rulings** owed: `unseen`/attention, the listing on `take_got`, `take_off`.
 - **`ProtoFsaNav`** (`Love_todo.md §0.0`): local music without FSA — planned, no code.
 

@@ -90,7 +90,7 @@
     //    reflecting the blown-up and filled-in same-shape thing in the datagraph").  Kinds the data side doesn't show (×0) line up past it.
     //     Without one, a plain row|column.  Re-placed (animated) whenever the shape moves; the code itself isn't laid again
     let racked_for = ''
-    const STAY = 60
+    const STAY = 32
     let held: Partial<Hold> = {}, held_for = ''
     // where each kind last stood in the potato, and the line's slots for kinds the data never showed — both let go with the hold
     const stood = new Map<string, { x: number, y: number }>(), slots = new Map<string, number>()
@@ -106,7 +106,7 @@
         const q = (v: number) => Math.round(v / 24)
         const seen = shape.filter((r) => cy.getElementById('kind:' + r.kind).length)
         const key = face + '|' + Math.round(bb.w) + 'x' + Math.round(bb.h) + '|' + seen.map((r) => [r.kind, q(r.x), q(r.y), q(r.w), q(r.h)].join(',')).join(';')
-        if (animate && key === racked_for) return
+        if (animate && key === racked_for && !held.since) return  // …unless the held frame is waiting to let go
         racked_for = key
         const put = (k: any, q: { x: number, y: number }) => {
             // HYSTERESIS: a jack moves only when its mirror moved by more than a jack's breadth (STAY) — the potato's own small shifts

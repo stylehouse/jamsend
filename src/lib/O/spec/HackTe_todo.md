@@ -241,6 +241,28 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
               all; the motion left is a fresh page's first seconds (the frame widening as kinds arrive) and real moves.  A data row was never
                re-created while unchanged (each DOM element carried a serial).  Owed: a held ghost jack can come to overlap a newcomer; the
                 owner's next step — draw the jacks and their arrows ourselves (fake nodes over the canvas), past what one cytoscape a pane gives.
+        Then "a little too static... I move Dog in datagraph and it doesn't copy that move... they could all be pushed together a bit more":
+         a drag (`dragfree`) now frames at once so the shape is re-filed; STAY fell to 32; the held frame LETS GO after the potato has stayed
+          smaller for 8s (`LET_GO`), so the rack closes up again.  Measured: Postie's body dragged 300 → its jack moved (+49,−23, at the rack's
+           scale).  A ghost body is no longer draggable (it isn't in the shape, so dragging it moved nothing across the wall).
+     - **The CELL look** (toggle `▢ boxes | ⬡ cells` on the data pane's bar, kept per viewer).  Only the drawing differs — same bodies,
+        same packing, same cards; the boxes become invisible handles and an SVG of cells sits behind the cards.  First try was Vyto's
+         `power_cells`: a wide card's radius swallowed its small neighbours (Town ate Office's cell whole).  Now GAP CELLS: the wall between
+          two bodies stands halfway across the gap between their BOXES along the line joining them, so a cell holds its own card however
+           unequal the two.  The membrane is an ellipse round the potato.  Owed: the membrane should hug the potato (a hull, rounded), not
+            an ellipse; a card that grew past its sticky box overflows its cell for up to a frame; a piece-fitting packer (the owner's word)
+             would let cells share walls tightly — today the potato is a spiral pack of rects, and cells only dress it.
+        Then (owner): *"the cell layout needs to totally replace the current layout algorithm (unrelated cytoscape nodes with inlays?) to take
+         up the whole space. what's with this big curve at the top? and the %House cluster is off the side of the screen"*.  So in CELLS
+          cytoscape is put away and the pane IS the layout: `cytoss_world` **Foam**, a Voronoi treemap — power cells (vyto_geometry) cut
+           from the pane's rectangle, seeds relaxed to their centroids (Lloyd) and weights scaled toward each target area (the card's share),
+            a few steps a frame until it settles, then still.  Made calm by: targets rounded to 15% steps and re-relaxed only when the set or
+             a rounded area changed; the foam cut in a space squashed by the cards' typical aspect (unsquashed, a wide short pane gave tall
+              strips and cards spilled); a card re-seated only when its cell's middle moved > 24px, sliding there; cards clamped inside the
+               pane; ghosts shrink their target as they fade, so their cell closes.  A cell drags by its margin.  The shape for the rack is each
+                kind's biggest cell.  Tests: Foam fills the pane to each share within 3%, holds still once settled, a newcomer only nudges.
+                 Filmed at 0.04s: about 2 slides per card in 8s on a playing Post — each a body arriving or leaving, which in a space-filling
+                  layout takes room from everyone.  Owed: weighting newcomers in gradually (grow a cell from nothing rather than a step).
         **For the students** (owner: *"I think I'm going to be taking uni students into most of these problems"*) — the open problems, each
          small enough to hand over: ghosts at ROW level (inside a card: Stuffica's `%TheALimbo,keep` already holds a gone point n walks —
           draw it); a scrolling series reading as scrolling (a procession: slots that advance rather than refill); the potato's stability

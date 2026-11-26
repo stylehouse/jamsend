@@ -273,3 +273,39 @@ describe('cytoss_patch — tilted boxes and cables through the wall', () => {
         expect(patch_cables().filter((c) => c.world === 'W')).toEqual([])
     })
 })
+
+import { Foam } from '../src/lib/L/cytoss_world'
+import { poly_area } from '../src/lib/O/vyto_geometry'
+describe('Foam — the cell layout fills the pane, each cell its share, and then holds still', () => {
+    const items = [{ id: 'a', area: 1 }, { id: 'b', area: 2 }, { id: 'c', area: 3 }, { id: 'd', area: 4 }]
+    it('converges to the areas over the whole pane', () => {
+        const f = new Foam(); f.size(400, 300)
+        for (let k = 0; k < 60; k++) f.relax(items, 4, 0)
+        const total = [...f.polys.values()].reduce((a, p) => a + poly_area(p), 0)
+        expect(total).toBeGreaterThan(400 * 300 * 0.98)
+        const share = (id: string) => poly_area(f.polys.get(id)!) / (400 * 300)
+        for (const it of items) expect(Math.abs(share(it.id) - it.area / 10)).toBeLessThan(0.03)
+    })
+    it('settled, it stays put; a newcomer only nudges it', () => {
+        const f = new Foam(); f.size(400, 300)
+        for (let k = 0; k < 60; k++) f.relax(items, 4, 0)
+        expect(f.relax(items, 4, 0).moved).toBeLessThan(0.5)
+        const before = new Map([...f.seeds].map(([k, s]) => [k, { ...s }]))
+        f.relax([...items, { id: 'e', area: 1 }], 1, 0)
+        for (const [k, s] of before) expect(Math.hypot(f.seeds.get(k)!.x - s.x, f.seeds.get(k)!.y - s.y)).toBeLessThan(60)
+    })
+})
+
+import { grow_pack } from '../src/lib/L/cytoss_world'
+describe('grow_pack — the big one first, the rest stacked beside it', () => {
+    const items = [{ id: 'house', w: 380, h: 270 }, { id: 'town', w: 380, h: 50 }, { id: 'dog', w: 180, h: 30 }, { id: 'office', w: 300, h: 80 }, { id: 'postie', w: 360, h: 70 }]
+    it('places every box without overlap, House at the corner, the others beside it on a wide pane', () => {
+        const { at, w, h } = grow_pack(items, 3, 16)
+        expect(at.size).toBe(items.length)
+        expect(at.get('house')).toEqual({ x: 0, y: 0 })
+        const R = items.map((i) => ({ ...i, ...at.get(i.id)! }))
+        for (const a of R) for (const b of R) if (a !== b) expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true)
+        expect(w).toBeGreaterThan(h)
+        expect(R.filter((r) => r.id !== 'house').some((r) => r.x >= 380)).toBe(true)
+    })
+})
