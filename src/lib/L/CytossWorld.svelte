@@ -23,11 +23,11 @@
     import { load_cytoscape } from "$lib/O/cyto_lazy"
     import { Screen } from "$lib/O/ui/screen.svelte"
     import MushLevel, { Places, ghost_opacity, type Placed } from "$lib/O/ui/MushLevel.svelte"
-    import { pack, Foam, type Rect } from "./cytoss_world"
+    import { pack, Foam, grow_pack, keep_pack, type Rect } from "./cytoss_world"
     import { Turns } from "./cytoss_frames"
     import { Trail, TRAILS, type TrailMode } from "./cytoss_trail"
     import { patch_put, patch_drop, patch_shape, kind_hue, type Shape } from "./cytoss_patch"
-    import { poly_centroid } from "$lib/O/vyto_geometry"
+    import { poly_centroid, poly_area } from "$lib/O/vyto_geometry"
     let { H = null, n = '', name = '', world, every = 300, onclose }: { H?: any, n?: string, name?: string, world: () => any, every?: number, onclose?: () => void } = $props()
     let el: HTMLDivElement
     let hist: HTMLCanvasElement
@@ -43,12 +43,15 @@
     //    put away: the pane IS the layout — a Voronoi treemap (cytoss_world Foam) cuts the whole pane into one cell per body, each cell's
     //     area its card's share of the room, relaxed a few steps a frame until it settles, then still.  The cards sit in their cells; a cell
     //      can be dragged by its margin.  Same bodies, same places (Places), same cards — switching either way is cheap.  Kept per viewer
-    const LOOKS = ['boxes', 'cells'] as const
-    let look: (typeof LOOKS)[number] = $state((() => { try { return localStorage.getItem('cytoss_look') === 'cells' ? 'cells' : 'boxes' } catch { return 'boxes' } })())
+    //  And STACK (owner, same day: "cells|boxes|stack, where we might learn %House is the size of all the others and they can be stacked beside
+    //   it"): cytoss_world grow_pack, the growing bin packer — biggest first, the rest beside it, then below, toward the pane's shape.
+    const LOOKS = ['boxes', 'cells', 'stack'] as const
+    const LOOK_SAY = { boxes: '▢ boxes', cells: '⬡ cells', stack: '▤ stack' }
+    let look: (typeof LOOKS)[number] = $state((() => { try { const l = localStorage.getItem('cytoss_look'); return (LOOKS as readonly string[]).includes(l ?? '') ? l as any : 'boxes' } catch { return 'boxes' } })())
     $effect(() => {
         const l = look
         try { localStorage.setItem('cytoss_look', l) } catch {}
-        if (ready && cy) untrack(() => { cells = []; tick().then(() => { if (l === 'boxes') cy?.resize(); turns?.offer(() => frame(tree), 'hurry') }) })
+        if (ready && cy) untrack(() => { cells = []; stack_key = ''; foam_key = ''; tick().then(() => { if (l === 'boxes') cy?.resize(); turns?.offer(() => frame(tree), 'hurry') }) })
     })
     type Cell = { id: string, d: string, bd: string, bg: string, ghost: boolean }
     let cells: Cell[] = $state([])
@@ -69,18 +72,21 @@
     }
 
     // 3. the GLASS
-    type Seat = { id: string, g: any, ghost: boolean, age: number, x: number, y: number, z: number, born: boolean, delta: number }
+    type Seat = { id: string, g: any, ghost: boolean, age: number, x: number, y: number, z: number, born: boolean, delta: number, mw?: number }
     let seats: Seat[] = $state([])
     const cards = new Map<string, HTMLDivElement>()
     // STICKY SIZES: a body's box grows at once but shrinks only once its card has stayed smaller for SHRINK_MS — a row coming and going
     //  inside a card must not re-pack the neighbours each time (owner 2026-11-25: "it is very spastic... lots of debouncing still to do")
     const boxes = new Map<string, { w: number, h: number, smaller: number }>()
-    function sticky(id: string, w: number, h: number, now: number) {
+    // in the stack a card's box is a TILE that others are fitted round, so it holds its size far longer (the cells, twice SHRINK_MS) (a Postie line with a value or
+    //  three more swung its card 360↔600px wide every few seconds, and each swing re-fitted the stack) — STICK_MS
+    const STICK_MS = 20000
+    function sticky(id: string, w: number, h: number, now: number, hold = SHRINK_MS) {
         const b = boxes.get(id)
         if (!b || w > b.w || h > b.h) { const n = { w: Math.max(w, b?.w ?? 0), h: Math.max(h, b?.h ?? 0), smaller: 0 }; boxes.set(id, n); return n }
         if (w < b.w - 4 || h < b.h - 4) {
             b.smaller ||= now
-            if (now - b.smaller > SHRINK_MS) { b.w = w; b.h = h; b.smaller = 0 }
+            if (now - b.smaller > hold) { b.w = w; b.h = h; b.smaller = 0 }
         } else b.smaller = 0
         return b
     }
@@ -128,6 +134,7 @@
     function frame(groups: any[]): number {
         if (!cy) return 0
         if (look === 'cells') return foam_frame(groups)
+        if (look === 'stack') return stack_frame(groups)
         const alive = new Set(groups.map((g) => g.id))
         const now = performance.now()
         // the places: each body where it first stood; a gone one a ghost (its last card, fading) holding its place for GHOST_MS, an
@@ -213,6 +220,7 @@
             seat_pending = 0
             if (!cy) return
             if (look === 'cells') return foam_seat()
+            if (look === 'stack') return stack_seat()
             publish()
             const z = cy.zoom(), now = performance.now()
             // the cards: every body standing, a ghost's its last; a group not yet framed sits off-screen to be measured
@@ -232,15 +240,23 @@
     const foam = new Foam()
     let foam_items: { id: string, area: number }[] = []
     let foam_run = 0, foam_ticks = 0
-    // the cards' scale in the foam: 1 while they fit (about half the pane), stepping OUT only (as the boxes' zoom) — ⤢ resets
-    const FOAM_ZOOMS = [1, 0.85, 0.7, 0.55, 0.45]
+    // the cards' scale in cells|stack: ZOOMED UP to fill the pane (owner 2026-11-26: "keep is zoomed right up on the pane (also bufferdly
+    //  to avoid jittering constantly)") — a new zoom is taken only when it is BUFFER bigger, or when the cards would spill (at once when
+    //   `hard`, else past SPILL), and then with HEADROOM, so the next few rows a card grows don't step it again
+    const Z_LO = 0.4, Z_HI = 2.2, BUFFER = 1.15, SPILL = 0.9, HEADROOM = 0.94
+    const buffered = (cur: number, want: number, hard = false) => {
+        want = Math.max(Z_LO, Math.min(Z_HI, want))
+        const take = want < cur * (hard ? 1 : SPILL) || want > cur * BUFFER
+        return take ? Math.max(Z_LO, Math.round(want * HEADROOM * 50) / 50) : cur
+    }
     let foam_z = 1
     // STRETCH: the foam is cut in a space squashed by the cards' typical aspect (wide cards, wide cells — unsquashed, a wide short pane cut
     //  into tall strips and every card spilled out of its cell); quantized so it seldom changes
     let ax = 1
     // where each card was last seated — it moves only when its cell's middle moved more than SETTLE px (then slides there)
-    const SETTLE = 24
-    const sat = new Map<string, { x: number, y: number }>()
+    const SETTLE = 36
+    //  and it is ANCHORED TOP-LEFT there (as in the boxes): centred on its cell's middle, a card growing a row shifted up by half of it
+    const sat = new Map<string, { cx: number, cy: number, x: number, y: number, z: number }>()
     function foam_frame(groups: any[]): number {
         const now = performance.now()
         standing = bodies.see(groups, (g) => g.id, now)
@@ -252,18 +268,18 @@
         if (Math.abs(want - ax) >= 0.25) ax = want
         foam.size(W / ax, Ht)
         foam_items = standing.map((e) => {
-            const c = cards.get(e.key), b = e.ghost ? boxes.get(e.key) : sticky(e.key, (c?.offsetWidth ?? 120) + 2 * PAD, (c?.offsetHeight ?? 30) + 2 * PAD, now)
+            const c = cards.get(e.key), b = e.ghost ? boxes.get(e.key) : sticky(e.key, (c?.offsetWidth ?? 120) + 2 * PAD, (c?.offsetHeight ?? 30) + 2 * PAD, now, 2 * SHRINK_MS)
             const a = (b?.w ?? 120) * (b?.h ?? 40)
             if (!e.ghost) fill += a
-            // a ghost's room shrinks as it fades — its cell closes and the neighbours take it
+            // a ghost's room is halved once, when it goes, and closes when its time is up — two re-fits.  (It used to shrink as it faded,
+            //  and every 15% step of that re-fitted the whole foam: filmed at 40ms, a cell somewhere slid every second or two)
             // rounded to ~15% steps, so a card breathing a row doesn't re-target the foam
             const q = (v: number) => Math.round(Math.pow(1.15, Math.round(Math.log(Math.max(1, v)) / Math.log(1.15))))
-            return { id: e.key, area: q(e.ghost ? a * 0.3 * (1 - e.age) + 1 : a) }
+            return { id: e.key, area: q(e.ghost ? a * 0.5 : a) }
         })
         const key = ax + '|' + W + 'x' + Ht + '|' + foam_items.map((i) => i.id + ':' + i.area).join(';')
-        const need = Math.sqrt((0.5 * W * Ht) / Math.max(1, fill))
-        const step = FOAM_ZOOMS.find((z) => z <= need) ?? FOAM_ZOOMS[FOAM_ZOOMS.length - 1]
-        foam_z = Math.min(foam_z, step)
+        // the cards cover ~60% of the pane — the rest is the cells' margins, and room for a cell's odd shape
+        foam_z = buffered(foam_z, Math.sqrt((0.6 * W * Ht) / Math.max(1, fill)))
         for (const { item: g } of standing) {
             const rows = g.rows.length, was_n = last_n.get(g.id)
             if (was_n !== undefined && was_n !== rows) delta_at.set(g.id, { d: rows - was_n, t: now })
@@ -300,33 +316,118 @@
         seats = [...standing, ...fresh].map((e) => {
             const p = foam.polys.get(e.key), b = boxes.get(e.key)
             const c0 = p ? poly_centroid(p) : null
-            let c = c0 ? { x: c0.x * ax, y: c0.y } : null
-            if (c) {
+            const c = c0 ? { x: c0.x * ax, y: c0.y } : null
+            let tl: { x: number, y: number } | null = null
+            if (c && b) {
                 const was = sat.get(e.key)
-                if (was && Math.hypot(was.x - c.x, was.y - c.y) < SETTLE) c = was
-                else sat.set(e.key, c)
+                if (was && was.z === z && Math.hypot(was.cx - c.x, was.cy - c.y) < SETTLE) tl = was
+                else { tl = { x: c.x - (b.w / 2) * z, y: c.y - (b.h / 2) * z }; sat.set(e.key, { cx: c.x, cy: c.y, ...tl, z }) }
             } else sat.delete(e.key)
-            // centred on its cell's middle, kept inside the pane
-            const at = c && b ? { x: Math.max(4, Math.min(W - b.w * z - 4, c.x - (b.w / 2) * z)) + PAD * z, y: Math.max(4, Math.min(Ht - b.h * z - 4, c.y - (b.h / 2) * z)) + PAD * z } : { x: -9999, y: -9999 }
+            // THE CELL SHAPES ITS INNARD: the card is as wide as its cell is across its middle (so its rows wrap to the cell, not past it) —
+            //  the first step of the cell's shape reaching inside; the owner's aim is the structure going on down, %House/Got as cells in a
+            //   cell.  Quantized to 24px, so a cell breathing doesn't re-wrap the card
+            const mw = p && c0 ? Math.max(140, Math.min(560, Math.round((chord(p, c0.y) * ax / z - 2 * PAD - 8) / 24) * 24)) : undefined
+            // kept inside the pane
+            const at = tl && b ? { x: Math.max(4, Math.min(W - b.w * z - 4, tl.x)) + PAD * z, y: Math.max(4, Math.min(Ht - b.h * z - 4, tl.y)) + PAD * z } : { x: -9999, y: -9999 }
             const d = delta_at.get(e.key)
-            return { id: e.key, g: e.item, ghost: e.ghost, age: e.age, x: at.x, y: at.y, z, born: !c, delta: d && now - d.t < 1600 ? d.d : 0 }
+            return { id: e.key, g: e.item, ghost: e.ghost, age: e.age, x: at.x, y: at.y, z, born: !c, delta: d && now - d.t < 1600 ? d.d : 0, mw }
         })
-        // the shape across the wall: each kind's biggest cell, as a rect about the pane's middle
-        const shape = new Map<string, Shape[number]>()
-        for (const e of standing) {
-            const p = foam.polys.get(e.key)
-            if (e.ghost || !p) continue
-            const xs = p.map((q) => q.x * ax), ys = p.map((q) => q.y)
-            const r = { kind: e.item.kind, x: (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - Ht / 2, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }
+        // the shape across the wall, and the jacks for the cables: each kind's biggest cell — as the box its area would make about its
+        //  middle, in its bounding box's proportions (the bounding boxes of neighbouring cells overlap, so their jacks lay over each other)
+        file_shape(standing.filter((e) => !e.ghost && foam.polys.get(e.key)).map((e) => {
+            const p = foam.polys.get(e.key)!, xs = p.map((q) => q.x * ax), ys = p.map((q) => q.y), m = poly_centroid(p)
+            const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys)
+            const k = Math.sqrt(Math.min(1, (Math.abs(poly_area(p)) * ax) / Math.max(1, bw * bh)))
+            return { kind: e.item.kind, x: m.x * ax - (bw * k) / 2, y: m.y - (bh * k) / 2, w: bw * k, h: bh * k }
+        }))
+    }
+    // how wide a polygon is along the line y
+    function chord(p: { x: number, y: number }[], y: number) {
+        let lo = Infinity, hi = -Infinity
+        for (let i = 0; i < p.length; i++) {
+            const a = p[i], b = p[(i + 1) % p.length]
+            if ((a.y - y) * (b.y - y) > 0 || a.y === b.y) continue
+            const x = a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x)
+            lo = Math.min(lo, x); hi = Math.max(hi, x)
+        }
+        return hi > lo ? hi - lo : 0
+    }
+    // file the look's shape (pane-space rects, top-left + size) for the code side's rack, and their middles as the cables' jacks
+    function file_shape(rects: { kind: string, x: number, y: number, w: number, h: number }[]) {
+        const W = stage.clientWidth, Ht = stage.clientHeight, shape = new Map<string, Shape[number]>()
+        for (const r of rects) {
             const had = shape.get(r.kind)
-            if (!had || had.w * had.h < r.w * r.h) shape.set(r.kind, r)
+            if (!had || had.w * had.h < r.w * r.h) shape.set(r.kind, { kind: r.kind, x: r.x + r.w / 2 - W / 2, y: r.y + r.h / 2 - Ht / 2, w: r.w, h: r.h })
         }
         patch_shape(name, [...shape.values()])
-        // the jacks for the cables: each cell's centroid on the screen
-        if (stage && name) {
+        if (name) {
             const R = stage.getBoundingClientRect()
-            patch_put(name, 'data', standing.filter((e) => !e.ghost && foam.polys.get(e.key)).map((e) => { const c = poly_centroid(foam.polys.get(e.key)!); return { kind: e.item.kind, x: R.left + c.x * ax, y: R.top + c.y } }), R)
+            patch_put(name, 'data', rects.map((r) => ({ kind: r.kind, x: R.left + r.x + r.w / 2, y: R.top + r.y + r.h / 2 })), R)
         }
+    }
+
+    // ── STACK: the growing packer ────────────────────────────────────────────────────────────────────────────────────────────────────
+    let stack_at = new Map<string, { x: number, y: number }>(), stack_wh = { w: 0, h: 0 }, stack_key = '', stack_z = 1, stack_aspect = 1.7, stack_o = { x: 0, y: 0, z: 0, W: 0, H: 0 }
+    const STACK_ASPECTS = [0.6, 0.8, 1, 1.3, 1.7, 2.2, 2.8, 3.6, 4.6, 6], SWITCH = 1.1
+    function stack_frame(groups: any[]): number {
+        const now = performance.now()
+        standing = bodies.see(groups, (g) => g.id, now)
+        // a ghost keeps its box (its place) until its time is up
+        const items = standing.map((e) => {
+            const c = cards.get(e.key), b = e.ghost ? boxes.get(e.key) : sticky(e.key, (c?.offsetWidth ?? 120) + 2 * PAD, (c?.offsetHeight ?? 30) + 2 * PAD, now, STICK_MS)
+            return { id: e.key, w: Math.round((b?.w ?? 120) / 24) * 24, h: Math.round((b?.h ?? 40) / 24) * 24 }
+        })
+        const W = stage.clientWidth, Ht = stage.clientHeight
+        const key = W + 'x' + Ht + '|' + items.map((i) => i.id + ':' + i.w + 'x' + i.h).join(';')
+        if (key !== stack_key) {
+            stack_key = key
+            // THE ARRANGEMENT THAT ZOOMS BIGGEST: a few bin shapes tried, the one whose pack fills the pane most wins — but the standing one
+            //  holds unless another beats it by SWITCH (owner 2026-11-26: "it breaks into three stack a bit prematurely can we buffer that")
+            //  The standing one is the LAST ARRANGEMENT KEPT (keep_pack: everyone where they were, a newcomer in the best free corner) while
+            //   nothing collides — so a card growing a row moves nobody
+            const fit = (r: { w: number, h: number }) => Math.min((W - 16) / Math.max(1, r.w), (Ht - 16) / Math.max(1, r.h))
+            const kept = stack_at.size ? keep_pack(stack_at, items, (w, h) => fit({ w, h }), 12) : null
+            let best = { aspect: stack_aspect, r: kept ?? grow_pack(items, stack_aspect, 12) }, mine = fit(best.r), top = mine
+            for (const aspect of STACK_ASPECTS) {
+                if (aspect === stack_aspect && !kept) continue
+                const r = grow_pack(items, aspect, 12), f = fit(r)
+                if (f > top) { top = f; if (f > mine * SWITCH) best = { aspect, r } }
+            }
+            stack_aspect = best.aspect
+            stack_at = best.r.at; stack_wh = { w: best.r.w, h: best.r.h }
+            stack_z = buffered(stack_z, fit(best.r), true)
+        }
+        for (const { item: g } of standing) {
+            const rows = g.rows.length, was_n = last_n.get(g.id)
+            if (was_n !== undefined && was_n !== rows) delta_at.set(g.id, { d: rows - was_n, t: now })
+            last_n.set(g.id, rows)
+        }
+        stack_seat()
+        return 0
+    }
+    function stack_seat() {
+        const now = performance.now(), z = stack_z, W = stage.clientWidth, Ht = stage.clientHeight
+        // the bin centred in the pane — and held there: a bin a card wider doesn't re-centre everyone; only a new zoom, a pane resize,
+        //  a bin running off the pane, or one sitting well off-centre does
+        const cx = Math.max(8, (W - stack_wh.w * z) / 2), cy_ = Math.max(8, (Ht - stack_wh.h * z) / 2), o = stack_o
+        const off = o.z !== z || o.W !== W || o.H !== Ht || o.x + stack_wh.w * z > W - 4 || o.y + stack_wh.h * z > Ht - 4
+            || Math.abs(o.x - cx) > W * 0.12 || Math.abs(o.y - cy_) > Ht * 0.12
+        if (off) stack_o = { x: cx, y: cy_, z, W, H: Ht }
+        const ox = stack_o.x, oy = stack_o.y
+        const fresh = untrack(() => tree).filter((g) => !standing.some((e) => e.key === g.id)).map((g) => ({ key: g.id, item: g, ghost: false, age: 0 }))
+        cells = []
+        // a WIDE pane, wide cards: a tall card (House's open rows) wraps wider and comes out shorter — the stack's height is what holds the
+        //  zoom down when the pane is a letterbox (2-up column).  Of the pane's shape only, never of the zoom (no feedback), in 48px steps
+        const mw = Math.max(380, Math.min(760, Math.round((380 * Math.sqrt(Math.max(1, W / Math.max(1, Ht) / 1.5))) / 48) * 48))
+        seats = [...standing, ...fresh].map((e) => {
+            const a = stack_at.get(e.key), d = delta_at.get(e.key)
+            const at = a ? { x: ox + (a.x + PAD) * z, y: oy + (a.y + PAD) * z } : { x: -9999, y: -9999 }
+            return { id: e.key, g: e.item, ghost: e.ghost, age: e.age, x: at.x, y: at.y, z, born: !a, delta: d && now - d.t < 1600 ? d.d : 0, mw: mw > 380 ? mw : undefined }
+        })
+        file_shape(standing.filter((e) => !e.ghost && stack_at.get(e.key)).map((e) => {
+            const a = stack_at.get(e.key)!, b = boxes.get(e.key)
+            return { kind: e.item.kind, x: ox + a.x * z, y: oy + a.y * z, w: (b?.w ?? 120) * z, h: (b?.h ?? 40) * z }
+        }))
     }
     // drag a cell by its margin: its seed follows the pointer, and the foam relaxes round it when let go
     function cell_drag(ev: PointerEvent, id: string) {
@@ -420,14 +521,14 @@
         <small class="dim">/* opens a row</small>
         <button type="button" title="≈ the trail — the world's past, pulled away behind it: {TRAILS.join(' · ')} (now {trail}) — looks only, keeps nothing"
             onclick={() => trail = TRAILS[(TRAILS.indexOf(trail) + 1) % TRAILS.length]}>≈ {trail}</button>
-        <button type="button" title="the look: boxes or cells (a voronoi weighted by each body's size, Vyto's) — the same bodies either way (now {look})"
-            onclick={() => look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]}>{look === 'cells' ? '⬡ cells' : '▢ boxes'}</button>
-        <button type="button" title="back to the readable view (cards at their own size) — your own zoom|pan holds until you press this" onclick={() => { held = false; zoomed_for = 0; foam_z = 1; if (cy) { if (look === 'cells') turns?.offer(() => frame(tree), 'hurry'); else view() } }}>⤢</button>
+        <button type="button" title="the look: boxes (a potato on a graph) · cells (the pane cut into a cell per body, each its card's share) · stack (biggest first, the rest stacked beside it) — the same bodies and cards every way (now {look})"
+            onclick={() => look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]}>{LOOK_SAY[look]}</button>
+        <button type="button" title="back to the readable view (cards at their own size) — your own zoom|pan holds until you press this" onclick={() => { held = false; zoomed_for = 0; foam_z = 1; stack_z = 1; stack_key = ''; if (cy) { if (look !== 'boxes') turns?.offer(() => frame(tree), 'hurry'); else view() } }}>⤢</button>
         {#if onclose}<button type="button" title="close the data graph" onclick={onclose}>×</button>{/if}
     </div>
     <div class="stage" bind:this={stage}>
         <canvas class="trail" bind:this={hist}></canvas>
-        <div class="cy" class:away={look === 'cells'} bind:this={el}></div>
+        <div class="cy" class:away={look !== 'boxes'} bind:this={el}></div>
         {#if cells.length}
             <svg class="cells">
                 {#each cells as c (c.id)}<path role="presentation" onpointerdown={(ev) => cell_drag(ev, c.id)} d={c.d} fill={c.bg} fill-opacity={c.ghost ? 0.15 : 0.75} stroke={c.bd} stroke-width={c.ghost ? 1 : 1.6} stroke-dasharray={c.ghost ? '5 4' : null} stroke-linejoin="round" />{/each}
@@ -437,7 +538,7 @@
             {#each seats as s (s.id)}
                 {@const g = s.ghost ? s.g : (by_id.get(s.id) ?? s.g)}
                 {#if g}
-                    <div class="card" class:slides={look === 'cells'} class:born={s.born && !s.ghost} class:ghost={s.ghost} use:card={s.id} style="transform: translate({s.x}px, {s.y}px) scale({s.z}){s.ghost ? ';opacity:' + ghost_opacity(s.age) : ''}">
+                    <div class="card" class:slides={look !== 'boxes'} class:born={s.born && !s.ghost} class:ghost={s.ghost} use:card={s.id} style="transform: translate({s.x}px, {s.y}px) scale({s.z}){s.mw ? ';max-width:' + s.mw + 'px' : ''}{s.ghost ? ';opacity:' + ghost_opacity(s.age) : ''}">
                         <MushLevel groups={[g]} {arrive} {H} />
                         {#if s.delta}<span class="delta" class:less={s.delta < 0}>{s.delta > 0 ? '✚' : '✕'}{Math.abs(s.delta)}</span>{/if}
                     </div>

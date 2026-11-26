@@ -159,3 +159,39 @@ export function grow_pack(items: { id: string, w: number, h: number }[], aspect 
     }
     return { at, w: root.w - gap, h: root.h - gap }
 }
+
+// KEEP A PACK — the last arrangement carried on while it still holds (owner 2026-11-26: the stack "breaks into three stack a bit prematurely
+//  can we buffer that").  Every item keeps its old top-left, the biggest first; a changed size is fine while it overlaps nothing; one that
+//   now would (it, or a bigger neighbour, grew) hops — like a newcomer it takes the free corner (right of, or below, something standing)
+//    that leaves the bin zooming biggest; a gone one leaves its hole.  So a card growing moves at most the smaller cards it ran into, never
+//     the whole stack.  `fit` scores a bin (w, h) as the zoom it would get; the caller still repacks when a fresh pack beats it well.
+export function keep_pack(prev: Map<string, { x: number, y: number }>, items: { id: string, w: number, h: number }[], fit: (w: number, h: number) => number, gap = 16) {
+    const put: { id: string, x: number, y: number, w: number, h: number }[] = []
+    const clear = (r: { x: number, y: number, w: number, h: number }) =>
+        put.every((q) => r.x >= q.x + q.w + gap || q.x >= r.x + r.w + gap || r.y >= q.y + q.h + gap || q.y >= r.y + r.h + gap)
+    const bin = () => ({ w: Math.max(0, ...put.map((q) => q.x + q.w)), h: Math.max(0, ...put.map((q) => q.y + q.h)) })
+    const fresh: typeof items = []
+    for (const i of [...items].sort((a, b) => b.w * b.h - a.w * a.h || (a.id < b.id ? -1 : 1))) {
+        const p = prev.get(i.id)
+        const r = p && { id: i.id, x: p.x, y: p.y, w: i.w, h: i.h }
+        if (r && clear(r)) put.push(r); else fresh.push(i)
+    }
+    for (const i of fresh) {
+        let best: (typeof put)[number] | null = null, score = -1
+        const xs = [0, ...put.map((q) => q.x + q.w + gap)], ys = [0, ...put.map((q) => q.y + q.h + gap)]
+        for (const x of xs) for (const y of ys) {
+            const r = { id: i.id, x, y, w: i.w, h: i.h }
+            if (!clear(r)) continue
+            put.push(r); const b = bin(); put.pop()
+            const s = fit(b.w, b.h) - (x + y) * 1e-6
+            if (s > score) { score = s; best = r }
+        }
+        if (!best) best = { id: i.id, x: Math.max(0, ...put.map((q) => q.x + q.w + gap)), y: 0, w: i.w, h: i.h }
+        put.push(best)
+    }
+    // pulled back to 0,0 when the left|top items left
+    const x0 = Math.min(...put.map((q) => q.x)), y0 = Math.min(...put.map((q) => q.y))
+    const at = new Map(put.map((q) => [q.id, { x: q.x - x0, y: q.y - y0 }]))
+    const b = bin()
+    return { at, w: b.w - x0, h: b.h - y0 }
+}

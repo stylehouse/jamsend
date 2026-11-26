@@ -309,3 +309,30 @@ describe('grow_pack — the big one first, the rest stacked beside it', () => {
         expect(R.filter((r) => r.id !== 'house').some((r) => r.x >= 380)).toBe(true)
     })
 })
+
+import { keep_pack } from '../src/lib/L/cytoss_world'
+describe('keep_pack — the last stack carried on while it holds', () => {
+    const items = [{ id: 'house', w: 380, h: 270 }, { id: 'town', w: 380, h: 50 }, { id: 'dog', w: 180, h: 30 }, { id: 'office', w: 300, h: 80 }]
+    const fit = (w: number, h: number) => Math.min(1200 / w, 400 / h)
+    const first = grow_pack(items, 3, 16)
+    it('a card growing a little moves nobody', () => {
+        const k = keep_pack(first.at, items.map((i) => i.id === 'dog' ? { ...i, h: 40 } : i), fit, 16)
+        for (const i of items) expect(k.at.get(i.id)).toEqual(first.at.get(i.id))
+    })
+    it('a newcomer takes a free corner and the rest stay', () => {
+        const k = keep_pack(first.at, [...items, { id: 'postie', w: 200, h: 40 }], fit, 16)
+        for (const i of items) expect(k.at.get(i.id)).toEqual(first.at.get(i.id))
+        const p = k.at.get('postie')!
+        for (const i of items) { const a = k.at.get(i.id)!; expect(p.x >= a.x + i.w + 16 || a.x >= p.x + 200 + 16 || p.y >= a.y + i.h + 16 || a.y >= p.y + 40 + 16).toBe(true) }
+    })
+    it('a grown card keeps its place and only the smaller cards it ran into hop', () => {
+        const grown = items.map((i) => i.id === 'house' ? { ...i, w: 600 } : i)
+        const k = keep_pack(first.at, grown, fit, 16)
+        expect(k.at.get('house')).toEqual(first.at.get('house'))
+        const R = grown.map((i) => ({ ...i, ...k.at.get(i.id)! }))
+        for (const a of R) for (const b of R) if (a !== b) expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true)
+        // the biggest of the others (town) is never the one that hops while a smaller one is in the way
+        const dog = keep_pack(first.at, items.map((i) => i.id === 'dog' ? { ...i, w: 420 } : i), fit, 16)
+        for (const id of ['house', 'town']) expect(dog.at.get(id)).toEqual(first.at.get(id))
+    })
+})

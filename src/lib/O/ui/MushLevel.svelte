@@ -72,19 +72,31 @@
     //    growth to the right, stretched (owner 2026-11-25, sampled at 0.1s on Post: "like they're nervous about springing into existence").
     //  Here a move is measured in the card's own layout (offsetLeft|Top, which no transform touches), taken just before each update, and
     //   played as a translate only — a row that didn't change place inside its card never moves, whatever its card does.
+    //  A place is measured WITHIN ITS LIST (less its parent's offset) and only a FRESH reading counts: filmed at 40ms (owner 2026-11-26,
+    //   "still some twitching"), a nested level's Got slid in from 224px below — its reading was taken before the card's rows above it
+    //    opened, by a level whose own groups hadn't changed since.  Its whole list had moved, not it; and the reading was old news
     const was_at = new Map<Element, { x: number, y: number }>()
+    let read_at = 0
+    const at = (node: HTMLElement) => {
+        const p = node.parentElement as HTMLElement | null, same = p && p.offsetParent === node.offsetParent
+        return { x: node.offsetLeft - (same ? p!.offsetLeft : 0), y: node.offsetTop - (same ? p!.offsetTop : 0) }
+    }
     function sited(node: HTMLElement) {
-        was_at.set(node, { x: node.offsetLeft, y: node.offsetTop })
+        was_at.set(node, at(node))
         return { destroy() { was_at.delete(node) } }
     }
     $effect.pre(() => {
         void groups; void now
-        for (const node of was_at.keys()) was_at.set(node, { x: (node as HTMLElement).offsetLeft, y: (node as HTMLElement).offsetTop })
+        read_at = performance.now()
+        for (const node of was_at.keys()) was_at.set(node, at(node as HTMLElement))
     })
     function slide(node: HTMLElement, _rects: any, { duration = 380 } = {}) {
-        const b = was_at.get(node)
-        const dx = b ? b.x - node.offsetLeft : 0, dy = b ? b.y - node.offsetTop : 0
-        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return { duration: 0 }
+        const b = performance.now() - read_at < 120 ? was_at.get(node) : null, a = at(node)
+        const dx = b ? b.x - a.x : 0, dy = b ? b.y - a.y : 0
+        // only a change of LINE slides: a place moving along its line is the line reflowing (a neighbour widened, a value came or went),
+        //  and tweened it read as twitching — "tween-from-half-their-width-from-the-right" (owner 2026-11-26).  So a spread's values
+        //   never slide at all; they're words in a line
+        if (Math.abs(dy) < 2) return { duration: 0 }
         return { duration, easing: cubicOut, css: (_t: number, u: number) => `transform: translate(${u * dx}px, ${u * dy}px)` }
     }
 
@@ -148,7 +160,7 @@
                         <span class="kv spread">
                             {#if col.k !== group.kind}<span class="k">{col.k}:</span>{/if}
                             {#each placed(group.id + '|' + col.k, col.values, (v: any) => String(v.v), now, 0) as ve (ve.key)}
-                                <button class="val" class:ghost={ve.ghost} style={ghostly(ve)} use:sited animate:slide title="open the rows that say this"
+                                <button class="val" class:ghost={ve.ghost} style={ghostly(ve)} title="open the rows that say this"
                                     onclick={() => open_where(group, ve.item)}>{say_in(col, ve.item.v) || col.k}{#if ve.item.n > 1 && !ve.ghost}<span class="n">×{ve.item.n}</span>{/if}</button>
                             {/each}
                         </span>

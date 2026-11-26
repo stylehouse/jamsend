@@ -263,6 +263,38 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
                 kind's biggest cell.  Tests: Foam fills the pane to each share within 3%, holds still once settled, a newcomer only nudges.
                  Filmed at 0.04s: about 2 slides per card in 8s on a playing Post — each a body arriving or leaving, which in a space-filling
                   layout takes room from everyone.  Owed: weighting newcomers in gradually (grow a cell from nothing rather than a step).
+        Then (owner): *"we have no idea what shape the cells are though, that should inform the shape of the innard somehow, and ideally the
+         structure continues in every direction down into %House/Got etc (keep that in mind) — but how about another: cells|boxes|stack,
+          where we might learn %House is the size of all the others and they can be stacked beside it. classic algorithm right?"*
+         (a) **The cell shapes its innard** — first step only: a card is as wide as its cell is across its middle (`chord`, 24px steps), so
+          its rows wrap to the cell.  The aim, KEPT IN MIND, not built: the same foam all the way down — %House's rows as cells inside
+           %House's cell, %Got inside those — one technique at every depth, as Places already is for order.  That wants MushLevel to draw a
+            level as a foam inside a given polygon, and the Foam to take any convex frame (power_cells already does; Foam fixes a rectangle).
+         (b) **STACK** — yes, classic: `cytoss_world grow_pack`, the growing binary-tree bin packer (Jake Gordon's sprite-sheet packer):
+          biggest first, each box into the first free room that fits (a used room splits into right and below), else the bin grows right or
+           down toward the pane's aspect.  House lands at the corner, the rest beside it then below; re-packed only when the set or a
+            24px-rounded size changes; cards slide; scale steps out only.  Test: no overlaps, House at the corner, the rest beside it on a
+             wide pane.  Filmed: ~1.5 slides a card in 8s (arrivals), cells ~2.
+        Then (owner, 2026-11-26): *"that's still making really bad use of screen real estate, the text is only just legible... on the stack
+         mode, it's about the same... it breaks into three stack a bit prematurely can we buffer that... and keep is zoomed right up on the
+          pane (also bufferdly to avoid jittering constantly)"* — and *"there's still some twitching, tween-from-half-their-width-from-the-right
+           values in Stuffmush"*.  Filmed every 40ms after 40s of a playing Post (scripts aside: a throwaway playwright film; numbers per 15s):
+         (a) **Zoom UP, buffered** (`buffered()`): cells|stack scale to fill — stack to the bin's fit, cells to cards ≈ 60% of the pane — taken
+          only past 15% bigger, or when spilling (stack at once, cells past 10%), and then with 6% HEADROOM so the next rows don't step it again.
+         (b) **Stack arrangement buffered**: several bin shapes tried, the one that zooms biggest wins only by > 10%; and the standing one is
+          KEPT (`keep_pack`: everyone at their old top-left, biggest first; a card that now collides hops to the free corner that zooms best,
+           so a growing card moves at most the smaller cards it ran into).  Stack's origin is held (a bin a card wider doesn't re-centre).
+            Cards in a wide pane wrap wider (≤760px, by the pane's shape only).  Tiles hold their size 20s (`STICK_MS`) — Postie swung
+             360↔600px every few seconds.  Stack: everything slid every ~2s → one whole-stack move (a zoom step) + one hop in 15s.
+         (c) **Cells**: a ghost's area halves once (it used to shrink with its fade — every 15% step re-fitted the whole foam); a card is anchored
+          TOP-LEFT in its cell (centred, a card growing a row moved up by half of it); SETTLE 36px; jacks from a cell's area-box about its middle
+           (the bounding boxes overlapped, so jacks lay over each other).  139 card moves → ~5 episodes in 15s.  Still: cells mismatch their
+            cards (a card that shrank keeps a big cell for 8s; a big card overhangs its cell) — the space-filling foam and fixed-size cards
+             fight; see the TILES look (next) for the version where the cell IS the card.
+         (d) **Stuffmush twitch** — two causes in MushLevel's slide: a level's reading of where its rows were went STALE when the card's rows
+          above it opened (the level's own groups unchanged, so no re-read) — a nested Got slid in from 224px below; now a place is measured
+           within its own list, and only a fresh reading animates.  And a spread's VALUES no longer slide at all, nor does any move along a
+            line — words reflowing in a line are not motion; only a change of line slides.
         **For the students** (owner: *"I think I'm going to be taking uni students into most of these problems"*) — the open problems, each
          small enough to hand over: ghosts at ROW level (inside a card: Stuffica's `%TheALimbo,keep` already holds a gone point n walks —
           draw it); a scrolling series reading as scrolling (a procession: slots that advance rather than refill); the potato's stability
