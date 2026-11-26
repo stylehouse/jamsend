@@ -76,12 +76,26 @@ export function patch_shape_of(world: string): Shape | null {
 }
 // a shape seated against an edge of `box` on the `face` side (the side toward the other pane), `width` wide (or tall, for left|right),
 //  and at most `depth` deep (away from the box), mirrored so the data side's near edge is this side's near edge; `gap` from the box
-export function reflect(shape: Shape, face: Facing, box: { x1: number, y1: number, x2: number, y2: number }, span: number, gap = 90, depth = Infinity): Shape {
+// HOLD — a reflection that keeps its frame between calls (owner 2026-11-26: the jacks "zooming around constantly, even more than the
+//  codegraph nodes they're based on").  Fitted to the shape's bounds every time, a kind arriving at the potato's rim rescaled and
+//   re-centred EVERY jack.  Held, the frame only widens: its bounds grow (never shrink back) and its scale only falls, and the data's
+//    own origin — pinned to the data pane's middle — stays the middle along the divide.  So a jack moves only when its own body moved,
+//     or when the potato outgrew everything seen before.
+export type Hold = { x1: number, y1: number, x2: number, y2: number, s: number }
+export function reflect(shape: Shape, face: Facing, box: { x1: number, y1: number, x2: number, y2: number }, span: number, gap = 90, depth = Infinity, hold?: Partial<Hold>): Shape {
     if (!shape.length) return []
-    const x1 = Math.min(...shape.map((r) => r.x - r.w / 2)), x2 = Math.max(...shape.map((r) => r.x + r.w / 2))
-    const y1 = Math.min(...shape.map((r) => r.y - r.h / 2)), y2 = Math.max(...shape.map((r) => r.y + r.h / 2))
+    let x1 = Math.min(...shape.map((r) => r.x - r.w / 2)), x2 = Math.max(...shape.map((r) => r.x + r.w / 2))
+    let y1 = Math.min(...shape.map((r) => r.y - r.h / 2)), y2 = Math.max(...shape.map((r) => r.y + r.h / 2))
     const across = face === 'left' || face === 'right'
-    const s = Math.min(1, span / Math.max(1, across ? y2 - y1 : x2 - x1), depth / Math.max(1, across ? x2 - x1 : y2 - y1))
+    if (hold) {
+        // grown, never shrunk back
+        x1 = Math.min(x1, hold.x1 ?? x1); x2 = Math.max(x2, hold.x2 ?? x2); y1 = Math.min(y1, hold.y1 ?? y1); y2 = Math.max(y2, hold.y2 ?? y2)
+        // along the divide, about the origin: as far each way as the furthest side, so the middle stays 0
+        if (across) { const m = Math.max(-y1, y2); y1 = -m; y2 = m } else { const m = Math.max(-x1, x2); x1 = -m; x2 = m }
+        Object.assign(hold, { x1, x2, y1, y2 })
+    }
+    let s = Math.min(1, span / Math.max(1, across ? y2 - y1 : x2 - x1), depth / Math.max(1, across ? x2 - x1 : y2 - y1))
+    if (hold) { s = Math.min(s, hold.s ?? s); hold.s = s }
     const mid = across ? (box.y1 + box.y2) / 2 : (box.x1 + box.x2) / 2
     return shape.map((r) => {
         const w = r.w * s, h = r.h * s

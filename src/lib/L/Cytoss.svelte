@@ -20,7 +20,7 @@
     //     ⚑ catch it · ▶ read it · ⌖ align the panes on it · 🔎 find it — each one a :verb, the same the hole runs.
     import { onMount } from "svelte"
     import { Trail, TRAILS, type TrailMode } from "./cytoss_trail"
-    import { patch_put, patch_drop, patch_facing, patch_shape_of, reflect, wide, kind_hue, tilted } from "./cytoss_patch"
+    import { patch_put, patch_drop, patch_facing, patch_shape_of, reflect, type Hold, wide, kind_hue, tilted } from "./cytoss_patch"
     import { load_cytoscape } from "$lib/O/cyto_lazy"
     import { OUTSIDE, call_stems, call_segments, type CallGraph, type Stemmed, type Touch } from "$lib/L/land_calls"
     type Caught = { kept: number, seen: number, ended?: boolean, when?: string, occ?: { n?: number, from: string, matched?: string }[] }
@@ -90,6 +90,10 @@
     //    reflecting the blown-up and filled-in same-shape thing in the datagraph").  Kinds the data side doesn't show (×0) line up past it.
     //     Without one, a plain row|column.  Re-placed (animated) whenever the shape moves; the code itself isn't laid again
     let racked_for = ''
+    const STAY = 60
+    let held: Partial<Hold> = {}, held_for = ''
+    // where each kind last stood in the potato, and the line's slots for kinds the data never showed — both let go with the hold
+    const stood = new Map<string, { x: number, y: number }>(), slots = new Map<string, number>()
     let mirror = new Map<string, { w: number, h: number }>()
     function rack(animate: boolean) {
         const kinds = cy.nodes('.kind')
@@ -98,42 +102,67 @@
         const bb = code.boundingBox(), face = patch_facing(world, 'code', el.getBoundingClientRect()) || (wide(el) ? 'down' : 'right')
         const across = face === 'left' || face === 'right'
         const shape = patch_shape_of(world) ?? []
+        // debounced: the rack moves only when the data's shape moved by a cell (24px), not on every breath of a card
+        const q = (v: number) => Math.round(v / 24)
         const seen = shape.filter((r) => cy.getElementById('kind:' + r.kind).length)
-        const key = face + '|' + Math.round(bb.w) + 'x' + Math.round(bb.h) + '|' + seen.map((r) => [r.kind, Math.round(r.x), Math.round(r.y), Math.round(r.w), Math.round(r.h)].join(',')).join(';')
+        const key = face + '|' + Math.round(bb.w) + 'x' + Math.round(bb.h) + '|' + seen.map((r) => [r.kind, q(r.x), q(r.y), q(r.w), q(r.h)].join(',')).join(';')
         if (animate && key === racked_for) return
         racked_for = key
         const put = (k: any, q: { x: number, y: number }) => {
+            // HYSTERESIS: a jack moves only when its mirror moved by more than a jack's breadth (STAY) — the potato's own small shifts
+            //  (a card growing a row over there) are not news here.  Filmed at 0.1s before this: the big jacks were mid-slide 61 frames in 66
             const pq = k.position()
+            if (animate && Math.abs(pq.x - q.x) < STAY && Math.abs(pq.y - q.y) < STAY) return
             if (Math.abs(pq.x - q.x) < 0.5 && Math.abs(pq.y - q.y) < 0.5) return
             if (animate) k.animate({ position: q }, { duration: 420, easing: 'ease-in-out' }); else k.position(q)
         }
-        const placed = reflect(seen, face, bb, Math.max(260, 0.8 * (across ? bb.h : bb.w)), 90, Math.max(110, 0.4 * (across ? bb.w : bb.h)))
+        // the frame is HELD (cytoss_patch Hold) — widened, never refitted — and let go only when the code was laid again or the wall turned
+        if (held_for !== face + '|' + laid_for) { held_for = face + '|' + laid_for; held = {}; stood.clear(); slots.clear() }
+        const placed = reflect(seen, face, bb, Math.max(260, 0.8 * (across ? bb.h : bb.w)), 90, Math.max(110, 0.4 * (across ? bb.w : bb.h)), held)
         mirror = new Map(placed.map((r) => [r.kind, { w: r.w, h: r.h }]))
         for (const r of placed) {
             const k = cy.getElementById('kind:' + r.kind)
             size_jack(k)
             put(k, r)
         }
-        // the rest — kinds the data doesn't show now — in a line past the potato
+        for (const r of placed) stood.set(r.kind, { x: r.x, y: r.y })
+        // the rest — kinds the data doesn't show now.  One it showed before stays where it last stood (a ghost of its place, dashed by .none
+        //  when the world has none) — leaving the data is not a reason to travel; it comes back to the same spot.  One never shown takes a
+        //   slot in a line past the potato, its own for good (first come, first slot), so the line never re-spreads as kinds come and go
         const rest = kinds.filter((k: any) => !mirror.has(k.id().slice(5)))
         const far = placed.length ? (face === 'down' ? Math.max(...placed.map((r) => r.y + r.h / 2)) + 40 : face === 'up' ? Math.min(...placed.map((r) => r.y - r.h / 2)) - 40
             : face === 'right' ? Math.max(...placed.map((r) => r.x + r.w / 2)) + 80 : Math.min(...placed.map((r) => r.x - r.w / 2)) - 80)
             : (face === 'down' ? bb.y2 + 110 : face === 'up' ? bb.y1 - 110 : face === 'right' ? bb.x2 + 150 : bb.x1 - 150)
-        const gap = across ? Math.max(50, bb.h / Math.max(1, rest.length)) : Math.max(130, bb.w / Math.max(1, rest.length))
-        const c0 = (across ? bb.y1 + bb.h / 2 : bb.x1 + bb.w / 2) - (gap * (rest.length - 1)) / 2
-        rest.forEach((k: any, i: number) => { size_jack(k); put(k, across ? { x: far, y: c0 + i * gap } : { x: c0 + i * gap, y: far }) })
+        const gap = across ? 50 : 130
+        const c0 = across ? bb.y1 : bb.x1
+        rest.forEach((k: any) => {
+            const kind = k.id().slice(5)
+            size_jack(k)
+            const was = stood.get(kind)
+            if (was) return put(k, was)
+            if (!slots.has(kind)) slots.set(kind, slots.size)
+            const i = slots.get(kind)!
+            put(k, across ? { x: far, y: c0 + i * gap } : { x: c0 + i * gap, y: far })
+        })
         // a moved rack that ran past the pane's edge: fit once it has landed
-        if (animate) setTimeout(() => { if (!cy) return; const r = cy.elements().renderedBoundingBox(); if (r.x1 < 0 || r.y1 < 0 || r.x2 > el.clientWidth || r.y2 > el.clientHeight) cy.fit(undefined, 20) }, 460)
+        if (animate) setTimeout(() => { if (!cy) return; const r = cy.elements().renderedBoundingBox(); if (r.x1 < 0 || r.y1 < 0 || r.x2 > el.clientWidth || r.y2 > el.clientHeight) { const z0 = cy.zoom(), p0 = { ...cy.pan() }; cy.fit(undefined, 20); if (cy.zoom() > z0) { cy.zoom(z0); cy.pan(p0) } } }, 460)
     }
     // a jack's box: its mirror's size when the data side shows the kind (never smaller than its words), else as long as its words and as
     //  thick as how many there are
     function size_jack(node: any) {
         const k = node.id().slice(5), lbl = node.data('lbl') ?? k, n = Number(node.data('n')) || 0
-        const m = mirror.get(k), tw = Math.round(text_w(lbl, SMALL) + 22)
+        const m = mirror.get(k)
+        // its words' room only grows (Town ×3 → ×12 widens once, then holds), and a size change smaller than STAY is not taken — so a jack
+        //  keeps its size while the counts and the potato breathe
+        const tw = Math.max(words_w.get(k) ?? 0, Math.round(text_w(lbl, SMALL) + 22))
+        words_w.set(k, tw)
         const tb = m ? tilted(Math.max(tw, Math.round(m.w)), Math.max(24, Math.round(m.h)), -TILT) : tilted(tw, Math.round(20 + 12 * Math.sqrt(n / Math.max(1, most_kind))), -TILT)
-        if (node.data('wd') !== tb.bw || node.data('ht') !== tb.bh) { node.data({ wd: tb.bw, ht: tb.bh }); node.style('shape-polygon-points', tb.points) }
+        const w0 = Number(node.data('wd')) || 0, h0 = Number(node.data('ht')) || 0
+        const grow = tb.bw > w0 && tw > w0  // its words no longer fit: take it at once
+        if (!w0 || grow || Math.abs(tb.bw - w0) >= STAY || Math.abs(tb.bh - h0) >= STAY) { node.data({ wd: tb.bw, ht: tb.bh }); node.style('shape-polygon-points', tb.points) }
     }
     let most_kind = 1
+    const words_w = new Map<string, number>()
     function lay() {
         if (!cy) return
         laid_for = lay_key()
@@ -280,8 +309,11 @@
             cy = cytoscape({
                 container: el, minZoom: 0.05, maxZoom: 3, autounselectify: true,
                 style: [
-                    { selector: 'node', style: { 'label': '', 'shape': 'round-rectangle', 'width': 'data(wd)', 'height': 34, 'background-color': '#f0c674',
-                        'border-width': 'data(bw)', 'border-color': '#fff0b0' } },
+                    { selector: 'node', style: { 'label': '', 'shape': 'round-rectangle', 'height': 34, 'background-color': '#f0c674', 'border-color': '#fff0b0' } },
+                    // data mappings only where the data is — a compound (abdomen, segment, the world's body) has no wd|bw, and a mapping on it
+                    //  warns on every style pass (thousands a minute)
+                    { selector: 'node[wd]', style: { 'width': 'data(wd)' } },
+                    { selector: 'node[bw]', style: { 'border-width': 'data(bw)' } },
                     { selector: 'node.event', style: { 'background-color': '#c792ea', 'border-color': '#f0d8ff', 'shape': 'cut-rectangle' } },
                     { selector: 'node.outside', style: { 'background-color': '#3a4a44', 'border-color': '#6f8f80', 'shape': 'round-tag' } },
                     { selector: 'node.caught', style: { 'border-color': '#ff5a4a', 'border-width': 4 } },
@@ -302,7 +334,7 @@
                     { selector: 'node.method', style: { 'shape': 'polygon', 'height': 'data(ht)', 'border-position': 'inside' } },  // ⚠ cytoscape 3.33: a polygon's border outside its box looks up nodeShapes['polygon'] (undefined) — keep it inside
                     { selector: 'node.kind', style: { 'shape': 'polygon', 'border-position': 'inside', 'width': 'data(wd)', 'height': 'data(ht)', 'background-color': '#2f8f6a', 'border-color': '#9ff0c8', 'border-width': 2,
                         'label': 'data(lbl)', 'text-valign': 'center', 'font-size': 14, 'font-weight': 600, 'font-family': 'ui-monospace, monospace', 'color': '#eafff4',
-                        'text-outline-color': '#0b1310', 'text-outline-width': 2, 'transition-property': 'width, height', 'transition-duration': 300 } },
+                        'text-outline-color': '#0b1310', 'text-outline-width': 2 } },
                     { selector: 'node.kind.none', style: { 'background-color': '#18302a', 'border-style': 'dashed', 'opacity': 0.7 } },
                     { selector: 'edge.touch', style: { 'label': '', 'width': 1.5, 'arrow-scale': 0.8, 'curve-style': 'bezier', 'opacity': 0.75 } },
                     { selector: 'edge.touch.mint', style: { 'line-color': '#5ad1a0', 'target-arrow-color': '#5ad1a0', 'line-style': 'solid' } },

@@ -204,7 +204,8 @@ describe('Cytoss — abdomens and the body\'s matter', () => {
     })
 })
 
-import { Slots, pack } from '../src/lib/L/cytoss_world'
+import { pack } from '../src/lib/L/cytoss_world'
+import { Places } from '../src/lib/O/ui/MushLevel.svelte'
 import { Turns } from '../src/lib/L/cytoss_frames'
 import { tilted, patch_put, patch_cables, patch_drop, reflect } from '../src/lib/L/cytoss_patch'
 describe('CytossWorld — stillness and taking turns', () => {
@@ -214,7 +215,7 @@ describe('CytossWorld — stillness and taking turns', () => {
         const rs = [...one.values()]
         for (const r of rs) for (const q of rs) if (r !== q) expect(Math.abs(r.x - q.x) * 2 >= r.w + q.w + 40 || Math.abs(r.y - q.y) * 2 >= r.h + q.h + 40).toBe(true)
         const was = new Map([...one].map(([id, r]) => [id, { x: r.x, y: r.y }]))
-        const two = pack(items, was, [], 20, 1, 0)
+        const two = pack(items, was, [], 20)
         for (const [id, r] of two) expect([r.x, r.y]).toEqual([was.get(id)!.x, was.get(id)!.y])
         const ghost = { ...one.get('a')! }
         const three = pack([{ id: 'e', w: 50, h: 20 }], new Map(), [ghost], 20)
@@ -245,16 +246,17 @@ describe('CytossWorld — stillness and taking turns', () => {
         expect([ran.slice(-2), hurried]).toEqual([['d', 'e'], 1])
         t.stop()
     })
-    it('a slot is held for life; a gone one is reused; moving groups frees the old', () => {
-        const s = new Slots()
-        expect([s.take('k', 'a'), s.take('k', 'b'), s.take('k', 'c')]).toEqual([0, 1, 2])
-        s.keep_only(new Set(['a', 'c']))
-        expect(s.take('k', 'c')).toBe(2)
-        expect(s.take('k', 'd')).toBe(1)
-        expect(s.take('j', 'a')).toBe(0)
-        expect(s.take('k', 'e')).toBe(0)
-        expect(s.span('k')).toBe(3)
+    it('places: first-seen order; a gone one is a ghost in its place; a returner takes it back; past its time the place closes (it scrolls)', () => {
+        const p = new Places<string>(1000), k = (x: string) => x
+        const see = (xs: string[], t: number) => p.see(xs, k, t).map((e) => e.key + (e.ghost ? '~' : ''))
+        expect(see(['1', '2', '3'], 0)).toEqual(['1', '2', '3'])
+        expect(see(['2', '3', '4'], 100)).toEqual(['1~', '2', '3', '4'])
+        expect(see(['1', '3', '4'], 200)).toEqual(['1', '2~', '3', '4'])
+        expect(see(['3', '4', '5'], 400)).toEqual(['1~', '2~', '3', '4', '5'])
+        expect(see(['3', '4', '5'], 1500)).toEqual(['3', '4', '5'])
+        expect(p.haunted()).toBe(false)
     })
+
 })
 describe('cytoss_patch — tilted boxes and cables through the wall', () => {
     it('a box turned 90° swaps its sides; its corners stay in the -1..1 frame', () => {

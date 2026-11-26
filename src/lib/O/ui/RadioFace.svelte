@@ -151,6 +151,10 @@
         if (!dig_since) dig_since = Date.now()
         return Date.now() - dig_since >= 2000
     })
+    // the folder trail is a per-viewer toggle (a click on the artist), remembered in this browser
+    let show_dirs = $state(false)
+    try { show_dirs = typeof localStorage !== 'undefined' && localStorage.getItem('radio_dirs') === '1' } catch {}
+    const toggle_dirs = () => { show_dirs = !show_dirs; try { localStorage.setItem('radio_dirs', show_dirs ? '1' : '0') } catch {} }
     let face = $derived.by(() => {
         void H?.version
         void tick
@@ -179,6 +183,9 @@
             state:  (sc.Radio as string) ?? 'off',
             title:  sc.title as string | undefined,
             artist: sc.artist as string | undefined,
+            // THE FOLDERS IT CAME FROM, AND THE FILE (owner 2026-11-26): the playing %Record's path — every card carries its
+            //  path, a friend's too (Repli sends the Record's sc whole).  [] when there is none (a pool card can lack one).
+            dirs:   String(n?.c?.rec?.sc?.path ?? '').split('/').filter(Boolean),
             at:     +(sc.at ?? 0),
             of:     +(sc.of ?? 0),
             // the head the offer skipped past (Ra_preview_offset): a friend's track opens 30–70% in, and
@@ -239,10 +246,22 @@
         f.solo === 'offline'   ? 'your friends are offline' :
         f.solo === 'norelay'   ? 'cannot reach the relay — your pocket' :
                                  'nobody online yet'
-    // the progress RING (the bitsy player, 2026-08-09): arc length for a fraction of the
-    //  r=26 circle.  The ring replaces the bar — a round cell wants round furniture.
-    const RING_C = 2 * Math.PI * 26
-    const ringlen = (frac: number) => (Math.max(0, Math.min(1, frac)) * RING_C).toFixed(1)
+    // the progress RING (the bitsy player, 2026-08-09) on the r=26 circle.  The ring replaces the bar — a round cell wants round furniture.
+    // AS DOTS (owner 2026-11-26: "made of dots that quickly fade in, rather than continuous line that crawls along").  RING_DOTS
+    //  around the same r=26 circle, from 12 o'clock (the svg's -90° turn); each dot is skipped-head, heard, or still to come, and
+    //   a dot turning lit fades in (.rf-dot transition) instead of a stroke creeping.
+    const RING_DOTS = 36
+    const ring_dots = Array.from({ length: RING_DOTS }, (_, i) => {
+        const a = (i + 0.5) / RING_DOTS * 2 * Math.PI
+        return { i, x: (30 + 26 * Math.cos(a)).toFixed(2), y: (30 + 26 * Math.sin(a)).toFixed(2) }
+    })
+    const dot_state = (i: number, skip: number, at: number, of: number) => {
+        const whole = skip + of
+        if (!(whole > 0)) return ''
+        const p = (i + 0.5) / RING_DOTS
+        if (p < skip / whole) return 'skip'
+        return p < (skip + Math.min(at, of)) / whole ? 'lit' : ''
+    }
     // ── THE POSE (2026-08-10, the owner: *"the radio should display as a play button (like Door
     //  becomes only a Door icon)"*).  Same `.c.pose` seam DoorFace reads: the commissioner stamps
     //   `small` on a bud and `big` on the belly, and a bud renders ONE GLYPH — not a folded player,
@@ -282,7 +301,14 @@
          button (⏸/▶) and the ring, so a ♪ in front of the track name was furniture competing with
          the one thing the pill is for.  ICON is kept — the bud pose and any future chip may want it. -->
     <div class="rf-title chip">{face.title ?? 'the radio'}</div>
-    {#if face.artist}<div class="rf-artist chip">{face.artist}</div>{/if}
+    {#if face.artist}<button class="rf-artist chip" onclick={toggle_dirs}
+        title={show_dirs ? 'hide the folders it came from' : 'show the folders it came from'}>{face.artist}</button>{/if}
+    <!-- the folders, stepped in one level each; shown anyway when there is no artist to click -->
+    {#if face.dirs.length && (show_dirs || !face.artist)}
+        <div class="rf-dirs">
+            {#each face.dirs as d, i (i)}<div class="rf-dir" class:rf-file={i === face.dirs.length - 1} style:padding-left={(i * 0.7) + "em"}>{d}</div>{/each}
+        </div>
+    {/if}
     <!-- WEIGHTED BY WHAT YOU REACH FOR (the human 2026-08-07: "pause should be small, next big, star not
          at all ... and heist big").  SKIP is the heart of the cluster wearing the ring; pause is a small
          satellite left, KEEP a satellite right (friend tracks only — your own you already hold; ⇊ mints
@@ -298,13 +324,10 @@
                      head (Ra_preview_offset), gold for what's been heard, all fractions of the
                      FULL track (skip + of).  Starts at 12 o'clock (the -90° rotation). -->
                 <svg class="rf-ring" viewBox="0 0 60 60" aria-hidden="true">
-                    <circle class="rf-ring-track" cx="30" cy="30" r="26"></circle>
-                    {#if face.skip > 0}
-                        <circle class="rf-ring-skip" cx="30" cy="30" r="26"
-                                style="stroke-dasharray:{ringlen(face.skip / (face.skip + face.of))} {RING_C};"></circle>
-                    {/if}
-                    <circle class="rf-ring-fill" cx="30" cy="30" r="26"
-                            style="stroke-dasharray:{ringlen(Math.min(1, face.at / face.of) * face.of / (face.skip + face.of))} {RING_C}; stroke-dashoffset:-{ringlen(face.skip / (face.skip + face.of))};"></circle>
+                    {#each ring_dots as d (d.i)}
+                        {@const st = dot_state(d.i, face.skip, face.at, face.of)}
+                        <circle class="rf-dot" class:skip={st === 'skip'} class:lit={st === 'lit'} cx={d.x} cy={d.y} r="1.9"></circle>
+                    {/each}
                 </svg>
             {/if}
             <button class="rf-btn rf-heart" onclick={() => (H as any)?.Radio_skip?.(n)} title="next">⏭</button>
@@ -463,7 +486,15 @@
         padding: 2px 10px;
     }
     .rf-title { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; max-width: 100%; }
-    .rf-artist { font-size: 10px; opacity: 0.85; padding: 1px 8px; }
+    .rf-artist { font-size: 10px; opacity: 0.85; padding: 1px 8px; cursor: pointer; font: inherit; font-size: 10px; color: inherit;
+                 pointer-events: auto; }   /* opts back in through the .rf overlay's pointer-events:none, like every control here */
+    /* selectable: opts back in through the overlay (pointer-events) and past any inherited user-select:none */
+    .rf-dirs { font-size: 9px; opacity: 0.7; text-align: left; max-width: 100%; line-height: 1.35;
+               pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; }
+    .rf-dir { overflow-wrap: anywhere; }
+    .rf-dir::before { content: '📁 '; opacity: .6; }
+    .rf-dir.rf-file::before { content: '♪ '; }
+    .rf-dir.rf-file { opacity: .85; }
     .rf-transport { display: flex; align-items: center; gap: 10px; margin: 3px 0 1px; }
     .rf-btn {
         pointer-events: auto;
@@ -483,10 +514,9 @@
     .rf-hub { position: relative; width: 56px; height: 56px; flex: none; }
     .rf-heart { position: absolute; inset: 8px; width: 40px; height: 40px; font-size: 17px; }
     .rf-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
-    .rf-ring-track { fill: none; stroke: #1a2f38; stroke-width: 3.4; }
-    .rf-ring-skip  { fill: none; stroke: #3a4a52; stroke-width: 3.4; stroke-linecap: butt; }
-    .rf-ring-fill  { fill: none; stroke: #d9a026; stroke-width: 3.4; stroke-linecap: round;
-                     transition: stroke-dasharray 0.4s linear; }
+    .rf-dot { fill: #1a2f38; transition: fill 220ms ease-out, opacity 220ms ease-out; }
+    .rf-dot.skip { fill: #3a4a52; }
+    .rf-dot.lit { fill: #d9a026; }
     .rf-small { width: 24px; height: 24px; font-size: 10px; opacity: 0.8; }
     .rf-small:hover { opacity: 1; }
     .rf-src-sub { display: block; margin-top: -2px; font-size: .78em; opacity: .75; letter-spacing: .3px; }

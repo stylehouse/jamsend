@@ -1366,6 +1366,9 @@ Radio_place(radio, got):
     if (!radio.c.first_sound) {
         radio.c.first_sound = 1
         this.Radio_trace(radio, { ev: 'first-sound', n: n })
+        // THE PAGE'S FIRST SOUND LIFTS THE SPLASH (owner 2026-11-26: "we started playing music before the splash lifted").  Runtime
+        //  .c on the top House, read by BigSoundland and ArriveSplash; never snapped.
+        this.top_House().c.sounding = 1
     }
 
 Radio_spill(radio):

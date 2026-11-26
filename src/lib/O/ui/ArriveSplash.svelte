@@ -27,6 +27,8 @@
             const say = !h ? '' : (Mc.fsa_expired && folder) ? `handle expired — OPEN SHARE re-opens ${Mc.fsa_expired}` : ''   // the audio tap keeps the boot's own progress line — it still moves (owner 2026-11-25)
             if (h !== hold) hold = h
             if (say !== hold_say) hold_say = say
+            // the first sound lifts the tree (Playhead sets top.c.sounding — owner 2026-11-26: sight and sound together)
+            if (Mc.sounding) { if (!fold.ready) fold = { ...fold, ready: true }; return }
             // the Butler holds the screen for an arriving invite (Otro mounts it on /Radio for one): the tree steps aside for the
             //  door at once, rows or not — and once faded it never returns (Splash latches)
             if (H?.c?.butler_up) { if (!fold.ready) fold = { ...fold, ready: true }; return }

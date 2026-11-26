@@ -268,6 +268,7 @@
     //   escape hatch the owner asked for), and a hatch that flips a pref without revealing anything
     //    would be a lie — "show me the guts" is a lift in its own right, whatever the boot is doing.
     let boot_ready = $derived(sprawl || ((glass_full || screen_dominant === 'thin' || screen_dominant === 'ceremony') && !butler_up))
+    let boot_sounding = $derived.by(() => { void H?.version; return !!(H as any)?.top_House?.()?.c?.sounding })
     // the listen-only landing's "open a folder" — drop the listen-only choice so Housing's next Wormhole tick
     //  re-raises `disk_gated` (a capable browser falls straight to the folder gate), and the BootGate OPEN
     //   SHARE bar returns.  Clearing the choice also flips the phase off `thin`, so the landing yields cleanly.
@@ -434,7 +435,8 @@
 <!-- the boot splash (tree.webp) — the calm cover over the WHOLE multi-phase boot (Butler/Supervisor warmup lives
      behind it), pointer-CATCHING (no fall-through into the machine room), holding until the Radio beginning (glass
      up + Butler lifted) or a boot gave-up, or a safety cap.  OPEN SHARE punches through it (BootGate, above).  Splash. -->
-<Splash ready={boot_ready} urge={boot_gaveup} hold={boot_share_hold}
+<!-- …and the first sound lifts it too (Playhead sets top.c.sounding): sight and sound start together (owner 2026-11-26) -->
+<Splash ready={boot_ready || boot_sounding} urge={boot_gaveup} hold={boot_share_hold}
         phase={boot_progress.label} frac={boot_progress.frac}
         note={first_visit ? 'first time! this may take an extra minute to load — stand by…' : ''} />
 

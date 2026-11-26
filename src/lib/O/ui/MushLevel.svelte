@@ -1,10 +1,92 @@
+<script lang="ts" module>
+    // PLACES — one technique all the way down (owner 2026-11-25: "keep ghostly figures in the spaces where nodes were over time, such that
+    //  returning nodes reappear in the same space and a scrolling series of nodes would look like it was scrolling... row level ghosts now...
+    //   and node level? ideally it's one technique for a sort of Stuffmush|Cytoss hybrid, all the way down").
+    //  Every item stands where it FIRST stood; a newcomer joins at the end.  A gone one stays in its place as a GHOST — its last look,
+    //   fading — for `ttl`, and a returner within that time takes its place back.  When a ghost's time is up its place closes and what
+    //    came after slides up: so a series that moves on (letters 1–5, then 2–6, then 3–7) reads as a procession scrolling, never a
+    //     reshuffle.  Used by CytossWorld for the graph's bodies, and here for every level of a card: its groups, its open rows, each
+    //      value in a spread.  Lives in this module script (not its own .ts): a new module under Stuffmush's import graph full-reloads
+    //       every tab.
+    export type Placed<T> = { key: string, item: T, ghost: boolean, age: number }
+    export class Places<T> {
+        order: string[] = []
+        last = new Map<string, { item: T, gone: number }>()
+        ttl: number
+        constructor(ttl = 8000) { this.ttl = ttl }
+        see(items: T[], key: (t: T) => string, now = performance.now()): Placed<T>[] {
+            const alive = new Set<string>()
+            for (const it of items) {
+                const k = key(it)
+                if (alive.has(k)) continue
+                alive.add(k)
+                if (!this.last.has(k)) this.order.push(k)
+                this.last.set(k, { item: it, gone: 0 })
+            }
+            const out: Placed<T>[] = []
+            for (const k of this.order) {
+                const e = this.last.get(k)!
+                if (alive.has(k)) { out.push({ key: k, item: e.item, ghost: false, age: 0 }); continue }
+                e.gone ||= now
+                if (now - e.gone >= this.ttl) { this.last.delete(k); continue }
+                out.push({ key: k, item: e.item, ghost: true, age: (now - e.gone) / this.ttl })
+            }
+            this.order = this.order.filter((k) => this.last.has(k))
+            return out
+        }
+        // is any ghost still standing — worth a tick to fade it and close it
+        haunted() { for (const e of this.last.values()) if (e.gone) return true; return false }
+    }
+    // a ghost's opacity by its age (0 just gone → 1 about to close)
+    export const ghost_opacity = (age: number) => (0.08 + 0.42 * (1 - age)).toFixed(2)
+</script>
+
 <script lang="ts">
     // MushLevel — one level of a Stuffmush tree drawn (Ghost/A/Stuffica.g Stuffmush_tree): each group its mainkey, its facts said once,
     //  its spreads every value, its rows that are open or pinned below it.  Factored out of Stuffmush so the pile can be INLAID anywhere —
     //   Stuffmush draws a whole tree with it; CytossWorld draws one top group per graph node (owner 2026-11-25: "inlay Stuffmush
     //    everywhere").  Everything a click does is an arrival (`arrive`, Screen.arrive on the view the tree came from).
+    //  Every list here keeps its PLACES (above): a group, an open row, a value in a spread stays where it first stood; a group and a row
+    //   leave a ghost, a spread's value doesn't (life 0) — spreads are mostly numbers that change every beat (a %House's sent:12 got:15),
+    //    and ghosting each one made every card churn (owner 2026-11-25: "%House which seems to think everything replaces").
+    import { cubicOut } from 'svelte/easing'
     import MushLevel from './MushLevel.svelte'
-    let { groups, arrive, H = null }: { groups: any[], arrive: (sc: Record<string, string>) => void, H?: any } = $props()
+    let { groups, arrive, H = null, ttl = 8000 }: { groups: any[], arrive: (sc: Record<string, string>) => void, H?: any, ttl?: number } = $props()
+
+    // one Places per list on this level, by a name for the list (this level's groups; a group's rows; a group's column)
+    const lists = new Map<string, Places<any>>()
+    let now = $state(performance.now())
+    function placed<T>(name: string, items: T[], key: (t: T) => string, _now: number, life = ttl): Placed<T>[] {
+        let p = lists.get(name)
+        if (!p) { p = new Places<T>(life); lists.set(name, p) }
+        return p.see(items, key, _now)
+    }
+    // tick while a ghost stands: fade it, then close its place
+    $effect(() => {
+        const iv = setInterval(() => { for (const p of lists.values()) if (p.haunted()) { now = performance.now(); return } }, 700)
+        return () => clearInterval(iv)
+    })
+    // SLIDE — a place moving within its card (a ghost's place closed, the rest slide up).  Not svelte's flip: flip measures on the SCREEN
+    //  (getBoundingClientRect) and scales by the width ratio, so whenever the card itself moved or widened — centred on its body by
+    //   translate(-50%), a card one number wider shifts half that to the left — every row in it "moved", and slid back in from half the
+    //    growth to the right, stretched (owner 2026-11-25, sampled at 0.1s on Post: "like they're nervous about springing into existence").
+    //  Here a move is measured in the card's own layout (offsetLeft|Top, which no transform touches), taken just before each update, and
+    //   played as a translate only — a row that didn't change place inside its card never moves, whatever its card does.
+    const was_at = new Map<Element, { x: number, y: number }>()
+    function sited(node: HTMLElement) {
+        was_at.set(node, { x: node.offsetLeft, y: node.offsetTop })
+        return { destroy() { was_at.delete(node) } }
+    }
+    $effect.pre(() => {
+        void groups; void now
+        for (const node of was_at.keys()) was_at.set(node, { x: (node as HTMLElement).offsetLeft, y: (node as HTMLElement).offsetTop })
+    })
+    function slide(node: HTMLElement, _rects: any, { duration = 380 } = {}) {
+        const b = was_at.get(node)
+        const dx = b ? b.x - node.offsetLeft : 0, dy = b ? b.y - node.offsetTop : 0
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return { duration: 0 }
+        return { duration, easing: cubicOut, css: (_t: number, u: number) => `transform: translate(${u * dx}px, ${u * dy}px)` }
+    }
 
     const toggle = (row: any) => arrive(row.open ? { shut: row.at } : { open: row.at })
     const pin = (row: any) => arrive(row.pin ? { unpin: row.at } : { pin: row.at })
@@ -32,44 +114,56 @@
     //  there's a value in %age of 'age'")
     const say_in = (col: any, v: any) => ((v === 1 || v === '1') && col.values.some((x: any) => x.v !== 1 && x.v !== '1') ? '1' : say(v))
     const others = (group: any) => group.columns.filter((c: any) => c.k !== group.kind)
+    // a value's ROOM only grows: a count going 99→100 widens it once and then it keeps that room, so whatever follows it on the row stays put
+    //  while numbers tick (cards are monospace, so a width in ch is exact).  Plain Map, read during render: no reactivity wanted
+    const room = new Map<string, number>()
+    function roomy(key: string, text: string) {
+        const n = Math.max(room.get(key) ?? 0, text.length)
+        room.set(key, n)
+        return `display:inline-block;min-width:${n}ch`
+    }
+    const ghostly = (e: Placed<any>) => (e.ghost ? `opacity:${ghost_opacity(e.age)}` : '')
 </script>
 
-{#each groups as group (group.id)}
+{#each placed('groups', groups, (g: any) => g.id, now) as ge (ge.key)}
+    {@const group = ge.item}
     {@const one = group.rows.length === 1 ? group.rows[0] : null}
-    <div class="grp" style={ground(group.kind)}>
+    <div class="grp" class:ghost={ge.ghost} style="{ground(group.kind)};{ghostly(ge)}" use:sited animate:slide>
         {#if one}
             <span class="row" class:pin={one.pin}>
-                <button class="kind" title="pin — keep it lit" onclick={() => pin(one)}>{group.kind}</button>{#if say(one.of)}<span class="v">:{say(one.of)}</span>{/if}
+                <button class="kind" title="pin — keep it lit" onclick={() => pin(one)}>{group.kind}</button>{#if say(one.of)}<span class="v" style={roomy(group.id + '|of', ':' + say(one.of))}>:{say(one.of)}</span>{/if}
                 {#each others(group) as col (col.k)}
-                    <span class="kv"><span class="k">{col.k}</span>{#if say(col.values[0]?.v)}<span class="v">:{say(col.values[0].v)}</span>{/if}</span>
+                    <span class="kv"><span class="k">{col.k}</span>{#if say(col.values[0]?.v)}<span class="v" style={roomy(group.id + '|' + col.k, ':' + say(col.values[0].v))}>:{say(col.values[0].v)}</span>{/if}</span>
                 {/each}
                 {#if one.kids}<button class="kids" class:open={one.open} onclick={() => toggle(one)}>/{one.open ? '▾' : '*'}{one.kids}</button>{/if}
             </span>
-            {#if one.open && one.sub?.length}<div class="sub"><MushLevel groups={one.sub} {arrive} {H} /></div>{/if}
+            {#if one.open && one.sub?.length}<div class="sub"><MushLevel groups={one.sub} {arrive} {H} {ttl} /></div>{/if}
         {:else}
             <span class="row">
                 <span class="kind">{group.kind}</span><span class="n">×{group.rows.length}</span>
                 {#each group.columns as col (col.k)}
                     {#if col.fact}
-                        {#if col.k !== group.kind}<span class="kv"><span class="k">{col.k}</span>{#if say(col.values[0].v)}<span class="v">:{say(col.values[0].v)}</span>{/if}</span>{/if}
+                        {#if col.k !== group.kind}<span class="kv"><span class="k">{col.k}</span>{#if say(col.values[0].v)}<span class="v" style={roomy(group.id + '|' + col.k, ':' + say(col.values[0].v))}>:{say(col.values[0].v)}</span>{/if}</span>{/if}
                     {:else}
                         <span class="kv spread">
                             {#if col.k !== group.kind}<span class="k">{col.k}:</span>{/if}
-                            {#each col.values as val (val.v)}
-                                <button class="val" title="open the rows that say this" onclick={() => open_where(group, val)}>{say_in(col, val.v) || col.k}{#if val.n > 1}<span class="n">×{val.n}</span>{/if}</button>
+                            {#each placed(group.id + '|' + col.k, col.values, (v: any) => String(v.v), now, 0) as ve (ve.key)}
+                                <button class="val" class:ghost={ve.ghost} style={ghostly(ve)} use:sited animate:slide title="open the rows that say this"
+                                    onclick={() => open_where(group, ve.item)}>{say_in(col, ve.item.v) || col.k}{#if ve.item.n > 1 && !ve.ghost}<span class="n">×{ve.item.n}</span>{/if}</button>
                             {/each}
                         </span>
                     {/if}
                 {/each}
                 {#if group.rows.some((r: any) => r.kids)}<button class="kids" onclick={() => toggle_all(group)}>/*</button>{/if}
             </span>
-            {#each group.rows.filter((r: any) => r.open || r.pin) as r (r.dip)}
-                <div class="sub">
+            {#each placed(group.id + '|rows', group.rows.filter((r: any) => r.open || r.pin), (r: any) => r.at, now) as re (re.key)}
+                {@const r = re.item}
+                <div class="sub" class:ghost={re.ghost} style={ghostly(re)} use:sited animate:slide>
                     <span class="row" class:pin={r.pin}>
-                        <button class="kind" title="pin — keep it lit" onclick={() => pin(r)}>{r.kind}</button>{#if say(r.of)}<span class="v">:{say(r.of)}</span>{/if}
+                        <button class="kind" title="pin — keep it lit" onclick={() => pin(r)}>{r.kind}</button>{#if say(r.of)}<span class="v" style={roomy(r.at + '|of', ':' + say(r.of))}>:{say(r.of)}</span>{/if}
                         {#if r.kids}<button class="kids" class:open={r.open} onclick={() => toggle(r)}>/{r.open ? '▾' : '*'}{r.kids}</button>{/if}
                     </span>
-                    {#if r.open && r.sub?.length}<MushLevel groups={r.sub} {arrive} {H} />{/if}
+                    {#if r.open && r.sub?.length}<MushLevel groups={r.sub} {arrive} {H} {ttl} />{/if}
                 </div>
             {/each}
         {/if}
@@ -91,4 +185,8 @@
     .kids { opacity: 0.7; }
     .kids.open { opacity: 1; }
     .sub { margin-left: 1.1em; }
+    /* a ghost: where something was — its last look, fading, dashed, not to be pressed */
+    .ghost { transition: opacity .7s linear; pointer-events: none; }
+    .grp.ghost { border-left-style: dashed; background: transparent; }
+    .val.ghost { border-bottom-style: dashed; text-decoration: line-through; text-decoration-thickness: 1px; }
 </style>

@@ -171,6 +171,76 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
                  kinds the data doesn't show line up past it.  Re-placed, animated, when the shape moves; dagre isn't re-run.  Top rows that
                   hold something open the first time they're seen (a shut after is kept).  The data-side jack row is gone — its bodies are
                    the jacks.  Headless: Ants and Post, arrange column.
+     - **ONE TECHNIQUE ALL THE WAY DOWN — Places** (owner: *"row level ghosts now... and node level? ideally it's one technique for a sort
+        of Stuffmush|Cytoss hybrid, all the way down"* — then *"that 'all in one' thing is an idea to try and write up for having learned
+         things here... how is it made? scalable enough?"*).
+        **The idea.** Every list on the screen — the graph's bodies, a card's groups, a group's open rows, the values in one spread — is
+         the same kind of thing: items that come and go.  Give every such list ONE keeper with one rule: *each item stands where it first
+          stood; a newcomer joins at the end; a gone one stays in its place as a ghost (its last look, fading) for a while, and a returner
+           takes its place back; when a ghost's time is up its place closes and what came after slides up.*  The rule makes three things at
+            once that were three problems: **stillness** (nothing reshuffles when a neighbour comes or goes), **memory** (you see what just
+             left, where it was), **motion that means something** (a series that moves on — letters 1–5, 2–6, 3–7 — reads as a procession
+              scrolling, because closing places is the only thing that ever moves an item).
+        **How it's made.** `class Places` in `src/lib/O/ui/MushLevel.svelte`'s module script (there, not its own .ts: a new module under
+         Stuffmush's import graph full-reloads every tab).  `see(items, key, now)` → `[{key, item, ghost, age}]` in place order; `haunted()`
+          says whether a tick is owed.  ~30 lines, no framework.  MushLevel keeps one Places per list per level (`placed(name, …)`), draws a
+           ghost at `ghost_opacity(age)`, dashed and unpressable, and slides with `animate:flip` when places close.  CytossWorld keeps one
+            for its bodies (20s), draws a ghost body's LAST card, and hands the ghosts' rects to `pack()` as obstacles — so the potato
+             keeps the hole.  The potato only pulls inward on a frame where a place closed, so between closings nothing creeps.  The same
+              keeper on the DOM and on the cytoscape glass: the hybrid is "a cytoscape node is just a list item with an x,y".
+        **Verified.** Unit: the procession (`LandSee.spec.ts` places test).  Headless Ants: dropping %Queen by hand leaves its ghost card in
+         place; restored, it returns to the same pixel (696,1186 before and after).  Two bugs found on the way, worth knowing: a returner's
+          own ghost was still an obstacle (it was pushed out of its own place — clear the mark before packing); and the generic cytoscape
+           `node { width: data(wd) }` warned on every compound every style pass (thousands a minute in the console — map data only under
+            `node[wd]`).
+        **Scalable enough?**  For a creation's world (tens of kinds, hundreds of rows), yes.  Where it stops:
+         (a) **the clock** — every MushLevel instance runs its own 700ms check; a deep open tree is hundreds of timers.  One shared clock
+          that ticks only while any ghost stands is the fix.  (b) **leaks** — a Places for a list that no longer exists (a group gone for
+           good) is never dropped; prune lists not asked for in a render.  (c) **render** — a Seem commit re-renders a whole card, and flip
+            measures every item; past ~1000 visible items it wants windowing (though Stuffmush's grouping already compresses: 120 letters are
+             one row with a spread).  (d) **pack** is O(n² · spiral) — fine to ~100 bodies, then a grid index.  (e) **it isn't C** — ghosts
+              live in the face (like .c), not in the Seem: not snapped, gone on reload, and two faces on one view keep two sets.  The C-native
+               version is the next step and the real write-up: places and ghosts as Seem rows (Theory.g already has `%TheALimbo,keep` — gone
+                points kept n walks — but keyed by walks, without place or order), so every face, glass or DOM, reads the SAME ghosts, and a
+                 Book could swear to them.
+     - **Owner's critique, and the debouncing it asked for** (*"it is very spastic... things start big and tween into place constantly, and
+        isn't big enough to read anything in... I think it has to not be a plain cytoscape graph...? the data likes to be more like a cell,
+         of Vyto or Voro... we definitely need humans critiquing what's going wrong with your visual builds... the datatype-only shape-copy
+          ... seems to not be following the datagraph layout very much... esp %House which seems to think everything replaces... are you
+           using Seem appropriately"*).  What was wrong, measured headless on a PLAYING Post (card centres every 2s):
+        (1) the view re-fitted on overflow AND on smallness, and re-centred on the cluster's bounds — so every arrival moved every card, and
+         every zoom rescaled them all.  Now model (0,0), the potato's middle, is pinned to the pane's middle; the zoom is 1 and steps OUT only
+          (1 → .85 → .7), never back in by itself; the viewer's own wheel|drag holds until ⤢.  (2) a card breathing (a row in, a row out)
+           re-packed its neighbours — now STICKY SIZES: a body's box grows at once, shrinks only after 4s smaller.  (3) %House: the world
+            really does churn — each delivery adds a %Got and drops the oldest, and sent:/got:/took: are new numbers every time; I was
+             GHOSTING each changed spread value.  Spread values now keep their order but leave no ghost (life 0); groups and rows still do.
+              (4) the code rack re-placed on every 1px of the data's shape — now on a 24px cell.  After: 40s of Post, 2 card moves, each its
+               own content resizing (before: every card, at every arrival).  The rack's jacks ARE static between those re-placings — children
+                of the world box, which wraps them; it is MIRRORED (the data's top is the rack's bottom), which may read as "not following".
+        The Seem is used as meant (walked only when the world stirred; points paired by key, so a row's place is its path); the bounce was
+         the glass.  The deeper point stands and is the owner's: the data side has no edges any more, so cytoscape is only a pan|zoom box
+          for cards — a CELL (Vyto's voronoi, Cello's bodies) is likely the right glass, and it needs a human eye on it, not my screenshots.
+     - **"Nervous about springing into existence"** (owner, same day: *"the rows within House/House/Got,got etc are the same all the time but
+        are tweening into place from half their width to the right"*).  Sampled every 0.1s: each changed row carried a running animation with a
+         SCALE matrix (up to 2.4×) though its place in the card never changed.  Cause: svelte's `animate:flip` measures on the SCREEN
+          (getBoundingClientRect) and scales by the width ratio — the card was centred on its body (`translate(-50%)`), so a card one digit
+           wider shifted half that left, every row in it "moved", and flip slid each back in from the right, stretched.  2s sampling never
+            saw it (the tween lasts 380ms).  Fixes: (1) MushLevel's own `slide` — a move measured in the card's own layout (offsetLeft|Top,
+             taken in `$effect.pre`, no transform touches it), played as translate only; (2) a card is pinned to its body's TOP-LEFT, and a
+              body that resizes keeps its top-left (its centre steps, unanimated) — growth runs right and down; (3) a value's room only grows
+               (min-width in ch), so a count ticking 99→100 doesn't nudge what follows it.  After: 10s at 0.1s on a settled Post, 0 row
+                animations, House and Office cards on the same pixel throughout (Office's width 91↔266 as its bag fills, top-left fixed).
+                 The lesson for students: FLIP is a screen-space trick — inside anything that transforms (a zoomed, centred card) it lies.
+     - **The rack's jacks "zooming around more than the nodes they're based on"** (2026-11-26).  Filmed at 0.1s then 0.04s: the big jacks
+        were mid-slide 61 frames in 66 and changed size 18 times, all together.  `reflect` re-fitted the whole shape to its bounds on every
+         re-rack, so one card growing over there, or a kind arriving at the potato's rim, rescaled and re-centred every jack.  Now: (1) the
+          frame is HELD (`cytoss_patch` `Hold`): bounds only widen, scale only falls, the data's origin stays the middle — let go only when
+           the code is laid again; (2) hysteresis — a jack moves or resizes only past STAY (60 model units), its words' room only grows; (3)
+            a kind that leaves the data stays where it last stood (dashed), and a kind never shown takes a slot of its own in the line, so the
+             line never re-spreads; (4) the overflow fit zooms out only.  After, filmed 15s at 0.04s: the potato's four jacks did not move at
+              all; the motion left is a fresh page's first seconds (the frame widening as kinds arrive) and real moves.  A data row was never
+               re-created while unchanged (each DOM element carried a serial).  Owed: a held ghost jack can come to overlap a newcomer; the
+                owner's next step — draw the jacks and their arrows ourselves (fake nodes over the canvas), past what one cytoscape a pane gives.
         **For the students** (owner: *"I think I'm going to be taking uni students into most of these problems"*) — the open problems, each
          small enough to hand over: ghosts at ROW level (inside a card: Stuffica's `%TheALimbo,keep` already holds a gone point n walks —
           draw it); a scrolling series reading as scrolling (a procession: slots that advance rather than refill); the potato's stability
