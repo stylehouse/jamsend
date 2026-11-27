@@ -26,7 +26,9 @@ export function pack(items: { id: string, w: number, h: number }[], was: Map<str
         const c = home ?? { x: 0, y: 0 }
         // the spiral strides wider than tall for a wide body (a card is a line of words) — else every wide card clears its neighbours
         //  soonest by stepping DOWN, and the potato stands as a tower in a wide pane
-        const kx = aspect * Math.min(4, Math.max(1, it.w / Math.max(1, it.h)))
+        //  — but only by the root of its shape: by all of it, a pane of wide cards in a TALL pane spread sideways off both edges while the
+        //   top stood empty (filmed 2026-11-26, 2-up in a row)
+        const kx = aspect * Math.sqrt(Math.min(4, Math.max(1, it.w / Math.max(1, it.h))))
         for (let i = 1; !got && i < 4000; i++) {
             const a = i * ORBIT_ANGLE, d = 9 * Math.sqrt(i)
             const r = { x: c.x + Math.cos(a) * d * kx, y: c.y + Math.sin(a) * d, w: it.w, h: it.h }
@@ -194,4 +196,60 @@ export function keep_pack(prev: Map<string, { x: number, y: number }>, items: { 
     const at = new Map(put.map((q) => [q.id, { x: q.x - x0, y: q.y - y0 }]))
     const b = bin()
     return { at, w: b.w - x0, h: b.h - y0 }
+}
+
+// TILES — an ORDERED STRIP TREEMAP: the frame cut into strips across its long side (columns in a wide frame, rows in a tall one), each item a
+//  tile of its area's share, in the given order (first come, first tile — Places), so a tile's neighbours are always the same neighbours.
+//   The cut is the BEST one (each tile near `aspect`, w/h — cards are wide text): every way to break the order into strips weighed, the
+//    one whose worst tile is least (a greedy cut left a sliver of a last strip, its cards unreadably small).  The cell
+//    IS the card: no gap between what is drawn and what it holds.  `prev` (the strips' first ids, from the last call) is KEPT while its
+//     worst tile is within SWITCH of a fresh cut's — a card growing a row changes the tiles' sizes, not who sits beside whom.
+export type Tile = { x: number, y: number, w: number, h: number }
+export function strip_tiles(items: { id: string, a: number }[], W: number, H: number, aspect = 2.5, prev: string[] = [], SWITCH = 1.3) {
+    const rects = new Map<string, Tile>()
+    if (!items.length || W <= 0 || H <= 0) return { rects, starts: [] as string[], worst: 1 }
+    const cols = W >= H                                  // strips are columns in a wide frame
+    const L = cols ? H : W, S = items.reduce((t, i) => t + Math.max(1, i.a), 0), k = (W * H) / S
+    // a tile's badness: how far from the aspect it wants (either way)
+    const bad = (run: typeof items) => {
+        const sum = run.reduce((t, i) => t + Math.max(1, i.a) * k, 0), thick = sum / L
+        let worst = 1
+        for (const i of run) {
+            const len = (Math.max(1, i.a) * k) / thick, r = cols ? thick / len : len / thick
+            worst = Math.max(worst, r / aspect, aspect / r)
+        }
+        return worst
+    }
+    const cut = (starts: Set<string>) => {
+        const runs: (typeof items)[] = []
+        for (const i of items) { if (!runs.length || starts.has(i.id)) runs.push([]); runs[runs.length - 1].push(i) }
+        return runs
+    }
+    // the best cut: best[j] = the least worst-tile for items[0..j), over where its last strip begins (n is a screenful of bodies)
+    const n = items.length, best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0)
+    best[0] = 1
+    for (let j = 1; j <= n; j++) for (let i = 0; i < j; i++) {
+        const w = Math.max(best[i], bad(items.slice(i, j)))
+        if (w < best[j] - 1e-9) { best[j] = w; from[j] = i }
+    }
+    const fresh: (typeof items)[] = []
+    for (let j = n; j > 0; j = from[j]) fresh.unshift(items.slice(from[j], j))
+    const worst_of = (runs: (typeof items)[]) => Math.max(...runs.map(bad))
+    let runs = fresh
+    if (prev.length) {
+        const kept = cut(new Set(prev))
+        if (worst_of(kept) <= worst_of(fresh) * SWITCH) runs = kept
+    }
+    let at = 0
+    for (const run of runs) {
+        const sum = run.reduce((t, i) => t + Math.max(1, i.a) * k, 0), thick = sum / L
+        let along = 0
+        for (const i of run) {
+            const len = (Math.max(1, i.a) * k) / thick
+            rects.set(i.id, cols ? { x: at, y: along, w: thick, h: len } : { x: along, y: at, w: len, h: thick })
+            along += len
+        }
+        at += thick
+    }
+    return { rects, starts: runs.map((r) => r[0].id), worst: worst_of(runs) }
 }

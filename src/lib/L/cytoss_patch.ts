@@ -116,3 +116,24 @@ export function reflect(shape: Shape, face: Facing, box: { x1: number, y1: numbe
         return { kind: r.kind, w, h, y: mid + (r.y - (y1 + y2) / 2) * s, x: box.x1 - gap - (r.x - x1) * s }
     })
 }
+
+// THE OBSERVER — what the data side has SEEN of each kind, reduced as the game plays (owner 2026-11-26: "%Letter... perhaps separate with
+//  relations about how it can appear in there? ...all those set-theory-structure facts... and another group of datatypes that never appeared
+//   anywhere yet... some observer of the game must reduce that information as it plays out").  Kept for the run, per world: every kind
+//    ever shown (as a body, or inside one), the kinds ever a body, and for each kind the kinds it has turned up INSIDE.  Facts only grow.
+//     Screen-side for now (like the racks); the aim is a ghost that reduces these as particles (`%Kind,within:Office`) beside the census.
+export type Seen = { shown: Set<string>, top: Set<string>, within: Map<string, Set<string>>, n: number }
+const seens = new Map<string, Seen>()
+export function patch_saw(world: string, top: string[], inside: [string, string][]) {
+    if (!world) return
+    let s = seens.get(world)
+    if (!s) seens.set(world, s = { shown: new Set(), top: new Set(), within: new Map(), n: 0 })
+    for (const k of top) if (!s.top.has(k)) { s.top.add(k); s.shown.add(k); s.n++ }
+    for (const [k, holder] of inside) {
+        if (k === holder) continue
+        s.shown.has(k) || (s.shown.add(k), s.n++)
+        const w = s.within.get(k) ?? new Set<string>()
+        if (!w.has(holder)) { w.add(holder); s.within.set(k, w); s.n++ }
+    }
+}
+export const patch_seen = (world: string): Seen | null => seens.get(world) ?? null

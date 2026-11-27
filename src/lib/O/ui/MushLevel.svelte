@@ -51,7 +51,9 @@
     //    and ghosting each one made every card churn (owner 2026-11-25: "%House which seems to think everything replaces").
     import { cubicOut } from 'svelte/easing'
     import MushLevel from './MushLevel.svelte'
-    let { groups, arrive, H = null, ttl = 8000 }: { groups: any[], arrive: (sc: Record<string, string>) => void, H?: any, ttl?: number } = $props()
+    // `tiled`: a group's open rows TILE inside it (wrap into columns as wide as its card allows) rather than stand in one tall list — the
+    //  first step of the tiles look going on down (owner 2026-11-26: "ideally the structure continues in every direction down into %House/Got")
+    let { groups, arrive, H = null, ttl = 8000, tiled = false }: { groups: any[], arrive: (sc: Record<string, string>) => void, H?: any, ttl?: number, tiled?: boolean } = $props()
 
     // one Places per list on this level, by a name for the list (this level's groups; a group's rows; a group's column)
     const lists = new Map<string, Places<any>>()
@@ -140,7 +142,7 @@
 {#each placed('groups', groups, (g: any) => g.id, now) as ge (ge.key)}
     {@const group = ge.item}
     {@const one = group.rows.length === 1 ? group.rows[0] : null}
-    <div class="grp" class:ghost={ge.ghost} style="{ground(group.kind)};{ghostly(ge)}" use:sited animate:slide>
+    <div class="grp" class:ghost={ge.ghost} data-kind={group.kind} style="{ground(group.kind)};{ghostly(ge)}" use:sited animate:slide>
         {#if one}
             <span class="row" class:pin={one.pin}>
                 <button class="kind" title="pin — keep it lit" onclick={() => pin(one)}>{group.kind}</button>{#if say(one.of)}<span class="v" style={roomy(group.id + '|of', ':' + say(one.of))}>:{say(one.of)}</span>{/if}
@@ -149,7 +151,7 @@
                 {/each}
                 {#if one.kids}<button class="kids" class:open={one.open} onclick={() => toggle(one)}>/{one.open ? '▾' : '*'}{one.kids}</button>{/if}
             </span>
-            {#if one.open && one.sub?.length}<div class="sub"><MushLevel groups={one.sub} {arrive} {H} {ttl} /></div>{/if}
+            {#if one.open && one.sub?.length}<div class="sub"><MushLevel groups={one.sub} {arrive} {H} {ttl} {tiled} /></div>{/if}
         {:else}
             <span class="row">
                 <span class="kind">{group.kind}</span><span class="n">×{group.rows.length}</span>
@@ -168,6 +170,7 @@
                 {/each}
                 {#if group.rows.some((r: any) => r.kids)}<button class="kids" onclick={() => toggle_all(group)}>/*</button>{/if}
             </span>
+            <div class="subs" class:tiled>
             {#each placed(group.id + '|rows', group.rows.filter((r: any) => r.open || r.pin), (r: any) => r.at, now) as re (re.key)}
                 {@const r = re.item}
                 <div class="sub" class:ghost={re.ghost} style={ghostly(re)} use:sited animate:slide>
@@ -175,9 +178,10 @@
                         <button class="kind" title="pin — keep it lit" onclick={() => pin(r)}>{r.kind}</button>{#if say(r.of)}<span class="v" style={roomy(r.at + '|of', ':' + say(r.of))}>:{say(r.of)}</span>{/if}
                         {#if r.kids}<button class="kids" class:open={r.open} onclick={() => toggle(r)}>/{r.open ? '▾' : '*'}{r.kids}</button>{/if}
                     </span>
-                    {#if r.open && r.sub?.length}<MushLevel groups={r.sub} {arrive} {H} {ttl} />{/if}
+                    {#if r.open && r.sub?.length}<MushLevel groups={r.sub} {arrive} {H} {ttl} {tiled} />{/if}
                 </div>
             {/each}
+            </div>
         {/if}
     </div>
 {/each}
@@ -197,6 +201,8 @@
     .kids { opacity: 0.7; }
     .kids.open { opacity: 1; }
     .sub { margin-left: 1.1em; }
+    .subs.tiled { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 0.6em; margin-left: 1.1em; }
+    .subs.tiled > .sub { flex: 1 1 34ch; min-width: 0; margin-left: 0; }
     /* a ghost: where something was — its last look, fading, dashed, not to be pressed */
     .ghost { transition: opacity .7s linear; pointer-events: none; }
     .grp.ghost { border-left-style: dashed; background: transparent; }

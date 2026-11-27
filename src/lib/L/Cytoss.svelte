@@ -20,7 +20,7 @@
     //     ⚑ catch it · ▶ read it · ⌖ align the panes on it · 🔎 find it — each one a :verb, the same the hole runs.
     import { onMount } from "svelte"
     import { Trail, TRAILS, type TrailMode } from "./cytoss_trail"
-    import { patch_put, patch_drop, patch_facing, patch_shape_of, reflect, type Hold, wide, kind_hue, tilted } from "./cytoss_patch"
+    import { patch_seen, patch_put, patch_drop, patch_facing, patch_shape_of, reflect, type Hold, wide, kind_hue, tilted } from "./cytoss_patch"
     import { load_cytoscape } from "$lib/O/cyto_lazy"
     import { OUTSIDE, call_stems, call_segments, type CallGraph, type Stemmed, type Touch } from "$lib/L/land_calls"
     type Caught = { kept: number, seen: number, ended?: boolean, when?: string, occ?: { n?: number, from: string, matched?: string }[] }
@@ -50,6 +50,9 @@
     //  box exactly as wide as its words at 13px, the inlay drawn INSIDE it and scaled with the zoom — so an arrow ends at the words, never
     //   under them.  How busy a node is shows in its fill (gold once it ran) and its border (thicker the more).
     const WORD = '700 20px ui-monospace, monospace', SMALL = '600 14px ui-monospace, monospace'
+    // a jack's words — big: the rack sits under (or beside) the whole call graph, so the pane is zoomed well out, and at 14px a jack read
+    //  at ~5px (owner 2026-11-26: "the jacks all need to be 2x the size to be legible. probably 3x")
+    const JACK_PX = 30, JACK = `600 ${JACK_PX}px ui-monospace, monospace`
     let measurer: CanvasRenderingContext2D | null = null
     const text_w = (t: string, font: string) => { measurer ??= document.createElement('canvas').getContext('2d'); if (!measurer) return t.length * 9; measurer.font = font; return measurer.measureText(t).width }
     // the node's width: its word at 17px, then the count and any ⚑ at 12px, 7px apart (the inlay's gap)
@@ -64,7 +67,7 @@
     //  32px?") — 1px to 32px.  Cytoscape grows an arrowhead with its line, so a thick line's head is scaled back to stay a head, not a roof
     const width = (x: number, most: number) => (x ? 1 + 31 * Math.sqrt(x / Math.max(1, most)) : 1.2)
     const head = (w: number) => Math.max(0.5, Math.min(1.2, 6 / w))
-    const LAYOUT = { name: 'dagre', rankDir: 'TB', nodeSep: 34, rankSep: 62, edgeSep: 22, animate: true, animationDuration: 300, fit: true, padding: 20 }
+    const LAYOUT = { name: 'dagre', rankDir: 'TB', nodeSep: 24, rankSep: 46, edgeSep: 16, animate: true, animationDuration: 300, fit: true, padding: 20 }
     const WORLD = 'body:world'
     // the tilt (methods +, the rack's kinds -) — 0: tilted words were unreadable (owner 2026-11-25); tilted() still draws any angle
     const TILT = 0
@@ -98,54 +101,91 @@
     function rack(animate: boolean) {
         const kinds = cy.nodes('.kind')
         if (!kinds.length) return
-        const code = cy.elements().not('node.kind, node.world, edge.touch')
+        const code = cy.elements().not('node.kind, node.world, edge.touch, edge.within')
         const bb = code.boundingBox(), face = patch_facing(world, 'code', el.getBoundingClientRect()) || (wide(el) ? 'down' : 'right')
         const across = face === 'left' || face === 'right'
         const shape = patch_shape_of(world) ?? []
         // debounced: the rack moves only when the data's shape moved by a cell (24px), not on every breath of a card
         const q = (v: number) => Math.round(v / 24)
         const seen = shape.filter((r) => cy.getElementById('kind:' + r.kind).length)
-        const key = face + '|' + Math.round(bb.w) + 'x' + Math.round(bb.h) + '|' + seen.map((r) => [r.kind, q(r.x), q(r.y), q(r.w), q(r.h)].join(',')).join(';')
+        // and what the observer has SEEN (patch_seen) — a fact learned (a kind first shown, a kind found inside another) re-racks
+        const facts = patch_seen(world)
+        within(facts)
+        const key = face + '|' + Math.round(bb.w) + 'x' + Math.round(bb.h) + '|' + (facts?.n ?? 0) + '|' + seen.map((r) => [r.kind, q(r.x), q(r.y), q(r.w), q(r.h)].join(',')).join(';')
         if (animate && key === racked_for && !held.since) return  // …unless the held frame is waiting to let go
         racked_for = key
-        const put = (k: any, q: { x: number, y: number }) => {
+        const put = (k: any, q: { x: number, y: number }, exact = false) => {
             // HYSTERESIS: a jack moves only when its mirror moved by more than a jack's breadth (STAY) — the potato's own small shifts
             //  (a card growing a row over there) are not news here.  Filmed at 0.1s before this: the big jacks were mid-slide 61 frames in 66
             const pq = k.position()
-            if (animate && Math.abs(pq.x - q.x) < STAY && Math.abs(pq.y - q.y) < STAY) return
+            if (!exact && animate && Math.abs(pq.x - q.x) < STAY && Math.abs(pq.y - q.y) < STAY) return
             if (Math.abs(pq.x - q.x) < 0.5 && Math.abs(pq.y - q.y) < 0.5) return
             if (animate) k.animate({ position: q }, { duration: 420, easing: 'ease-in-out' }); else k.position(q)
         }
         // the frame is HELD (cytoss_patch Hold) — widened, never refitted — and let go only when the code was laid again or the wall turned
         if (held_for !== face + '|' + laid_for) { held_for = face + '|' + laid_for; held = {}; stood.clear(); slots.clear() }
-        const placed = reflect(seen, face, bb, Math.max(260, 0.8 * (across ? bb.h : bb.w)), 90, Math.max(110, 0.4 * (across ? bb.w : bb.h)), held)
+                // under the code (a wide pane) the rack goes WIDE and shallow — its depth is what zooms the code out (below 0.3 the methods lose
+        //  their words); beside it (a tall pane), long down the side
+        const placed = across ? reflect(seen, face, bb, Math.max(700, 1.3 * bb.h), 110, Math.max(8 * JACK_PX, 0.35 * bb.w), held)
+            : reflect(seen, face, bb, Math.max(900, 1.6 * bb.w), 90, Math.max(4 * JACK_PX, 0.4 * bb.h), held)
         mirror = new Map(placed.map((r) => [r.kind, { w: r.w, h: r.h }]))
-        for (const r of placed) {
-            const k = cy.getElementById('kind:' + r.kind)
+        // a jack is never smaller than its words, so it can outgrow its mirror and lie over a neighbour: pushed apart, the least way, a
+        //  few rounds — the constellation kept, the overlaps gone
+        //   The hysteresis (STAY) is taken FIRST — a jack whose mirror moved less than STAY starts from where it stands — then the push, then
+        //    the move exactly: taken after, the STAY swallowed the small pushes and the overlaps stayed
+        const boxes = placed.map((r) => {
+            const k = cy.getElementById('kind:' + r.kind), pq = k.position()
             size_jack(k)
-            put(k, r)
+            const stay = animate && Math.abs(pq.x - r.x) < STAY && Math.abs(pq.y - r.y) < STAY
+            return { r, k, x: stay ? pq.x : r.x, y: stay ? pq.y : r.y, w: Number(k.data('wd')) || r.w, h: Number(k.data('ht')) || r.h }
+        })
+        for (let round = 0; round < 40; round++) {
+            let moved = false
+            for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i], b = boxes[j], dx = b.x - a.x, dy = b.y - a.y
+                const ox = (a.w + b.w) / 2 + 8 - Math.abs(dx), oy = (a.h + b.h) / 2 + 8 - Math.abs(dy)
+                if (ox <= 0 || oy <= 0) continue
+                moved = true
+                if (ox < oy) { const p = (ox / 2) * (dx < 0 ? -1 : 1); a.x -= p; b.x += p } else { const p = (oy / 2) * (dy < 0 ? -1 : 1); a.y -= p; b.y += p }
+            }
+            if (!moved) break
         }
+        for (const b of boxes) { b.r.x = b.x; b.r.y = b.y; put(b.k, b.r, true) }
         for (const r of placed) stood.set(r.kind, { x: r.x, y: r.y })
-        // the rest — kinds the data doesn't show now.  One it showed before stays where it last stood (a ghost of its place, dashed by .none
-        //  when the world has none) — leaving the data is not a reason to travel; it comes back to the same spot.  One never shown takes a
-        //   slot in a line past the potato, its own for good (first come, first slot), so the line never re-spreads as kinds come and go
+        // the rest — kinds the data doesn't show now as a body.  One it showed before stays where it last stood (a ghost of its place, dashed
+        //  by .none when the world has none) — leaving the data is not a reason to travel; it comes back to the same spot.  The others take a
+        //   slot in one of two lines past the potato, their own for good (first come, first slot), so a line never re-spreads:
+        //    nearer, the kinds only ever FOUND INSIDE others (%Letter in Office, Postie, DeadLetters — tied to them by "found inside" edges);
+        //    further, the kinds NEVER SEEN at all yet (the code makes or asks after them; the world hasn't shown one)
         const rest = kinds.filter((k: any) => !mirror.has(k.id().slice(5)))
-        const far = placed.length ? (face === 'down' ? Math.max(...placed.map((r) => r.y + r.h / 2)) + 40 : face === 'up' ? Math.min(...placed.map((r) => r.y - r.h / 2)) - 40
-            : face === 'right' ? Math.max(...placed.map((r) => r.x + r.w / 2)) + 80 : Math.min(...placed.map((r) => r.x - r.w / 2)) - 80)
+        const far = placed.length ? (face === 'down' ? Math.max(...placed.map((r) => r.y + r.h / 2)) + 2 * JACK_PX : face === 'up' ? Math.min(...placed.map((r) => r.y - r.h / 2)) - 2 * JACK_PX
+            : face === 'right' ? Math.max(...placed.map((r) => r.x + r.w / 2)) + 5 * JACK_PX : Math.min(...placed.map((r) => r.x - r.w / 2)) - 5 * JACK_PX)
             : (face === 'down' ? bb.y2 + 110 : face === 'up' ? bb.y1 - 110 : face === 'right' ? bb.x2 + 150 : bb.x1 - 150)
-        const gap = across ? 50 : 130
+        const gap = across ? JACK_PX + 40 : 9 * JACK_PX, out = face === 'down' || face === 'right' ? 1 : -1, line_gap = across ? 10 * JACK_PX : 2.4 * JACK_PX
         const c0 = across ? bb.y1 : bb.x1
         rest.forEach((k: any) => {
             const kind = k.id().slice(5)
             size_jack(k)
             const was = stood.get(kind)
             if (was) return put(k, was)
-            if (!slots.has(kind)) slots.set(kind, slots.size)
-            const i = slots.get(kind)!
-            put(k, across ? { x: far, y: c0 + i * gap } : { x: c0 + i * gap, y: far })
+            const line = facts?.shown.has(kind) ? 'inside' : 'unseen'
+            const slot = line + ':' + kind
+            if (!slots.has(slot)) slots.set(slot, [...slots.keys()].filter((x) => x.startsWith(line + ':')).length)
+            const i = slots.get(slot)!, at = far + (line === 'unseen' ? out * line_gap : 0)
+            put(k, across ? { x: at, y: c0 + i * gap } : { x: c0 + i * gap, y: at })
         })
         // a moved rack that ran past the pane's edge: fit once it has landed
         if (animate) setTimeout(() => { if (!cy) return; const r = cy.elements().renderedBoundingBox(); if (r.x1 < 0 || r.y1 < 0 || r.x2 > el.clientWidth || r.y2 > el.clientHeight) { const z0 = cy.zoom(), p0 = { ...cy.pan() }; cy.fit(undefined, 20); if (cy.zoom() > z0) { cy.zoom(z0); cy.pan(p0) } } }, 460)
+    }
+    // FOUND INSIDE: an edge from a kind to each kind it has turned up inside (the observer's facts) — a fact never unlearned, so never removed
+    function within(facts: ReturnType<typeof patch_seen>) {
+        if (!facts) return
+        for (const [k, holders] of facts.within) for (const h of holders) {
+            const id = 'in:' + k + '>' + h
+            if (cy.getElementById(id).length || !cy.getElementById('kind:' + k).length || !cy.getElementById('kind:' + h).length) continue
+            const e = cy.add({ group: 'edges', data: { id, source: 'kind:' + k, target: 'kind:' + h }, classes: 'within' })
+            e.style({ 'line-color': `hsl(${kind_hue(k)},60%,62%)`, 'target-arrow-color': `hsl(${kind_hue(k)},60%,62%)` })
+        }
     }
     // a jack's box: its mirror's size when the data side shows the kind (never smaller than its words), else as long as its words and as
     //  thick as how many there are
@@ -154,9 +194,9 @@
         const m = mirror.get(k)
         // its words' room only grows (Town ×3 → ×12 widens once, then holds), and a size change smaller than STAY is not taken — so a jack
         //  keeps its size while the counts and the potato breathe
-        const tw = Math.max(words_w.get(k) ?? 0, Math.round(text_w(lbl, SMALL) + 22))
+        const tw = Math.max(words_w.get(k) ?? 0, Math.round(text_w(lbl, JACK) + 30))
         words_w.set(k, tw)
-        const tb = m ? tilted(Math.max(tw, Math.round(m.w)), Math.max(24, Math.round(m.h)), -TILT) : tilted(tw, Math.round(20 + 12 * Math.sqrt(n / Math.max(1, most_kind))), -TILT)
+        const tb = m ? tilted(Math.max(tw, Math.round(m.w)), Math.max(JACK_PX + 14, Math.round(m.h)), -TILT) : tilted(tw, Math.round(JACK_PX + 14 + 30 * Math.sqrt(n / Math.max(1, most_kind))), -TILT)
         const w0 = Number(node.data('wd')) || 0, h0 = Number(node.data('ht')) || 0
         const grow = tb.bw > w0 && tw > w0  // its words no longer fit: take it at once
         if (!w0 || grow || Math.abs(tb.bw - w0) >= STAY || Math.abs(tb.bh - h0) >= STAY) { node.data({ wd: tb.bw, ht: tb.bh }); node.style('shape-polygon-points', tb.points) }
@@ -166,7 +206,7 @@
     function lay() {
         if (!cy) return
         laid_for = lay_key()
-        const code = cy.elements().not('node.kind, node.world, edge.touch')
+        const code = cy.elements().not('node.kind, node.world, edge.touch, edge.within')
         // along the pane's long axis: a wide pane reads left → right (caller left of callee), a tall one top → bottom
         const l = code.layout({ ...LAYOUT, rankDir: wide(el) ? 'LR' : 'TB', fit: false, animate: false })
         l.one('layoutstop', () => {
@@ -333,11 +373,13 @@
                     { selector: 'node.world', style: { 'background-color': '#12382a', 'background-opacity': 0.5, 'border-color': '#5ad1a0', 'border-width': 2, 'font-size': 20, 'color': '#9ff0c8' } },
                     { selector: 'node.method', style: { 'shape': 'polygon', 'height': 'data(ht)', 'border-position': 'inside' } },  // ⚠ cytoscape 3.33: a polygon's border outside its box looks up nodeShapes['polygon'] (undefined) — keep it inside
                     { selector: 'node.kind', style: { 'shape': 'polygon', 'border-position': 'inside', 'width': 'data(wd)', 'height': 'data(ht)', 'background-color': '#2f8f6a', 'border-color': '#9ff0c8', 'border-width': 2,
-                        'label': 'data(lbl)', 'text-valign': 'center', 'font-size': 14, 'font-weight': 600, 'font-family': 'ui-monospace, monospace', 'color': '#eafff4',
-                        'text-outline-color': '#0b1310', 'text-outline-width': 2 } },
+                        'label': 'data(lbl)', 'text-valign': 'center', 'font-size': JACK_PX, 'font-weight': 600, 'font-family': 'ui-monospace, monospace', 'color': '#eafff4',
+                        'text-outline-color': '#0b1310', 'text-outline-width': 4 } },
                     { selector: 'node.kind.none', style: { 'background-color': '#18302a', 'border-style': 'dashed', 'opacity': 0.7 } },
                     { selector: 'edge.touch', style: { 'label': '', 'width': 1.5, 'arrow-scale': 0.8, 'curve-style': 'bezier', 'opacity': 0.75 } },
                     { selector: 'edge.touch.mint', style: { 'line-color': '#5ad1a0', 'target-arrow-color': '#5ad1a0', 'line-style': 'solid' } },
+                    { selector: 'edge.within', style: { 'label': '', 'width': 1.2, 'line-style': 'dashed', 'line-dash-pattern': [4, 3], 'curve-style': 'unbundled-bezier', 'control-point-distances': [24], 'control-point-weights': [0.5],
+                        'target-arrow-shape': 'circle', 'arrow-scale': 0.6, 'opacity': 0.8 } },
                     { selector: 'edge.touch.probe', style: { 'line-color': '#7fb4ff', 'target-arrow-color': '#7fb4ff', 'line-style': 'dotted', 'target-arrow-shape': 'circle' } },
                 ],
             })
@@ -380,7 +422,7 @@
         <span class="k-call">→ a call (thicker = more)</span><span class="k-later">⇢ left for later</span><span class="k-unrun">⋯ never ran yet</span>
         <span class="k-event">◆ answers an event</span><span class="k-out">⟵ from outside (the page's think)</span><span>tap a method: ⚑ catch it · ▶ read it · ⌖ align · 🔎 find</span>
         {#each stem_glyphs as [stem, g] (stem)}<span class="k-stem">{g} {stem} = its abdomen</span>{/each}
-        {#if graph?.matter?.length || graph?.touches?.length}<span class="k-world">● a kind in the world (bigger = more) · <span class="k-mint">→ makes it</span> · <span class="k-probe">⋯● asks after it</span></span>{/if}
+        {#if graph?.matter?.length || graph?.touches?.length}<span class="k-world">● a kind in the world (bigger = more) · <span class="k-mint">→ makes it</span> · <span class="k-probe">⋯● asks after it</span> · <span class="k-in">┄● found inside</span></span>{/if}
     </div>
     <div class="stage" bind:this={stage}>
         <canvas class="trail" bind:this={hist}></canvas>
@@ -423,7 +465,7 @@
     .wait { color: #e0b060 }
     small { opacity: .7 }
     .bar button:first-of-type { margin-left: auto }
-    .k-world { color: #9ff0c8 } .k-mint { color: #5ad1a0 } .k-probe { color: #7fb4ff }
+    .k-world { color: #9ff0c8 } .k-mint { color: #5ad1a0 } .k-probe { color: #7fb4ff } .k-in { color: #c8a8f0 }
     .trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
     button { background: none; border: none; color: #cfe3d8; cursor: pointer; padding: 0 2px }
     .legend { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 3px 8px; font: 10px ui-monospace, monospace; color: #a9c9b8; border-bottom: 1px solid #2a2a1a }

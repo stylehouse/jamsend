@@ -295,6 +295,40 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
           above it opened (the level's own groups unchanged, so no re-read) — a nested Got slid in from 224px below; now a place is measured
            within its own list, and only a fresh reading animates.  And a spread's VALUES no longer slide at all, nor does any move along a
             line — words reflowing in a line are not motion; only a change of line slides.
+         (e) **TILES** — a fourth look, the "entirely new layout scheme" (owner, same day): `cytoss_world strip_tiles`, an ORDERED strip
+          treemap.  The pane is cut into strips across its long side, each body a tile of its share in first-seen order (Places), and the card
+           FILLS its tile — its width the tile's, one shared scale (words ≈ 65% of their tile, buffered), a card that would still spill scaling
+            itself down and back up only after 6s and three roomy frames.  The cell is the card: no gap between what's drawn and what it holds.
+             The cut is the BEST one, not greedy (dynamic programming over the order: least worst tile; greedy left a sliver of a last strip);
+              the last cut is KEPT while within 30% of the best.  A tile's share is its WORDS' area (its rows' own boxes — the card's box is the
+               tile's width, so it said "the tile I was given" and a big tile kept itself big), to the 3/4 (an Office holding 2 letters or 30
+                swings 5× in words, ~3× in room), re-taken only past ±50%, and a size-only re-cut waits 3s.  Filmed: a re-tile every ~3s — the
+                 price of filling the pane: in a treemap a share changing moves every tile after it.  Tests: fills the frame exactly, each tile
+                  its share, House at the corner; who sits beside whom survives a card growing.
+         (f) **Boxes' view** — 2-up in a row (a tall pane), the potato ran off both sides with the top empty and sat at 0.6: the spiral's
+          sideways stride now goes by the root of a card's shape; the view fits the potato's own extent about a HELD middle (moved only when
+           it would spill or sits a sixth of the pane off); the zoom goes back UP, buffered like the others (cap 1.6).
+         (g) **Tiles going on down — first step**: in the tiles look a group's open rows TILE inside its card (MushLevel `tiled`: they wrap into
+          columns ~34ch wide, as many as the card's width takes) — House's five sub-houses stand 2-up, so House is wide and short and its
+           tile's scale goes up.  Owed: the real thing — a level's rows as a treemap inside its tile, sized by their own words (strip_tiles
+            nests: a tile is a frame); a newcomer's tile growing in rather than stepping.
+         (h) **Kinds only found inside** (owner: *"there's a %Letter in the datatypes that doesn't appear in the datagraph"*): %Letter is never a
+          body — it lives in Office, Postie, DeadLetters.  First cut put its jack inside its holder's; it hopped between all three, and the
+           owner: *"I guess it was right making it separate... perhaps separate with relations about how it can appear in there? ...all those
+            set-theory-structure facts... and another group of datatypes that never appeared anywhere yet... some observer of the game must
+             reduce that information as it plays out."*  So: an OBSERVER (cytoss_patch `patch_saw`/`patch_seen`) keeps, per world for the run,
+              every kind shown, the kinds ever a body, and which kind turned up INSIDE which — facts only grow; the data side tells it each
+               frame (MushLevel `.grp[data-kind]` and its nearest holding group).  The code rack: past the potato, a line of kinds only ever
+                found inside, each tied to its holders by dashed "┄● found inside" edges; further out, a line of kinds NEVER SEEN yet.  A cable
+                 still reaches into the card where the kind is biggest.  Owed: the observer as a ghost reducing particles (`%Kind,within:Office`)
+                  beside the census, so Books can swear to it and the facts outlive the tab; the Letter jack is small (words-sized, no mirror).
+          Stack gaps went to 7px (≈0.5em) the same day.
+         (i) **Jacks legible** (owner: *"the jacks all need to be 2x the size to be legible. probably 3x. the rest of the callgraph could be a
+          little bigger"*): jack words 14px → 30px (JACK_PX; 38 zoomed the code under 0.3, where methods drop their words); under the code the
+           rack is wide and shallow, beside it narrow and long; a jack outgrowing its mirror is PUSHED APART from its neighbours (a few rounds,
+            the least way) — STAY taken before the push, or it swallowed the small pushes; dagre tighter (nodeSep 24, rankSep 46).  2-up in a
+             column reads well; 2-up in a ROW the code still sits under 0.3 (it did before too) — owed: the call graph laid along the tall
+              pane, or the rack below it there.
         **For the students** (owner: *"I think I'm going to be taking uni students into most of these problems"*) — the open problems, each
          small enough to hand over: ghosts at ROW level (inside a card: Stuffica's `%TheALimbo,keep` already holds a gone point n walks —
           draw it); a scrolling series reading as scrolling (a procession: slots that advance rather than refill); the potato's stability

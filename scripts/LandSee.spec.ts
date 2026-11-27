@@ -336,3 +336,23 @@ describe('keep_pack — the last stack carried on while it holds', () => {
         for (const id of ['house', 'town']) expect(dog.at.get(id)).toEqual(first.at.get(id))
     })
 })
+
+import { strip_tiles } from '../src/lib/L/cytoss_world'
+describe('strip_tiles — the cell IS the card', () => {
+    const items = [{ id: 'house', a: 400 * 300 }, { id: 'town', a: 400 * 60 }, { id: 'office', a: 300 * 80 }, { id: 'postie', a: 360 * 70 }, { id: 'dog', a: 180 * 30 }]
+    it('fills the frame exactly, no overlaps, each tile its share, in order', () => {
+        const { rects } = strip_tiles(items, 1300, 420, 2.5)
+        const S = items.reduce((t, i) => t + i.a, 0)
+        let area = 0
+        for (const i of items) { const r = rects.get(i.id)!; area += r.w * r.h; expect(r.w * r.h / (1300 * 420)).toBeCloseTo(i.a / S, 5) }
+        expect(area).toBeCloseTo(1300 * 420, 3)
+        const R = [...rects.values()]
+        for (const a of R) for (const b of R) if (a !== b) expect(a.x + a.w <= b.x + 1e-6 || b.x + b.w <= a.x + 1e-6 || a.y + a.h <= b.y + 1e-6 || b.y + b.h <= a.y + 1e-6).toBe(true)
+        expect(rects.get('house')).toMatchObject({ x: 0, y: 0 })
+    })
+    it('keeps who sits beside whom when a card grows a little', () => {
+        const a = strip_tiles(items, 1300, 420, 2.5)
+        const b = strip_tiles(items.map((i) => i.id === 'office' ? { ...i, a: i.a * 1.3 } : i), 1300, 420, 2.5, a.starts)
+        expect(b.starts).toEqual(a.starts)
+    })
+})
