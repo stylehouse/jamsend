@@ -24,6 +24,13 @@ A cross-spec sweep of what is in motion and what is deferred-but-load-bearing,
    collapse-the-cursor (`Lies_attention_todo §7`), Stemdex v2, and wiring the built `LangSion` IOing
     oracle into `LangCompiling`. Not this push — catalogued in `Frontier.md §5`.
 
+## 0. What to get on with next (added 2026-11-29)
+
+**This is a per-subsystem ledger of loose threads, not a plan.**  For where each country is going, read AtheoryNexus_todo's WHERE WE ARE
+ table (and its §0 NOW); for what is WRONG inside each organ, Organs_todo.  Use this doc to look a subsystem up before touching it — and
+  expect staleness: many entries predate Atheory (the req-migration section is the older reqy → Hovercraft move; how a req WAITS is now frontier
+   F's `%timesup`; the wake-path notes are frontiers A–C).  A thread here that a later doc settles should be struck through with a pointer, not left reading as open.
+
 ## Notes for whoever picks this up
 
 - Stuff and Housing are the central two — everything orbits them; read them first.
@@ -225,7 +232,7 @@ Nearly landed. reqy() fully sublated; the engine is C-native and self-contained
    rewrite the `setTimeout(…,11)` re-entry onto `i_elvisto`/`reqyoncile`. Legacy
     Agency, Pirat\*, and `requesty_serial` are left as-is; the new code must
      contain no `requesty_serial`. Full kept|gone method list + what landed are in
-      **`Agency_to_Hovercraft_plan.md`** (deleted, never shelved; the design it served is `Hovercraft.design.md`).
+      **`Agency_to_Hovercraft_plan.md` (gone — last in git at `2c01027b9`)** (deleted, never shelved; the design it served is `Hovercraft.design.md`).
        **Done 2026-06-19:** live helpers (self_timekeeping, reset_interval,
         w_forgets_problems, w_ambiently_sleeping, whittle_N, agency_officing)
          copied to a `//#region Agency machine` at the top of Hovercraft; the
@@ -439,9 +446,9 @@ Editor→runner channel (version handshake → acquire-then-poll is "THE next ed
 ## Cluster-trust + ghost-compile — SHIPPED; residual TODO (low priority, parked)
 The authenticated relay (signed `gen_write` + `this_dock_updated`, browser trust exposed) and the
  ghost-compile feedback loop are done — the loop closes at ~2–5s ("is ok"). The trust substrate brief
-  `ClusterTrust_handover.md` has been **renamed + expanded into `Cluster_spec.md`** (the live cluster spec:
+  `ClusterTrust_handover.md` (gone — last in git at `72b5f2e93`) has been **renamed + expanded into `Cluster_spec.md`** (the live cluster spec:
    trust substrate + runner flock + the dockerised real-isolation testbed toward remote `%Rungo`) — NOT
-    deletable, it grew. `GhostCompile_feedback_handover.md` was sublated into these lines and has now been
+    deletable, it grew. `GhostCompile_feedback_handover.md` (gone — last in git at `c38cdb626`) was sublated into these lines and has now been
      **deleted** (its §"swamp underneath" survives in git history). Nothing in the ghost-compile residuals below is wanted right now ("enough for atm"):
 - **`remote-local-ghost-compile`** (rename of the editor's `this_dock_updated` refresh — the name makes the
    strangeness plain: the `.g` is already on the editor's shared `/app` disk when the CLI asks, so this is a
@@ -500,7 +507,7 @@ album widen §C, MusuOgg/MusuReap encoder drift, stale toc diges). Ranked by use
 | 4 | Ejecting a crewmate "travels to every crewmate and to friends of your soul" (`DoorFace.svelte:633`) — and by symmetry the user expects un-friending to be felt by the friend | **Unfriending never leaves the device.** `Swarm_revoke` writes the NotGrant under my Pier and settles the account (`Swarm.g:5219-5232`); no frame kind carries it (grep for a revoke/unfriend kind in `Swarm.g`/`Peeroleum.g` = none). The friend's Door keeps listing me, their radio keeps dialing me and gets "consent refused" (`Repli.g:954`). Contrast: crew ejection does travel (`NotGrant:Crew` on the ledger, `Swarm.g:213,259-260`). | M | `Swarm_spec.md` §12 lists no wire revocation; `Crew_todo.md` §12.3 "Revocation that travels" is design text only. |
 | 5 | §A "forgetting, on your behalf, the things you shrugged past"; §3 "HOW IT FORGETS"; §7.7 "the dedup set … grows by `heard_ttl`" (`Radio_circuit_todo.md:210-218, 458, 738-739`) | **`Heard_gc` is Book-only.** Defined `Ghost/M/Heard.g:400`; `heard_ttl` is read only inside it (`Heard.g:403`); the only callers are `Ghost/Story/HeistTesting.g`. Live, a 30-day hearing mark never expires (a track heard once is never re-offered by the dial until a phone reload drops the un-stashed marks), and on a laptop the account snap's `Mag:heard` grows unbounded — the §6b hoard the doc forbids. | S | `scratchpad/bookonly.sh` sweep: `Heard_gc core=0 ui=0 story=2`. |
 | 6 | "A phone keeps its pools across a reload with no folder anywhere" (`Crew_todo.md` §0 pools pillar); the pool "keeps rolling N MB of music in browser storage" (`PoolFace.svelte:87`); SoundPooling home holds "the material shelf" (`SoundPooling_todo.md` §0) | **The pooled CATALOG is not durable on a phone.** `Swarm_restash_pools` carries only `Pool` rows + `Consent` + `budget_mb` (`Swarm.g` `Swarm_restash_pools`, ~3560-3585); the Dexie thang holds only `{pub,key,prepub,born,friendly}` (`src/lib/O/Auto.svelte:384-390, 427-431`); no verb rescans OPFS `pool/` into `stock > Mag:shuffle` (grep `Ra_pool_(rescan|restock|scan|census)`/`pool/`+`dir(` in `Ra.g` = none). After a phone reload the compartments return but the `Record` rows do not: the chip reads `empty`, the steward re-pulls, the old OPFS files are orphans `Pool_off` can no longer `unfile`. On a laptop the account snap covers it (the home hangs under `%Identity`). | M | Not verified live (no phone here). `SwarmReboot` swears compartments+policy only (`Ghost/Story/SwarmTesting.g`). |
-| 7 | Siphon destination: "tap tracks to SIPHON them entire … play them offline in a Radio that obeys you (next/prev/pick) … stamp TAGS … a tag IS a playlist" (`Siphon_todo.md` §0:3-7); ShuffleFace tells the user "flip pool_steward on, or **siphon a track**" (`ShuffleFace.svelte:226`) | No face lets a person siphon or tag: `Siphon_tag_def/_tag_apply/_tag_unapply/_playlist` are **Book-only** (`bookonly.sh`: core=0 ui=0); `Siphon_pull` is reached live only via the steward's fills (`Ra.g:4781,4819`), never a tap; `SiphonFace` "not yet built" (`Siphon_todo.md` §5.3 header, `SoundPooling_todo.md:689`); `Radio_prev`/`Radio_pick` do not exist (RadioFace has only `Radio_skip` "next", `RadioFace.svelte:157`). `Phone_instrument_todo.md` §0 tag gestures likewise unbuilt. | L | Explicitly future work in both docs, but the ShuffleFace sentence sends a user to a verb they cannot reach. |
+| 7 | Siphon destination: "tap tracks to SIPHON them entire … play them offline in a Radio that obeys you (next/prev/pick) … stamp TAGS … a tag IS a playlist" (`Siphon_todo.md` §0:3-7); ShuffleFace tells the user "flip pool_steward on, or **siphon a track**" (`ShuffleFace.svelte:226`) | No face lets a person siphon or tag: `Siphon_tag_def/_tag_apply/_tag_unapply/_playlist` are **Book-only** (`bookonly.sh`: core=0 ui=0); `Siphon_pull` is reached live only via the steward's fills (`Ra.g:4781,4819`), never a tap; `SiphonFace` "not yet built" (`Siphon_todo.md` §5.3 header, `SoundPooling_todo.md:689`); `Radio_prev`/`Radio_pick` do not exist (RadioFace has only `Radio_skip` "next", `RadioFace.svelte:157`). `Phone_instrument_todo.md` (gone — last in git at `f5f5347eb`) §0 tag gestures likewise unbuilt. | L | Explicitly future work in both docs, but the ShuffleFace sentence sends a user to a verb they cannot reach. |
 | 8 | §B: "Under the download glyph a small line says *1 waiting*" (`Radio_circuit_todo.md:222-223`) | The Radio face has no waiting count (`RadioFace.svelte` — `waiting` appears only in the solo "waiting on X's music" line, :88). The count lives in the Haul cell only ("N waiting", `HaulFace.svelte:213`). | S | Prose vs. face. |
 | 9 | PoolFace sentence — the owner's "how full is it" (`SoundPooling_todo.md` §0 "Next (in order)") | `pooled` is computed (`PoolFace.svelte:38-39`) but shown only in the small-bud tooltip (`:83`); the sentence (`:87-93`) shows budget + free GB, never used/pooled. | S | Listed as owed in the doc. |
 | 10 | Door ledger: "a forgery or an `offline` is a fact about an event and is never forgiven; that is precisely what the door ledger exists to remember" (`Crew_todo.md` §0.0 item 3) | `%rebuff` rows are minted under the live `%Identity` (`Swarm.g:1972`) and are in **no stash pillar** (`Swarm_restash_all`, `Swarm.g` ~3560: piers/izzes/roots/roster/crew/reaches/pools/heard). On a phone (no account snap) the door's memory dies on reload. | S | grep `rebuff` × `stash|rehydr` in `Swarm.g` = 0. |

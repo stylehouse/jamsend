@@ -2,7 +2,7 @@
 
 The cluster is the layer **above** the Peeroleum spine where identity, trust, membership, and
  *running things on other machines* live. This doc is its spec. It supersedes the old
-  `ClusterTrust_handover.md` (a two-job handover that is now mostly DONE — folded in below as the
+  `ClusterTrust_handover.md` (gone — last in git at `72b5f2e93`) (a two-job handover that is now mostly DONE — folded in below as the
    **trust substrate**), and absorbs the runner-fleet ops notes.
 
 Pair it with **`spec/Peeroleum_spec.md`** (the spine: frames, inseq, retx, fault, multicast; `Peeroleum_handover.md`
@@ -18,7 +18,7 @@ The triad: this is **how it runs**; `Swarm_spec.md` is **who's on it** (the p2p 
   and becomes portable + social in `Swarm_spec`.
 
 > **This doc is now the single home** for the cluster/runner/robustness story. The old `Runner_network.md`,
-> `Runner_quality_handover.md`, `Runner_talk_TODO.md`, and `Cluster_runner_handover.md` folded in here
+> `Runner_quality_handover.md`, `Runner_talk_TODO.md`, and `Cluster_runner_handover.md` (gone — last in git at `1ea9b7a78`) folded in here
 > (§3.2b substrate · §3.3 badges/CLI/ladder · §3.9 quality+liveness · §5 drive→examine→accept) and were
 > deleted 2026-07-06; the retired `Robustness_plan.md`'s five hardening organs distributed to their §homes
 > (the assert-vs-derive **principle** → head of §2; Organ 1 latch → §3.2b; Organ 2 ack → §1; Organ 4

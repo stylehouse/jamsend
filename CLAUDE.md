@@ -258,7 +258,7 @@ What still holds: **don't `npm install` on a whim** — the lockfile pins the tr
 **Diagnosing without guessing.** The dev server lives OUTSIDE the claude container (no docker socket,
  not in `/proc`), so you cannot restart it — but you CAN stand up your own on a spare port to decide
   whether the fault is the repo or their process: `SVELTEKIT_OUTDIR=.svelte-kit-9099 npx vite dev --port 9099 --host 127.0.0.1`, then
-   fetch `/BigSoundland` ⚠ **ALWAYS with `SVELTEKIT_OUTDIR=`** (found 2026-10-04): any fresh process loading the sveltekit plugin rewrites
+   fetch `/BigSoundland` ⚠ **ALWAYS with `SVELTEKIT_OUTDIR=`** — and a plain `npx vitest run scripts/X.spec.ts` too (it loads the same plugin; reloaded every tab 2026-11-28) (found 2026-10-04): any fresh process loading the sveltekit plugin rewrites
     its outDir (the skip-unchanged cache is in-memory); on the shared `.svelte-kit/` that makes :9091's Vite full-reload
      EVERY live tab, wedging Books mid-run. svelte.config.js reads the env var for exactly this. ⚠ **And it still re-optimizes the SHARED
       `node_modules/.vite/deps`** (found 2026-10-21): every FRESH :9091 load then dies "reading 'source'" until you `touch vite.config.ts`
@@ -303,7 +303,7 @@ Verify a Book by asking a LIVE runner to run it — not a headless boot.
  **Many Books: `scripts/runner_sweep.mjs [--runner=<id>] [--reload] [--swap=a.g,b.g] [--quiet] <Book|Glob*>…`** — one line per
   Book (✓ / ~ flake / ✗ with a capped digest: oath gaps, first failing step, its snap diff vs the fixture, that run's console warnings /
    ∅ HOLLOW), a tally, exit 1 on a red.  Globs skip every Credence row carrying `unusual:<why>` (destinations, migrations, stale
-    fixtures, runner-killers); `--list` prints the selection and runs nothing.  `⏱ timeout step N` on a line = that step ENDED because its ttlilt ran out (`Step%timeout`) — a green made of waiting; read it as a suspect.  ⚠ A Book runs HOLLOW (no `req:wrangle`, 0 sworn) when its toc lacks `Stands:<Ground>` —
+    fixtures, runner-killers); `--list` prints the selection and runs nothing.  `⏱ timeout step N(<w>/<req>)` on a line = that step ENDED because a hold ran out (`Step%timeout`, naming the wait) — a green made of waiting; read it as a suspect (2026-11-29: zero in 53 Musu+Hoho Books, so a new one is news).  ⚠ A Book runs HOLLOW (no `req:wrangle`, 0 sworn) when its toc lacks `Stands:<Ground>` —
      a new Book's toc is born without it; add `  Stands:CoreTesting` (or its Ground) after `Opt/For` with its Credence row.  `--swap` only hot-swaps a
       recompiled ghost into a tab without a reload; a reload already gets the fresh `.go`.
  **A REMOTE NODE** (another host's server) works the same way, with discovery off the wire

@@ -3,6 +3,13 @@
 Survey requested by the owner — "what else did we leave half done back along there?" — over design work in `src/lib/O/spec` from the last month, weighted toward Radio/dial, Heist, Reach, Siphon, Portability, Presence, Cluster, and the Sounditron glass/focus model.
 Compiled 2026-09-03/04 from every `*_todo.md` touched since 2026-08-01 (plus a skim of `history/` from that window); landed/retired threads are excluded; SoundPooling's own §0 (rewritten the same night) is excluded, but SoundPooling threads mentioned elsewhere are kept.
 
+## 0. What to get on with next (added 2026-11-29)
+
+**An audit from September (2026-09-03/04, plus the nights of 09-10/11), kept for its findings — not a queue.**  Its live parts: the STALE-CLAIM
+ AUDIT (five claims found dead — the lesson: grep callers before believing a spec says "unbuilt"), and "Docs whose §0 reads stale" at the end,
+  which is the list to check before trusting those docs.  New loose ends go to the topic's own todo, or to Organs_todo; for what to do next
+   overall, AtheoryNexus_todo §0 NOW.
+
 ## ⚑ NIGHT OF 2026-09-11 — what landed unattended, and the one thing that reds every Hoho Book
 
 Owner asleep; queue gathered in the evening. Everything below is in the working tree, uncommitted.
@@ -164,7 +171,7 @@ A pattern showed up while working this list: **a doc says "there is no live call
 | 4 | `Radio_todo.md` | ✅ **NOT REPRODUCIBLE 2026-09-10** — the player rail answers | re-tested live: `ping`, `supervisor` and `crew` all answered cleanly over `--player=`. Consistent with the doc's own suspicion that concurrent edits were in flight at the time — i.e. transient, not a rail defect. ⚑ One oddity seen while testing, NOT chased: `ping --player=<eed>` answered `role:"editor"`, because the player SLOT is addressed and whichever tab holds it replies — the same address-ambiguity family as the `?addr=runner` work (Social_demarcation §0) | S |
 | 5 | `Radiation_determinism_todo.md` | MusuRaStream's `a_drops` is nondeterministic, blocking re-record | "the live runner gives 2 or 4, every time, on every run … that is a product regression" | chase §3, not `accept`; two candidate `.g` fixes need the human's call | M |
 | 6 | `Sounditron_todo.md` | solo-radio friend-exclusive ruling still wanted | "SO THE CONTRACT AS DECLARED CANNOT LATCH ON A SOLO MACHINE — a ruling is wanted" | owner picks (a) leave contracted / (b) undeclare / (c) let the probe flip `radio.sc.own` for itself | S |
-| 7 | `Phone_instrument_todo.md` (deleted 2026-10-16) | the dial itself — gesture layer, tag sync, pushed stream, knobscape | "A fresh session reads here. The overall arc is:" (nothing past the design listed as built) | §0.1: wire one tag verb (`Radio_tag_now`) behind the Media Session `previoustrack` handler, prove the particle model with zero sync machinery | L |
+| 7 | `Phone_instrument_todo.md` (gone — last in git at `f5f5347eb`) (deleted 2026-10-16) | the dial itself — gesture layer, tag sync, pushed stream, knobscape | "A fresh session reads here. The overall arc is:" (nothing past the design listed as built) | §0.1: wire one tag verb (`Radio_tag_now`) behind the Media Session `previoustrack` handler, prove the particle model with zero sync machinery | L |
 | 8 | `Heist_todo.md` | does the Haul list / setup-form seating / `un_n` number actually read right, live | "The three questions that decide what comes next" — Haul-list-as-home, setup-form seating, `un_n`/`un_size` correctness — all unanswered | owner looks at a live heist and answers each; `BELLY_SWELL` is the dial if seating is wrong | S |
 | 9 | `UI_seams_todo.md` | Heist has no live caller | "The engine is built and green; there is *no live caller*. This is the biggest gap and the one with the clearest 'I don't see how to heist' behind it." | build the live driver + a Book (S3) — ⓘ partly answered 2026-09-03: ♥ (`Radio_like`) now starts a background heist when a share is mounted | M |
 | 10 | `Backpressure_todo.md` | Tier 2/3 lossy-wire `MusuNeGrind` (real RTT/loss over the loopback bench) | "This is the FIRST thing to settle when the Book is built — it decides whether the loop is actually exercised or still inert" (the `delayAll` wall-clock-sample question) | settle whether `w.c.lossy_uno.tick()` per pump pass gives a real wall-clock RTT sample, then build Tier 2 | L |
@@ -204,7 +211,7 @@ A pattern showed up while working this list: **a doc says "there is no live call
 ## Docs whose §0 reads stale or contradicted by a later doc
 
 - **`Statemap_todo.md`** — item 2 asks to "replace the `w.c.focused` / `link_surfaced` / … pile with ONE snappable particle," but `Statehome_todo.md`'s 2026-09-01 entry records exactly this as **LANDED** (`%Focus` particle, `Sounditron_focus_get/set` accessors). Read Statehome first.
-- **`history/Onboard_todo.md`** — superseded in practice by the newer `history/Onboarding_todo.md`; its phone-arc section points at `MobilenoFSA_todo.md`, which has since been deleted from the tree.
+- **`history/Onboard_todo.md`** — superseded in practice by the newer `history/Onboarding_todo.md`; its phone-arc section points at `MobilenoFSA_todo.md` (gone — last in git at `ef42c2fb6`), which has since been deleted from the tree.
 - **`Identity_persist_todo.md`** — its whole "detached vault / keypair transplant" resume model predates the cert-crew pivot, where each device mints its **own** key and the Captain mints a `Grant:Crew` at the seal. Read alongside `Crew_todo.md` before trusting its framing.
 - **`Backpressure_todo.md`** — its opening "BUILD `MusuNeGrind`" framing reads as if the Book doesn't exist yet, but `Composition_todo.md`'s §0 shows it built, run, and gated since 2026-08-08. Only the later "BUILD PLAN (2026-08-28)" section (Tier 2/3, the lossy wire) is still live work.
 - **`ClusterAddressing_todo.md`** — self-flags its own top bullet as "SUPERSEDED SAME DAY"; read together with `history/Division_todo.md`'s Model B ruling, not in isolation.

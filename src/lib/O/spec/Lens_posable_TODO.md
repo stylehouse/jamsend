@@ -1,6 +1,6 @@
 # Lens — the posable-container vision + what remains
 
-The ONE Lens doc.  `Lens_handover.md` was finished and folded in here 2026-07-03 (deleted) —
+The ONE Lens doc.  `Lens_handover.md` (gone — last in git at `9491c5182`) was finished and folded in here 2026-07-03 (deleted) —
  its seam is long built, its bombs defused or relocated; the still-live residue is §"The %Aim
   residue" below.  The far half (the torus / Decor hemispheres) is **design, not yet cooked** —
    written down so it survives, not so it gets built next.

@@ -7,6 +7,14 @@ A spin-out task, runnable in parallel with the Point++ work (bookmark→Point vi
     possibly `ui/DocMinimap.svelte`). Stay out of `DocPoint.svelte` and the
      `mark`/`LE` seam and the two won't collide.
 
+## 0. What to get on with next (added 2026-11-29)
+
+**Not built** (checked 2026-11-29: `ui/Waft.svelte` has no run coherence and no prefix|stem|ext name styling; last touched 2026-10-21 for
+ other reasons).  Still a clean, render-only, self-contained job — but its renderer belongs to Editron, the editor being retired into Wordland
+  (CLAUDE.md "The land").  **Ask before building:** the same two wins (a run of Whats on one Doc drawn once; a path with its stem lifted, never
+   lied about) may belong in Wordland's Waft rendering instead, or in both through one pure helper (`path → prefix|stem|ext`), which can
+    be written and tested first either way.
+
 ## The destination
 
 The Waft\*\* tree (a `Waft → What* → (Doc, Point*)` forest) renders today as a

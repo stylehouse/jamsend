@@ -39,7 +39,7 @@ This is the **remote-local-ghost-compile** form, and the name earns its strangen
         to be accepted, claude needs `.env.cluster-claude` to sign. A *purely* remote form — CodeMirror
          carrying the edit over the wire, no shared disk — could exist but doesn't.
    See `Everything_todo.md` §"Cluster-trust + ghost-compile — SHIPPED" (the residuals; the old
-    `GhostCompile_feedback_handover.md` swamp-analysis lives in git history).
+    `GhostCompile_feedback_handover.md` (gone — last in git at `c38cdb626`) swamp-analysis lives in git history).
 
 ### compile PASS ≠ it runs
 The editor's compile (driven by `npm run ghost-compile`) runs the translator + syntax gates, so a

@@ -97,7 +97,7 @@ The audit changed the survey's table in four places:
 
 | doc | to | why |
 |---|---|---|
-| ✅ `Lies_handover.md` (done 2026-10-15) | `Lies_attention_todo.md` | a live design (P7 cursor collapse and the §8 decisions are open); needs a §0; its §6 item 1 ("`LE_spawn {LE:1}` is dead") is now FALSE: it's a deliberate multi-reason scheme (`LangHold.svelte` ~1038) |
+| ✅ `Lies_handover.md` (gone — last in git at `5f8cede56`) (done 2026-10-15) | `Lies_attention_todo.md` | a live design (P7 cursor collapse and the §8 decisions are open); needs a §0; its §6 item 1 ("`LE_spawn {LE:1}` is dead") is now FALSE: it's a deliberate multi-reason scheme (`LangHold.svelte` ~1038) |
 | `Vyto_spec.md` | `Vyto_design_todo.md` (NOT `Vyto_todo`: that name is taken in history/) | self-declared "unpreened" for three months; Slope/Mesh/Sunpit/`%Situation` still unbuilt; parts disowned by `Meaningfold` §4 |
 | `Peeroleum_handover.md` | catch-up, then decide | calls `Tyrant.g` "BUILT" 15 times; `Peeroleum_spec` §11 already has the correction |
 

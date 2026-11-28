@@ -415,7 +415,7 @@ Owner, parked as *"a later listening-consciousness UX, a query over the stamps, 
 
 ## 16. Station — a flock tuned to a few live Records, served from disk
 
-*Merged in 2026-11-03 (briefly its own `Station_future.md`).*  §1–§15 ask what listening could feel like; this asks how
+*Merged in 2026-11-03 (briefly its own `Station_future.md` (gone — last in git at `0e256a3a8`)).*  §1–§15 ask what listening could feel like; this asks how
  one box serves a crowd.  Nothing here is built.  **First rung, if it wakes:** a `%Station` holding a playlist with start
   times, and a Book proving two listeners joining at different wall-clock moments land on the same `seq` with no
    per-listener state — no wire, no cache, pure arithmetic over the stock that exists.

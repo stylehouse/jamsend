@@ -124,5 +124,12 @@
 
 ### Atheory (`Ghost/A/`), the land (`Ghost/L/`), the glass (`Ghost/V/`), Play (`Ghost/Play/`)
 - **Front doors:** `Atheory_todo.md` §0.0, `Wordland_todo.md`, `Glassbeast_todo.md` §0.
-- Unsurveyed.  The Atheory session is rebuilding /Radio's arrival as compartments.  Its join to cluster, presence, swarm and crew is
+- **Debt (Atlas, 2026-11-29):** the map counts `oa` and the `i|oai %X` sugar but not a plain `.o({X` read, so "asked by" misses most
+   askers (the Land observer's tour, Post's `house.o({ Got: 1 })`).  The cure is ruled — one word, `%ioing,input|output` (IOexpr_todo §0) —
+    and costs a mapper bump plus six Hoho re-records.  Also: mints from a computed key (`next[kind]`, an object var) are invisible to it by
+     nature — the observer's "no line spells it" group is exactly those.
+- **Debt (Theory, 2026-11-29):** two waits — the worker's `%timesup` (Hovercraft, wall clock) and the toy's postdated letter (`TheA_Postbox`,
+   a clock's ticks) — say the same idea twice in two countries.  Expected while the worker moves onto pulses (frontier A's end); don't grow a third.
+- **Dark:** `%TheATendrils`, `%TheATiming` and `%TheAEras` are per-House switches a page or Book must stand; only `/Pondland` stands Tendrils and Eras (Pondland.svelte), and Timing only Books do.
+- Otherwise unsurveyed.  The Atheory session is rebuilding /Radio's arrival as compartments.  Its join to cluster, presence, swarm and crew is
    where Tribunal's two-socket debt should be settled, not worked around.

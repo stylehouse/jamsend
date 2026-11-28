@@ -1,7 +1,7 @@
 # req:Keeping — consolidating the focused-and-remembered workspace
 
 > **Attention-layer trio.** This is the **persistence** doc; `Interest.md` is the attention
-> *channel*, `Lies_attention_todo.md` the editor surface (né `Lies_handover.md`, after `history/Lang_handover.md`);
+> *channel*, `Lies_attention_todo.md` the editor surface (né `Lies_handover.md` (gone — last in git at `5f8cede56`), after `history/Lang_handover.md`);
 > `LiesLang_todo.md` maps the whole Lies|Lang machine. The medium all three act on — the Waft, a
 > named container holding Whats/Docs/Points — is documented atop `Waft.svelte` (the old
 > `Waft_spec.md` is gutted to a pointer).
@@ -14,7 +14,7 @@ loads/creates it), and the `Lies_keep_*` helpers (`_boot`/`_reopen`/`_resume_waf
 ~1000–1140) already write and replay it — just **bolted onto the event handlers**, not
 owned by any req. This doc is the *driver* that consolidates them, plus the spine
 refactor that gives the focused-and-remembered workspace one owner. The Keep noun's
-fuller shape lives in `Cluster_spec.md` (the `Cluster_design.md` cited here was deleted, never shelved).
+fuller shape lives in `Cluster_spec.md` (the `Cluster_design.md` (gone — last in git at `a523f63c6`) cited here was deleted, never shelved).
 
 **This is where Lang/Interest state resumes from.** Focus, the cursor, and the open-set
 are no longer session-only — they persist through the Keep ledger and replay on boot

@@ -369,10 +369,11 @@
 A→B→C is the "decide from rows" migration (disk replies, Story steps, clicks, then the ambient tick — that last step is where
  Housing's wake paths get deleted).  D and E ride on it; F is the same move in Hovercraft; G is the app the fabric is for: explore a pile, then merge a giant download folder into the collection with guided, mechanical moves.
 
-**Loose ends, small, any time** (none blocks a frontier): the `stop()` diag in Housing (temp); the drain-wedge root (the dog stays
- the alarm until A); `mode:new` picked before the toc read lands; Stands inferred from the Credence row; the 8 Desk-runner reds
-  (HohoTiles, HohoWaftMap, Vyto Bunch/Mitosis/Seek/Staple/Freeze); `%Clock` in place of `w.sc.now`; HohoNets' verdict; TimeSpool
-   and Credulation churn.  *Checked 2026-11-03:* MusuOgg has no revert damage (no diff).
+**Loose ends, small, any time** (none blocks a frontier; re-checked against the code 2026-11-29): `mode:new` picked before the toc read lands;
+ Stands inferred from the Credence row (still unbuilt — a new Book's toc is still born without `Stands:`); `%Clock` in place of `w.sc.now`
+  (RaTesting still pins `w.sc.now` — the MusuRaChase/RaStream `now=` reds); HohoNets' verdict; TimeSpool and Credulation churn.
+   *Gone since:* the `stop()` diag (removed 2026-11-03), the drain dog (retired 2026-11-04 — Atheory_design §2), and the 8 Desk-runner
+    reds (the 2026-11-03 evening sweep left only the known drift).
 
 ## 0.00 The next piece — code named by its content, then the push (2026-11-18, owner's office hour)
 
@@ -535,9 +536,9 @@ A→B→C is the "decide from rows" migration (disk replies, Story steps, clicks
 
 **NOW (2026-11-29) — read WHERE WE ARE at the top first; this is its "next" column, ordered.**  Everything below this block, down to §0.1,
  is the trail of 2026-11-02/03 (kept for its lessons; much of it is done — the table says what stands).
-1. **Sunpit → J, the first toy** (§3.8 "First build"): one kind, two instances on one tank, a Sunpit each, poked directly; a Book swears only
-    the poked one moved.  The owner's opening ask of 2026-11-28 was "sorting out Sunpit to mean more" — **wants the owner's steer on the shape
-     before building** (is a Sunpit an eternal req whose wake is its synapses? §3.8 "Reqs").
+1. **Sunpit → J, the first toy** — **a yes|no proposal is written: §3.8b (Y1–Y4)**.  (§3.8 "First build": one kind, two instances on one tank, a Sunpit each, poked directly; a Book swears only
+    the poked one moved.)  The owner's opening ask of 2026-11-28 was "sorting out Sunpit to mean more"; the owner has no time to imagine it,
+     so the shape is proposed — **a "yes Y1–Y3" unblocks it**.
 2. **IOing as one word** (IOexpr_todo §0, ruled 2026-11-02: `%ioing,input|output,mainkey,via`).  Now it has a reader that needs it: the Land
     observer's "asked by" misses every plain `.o({X` read (HackTe_todo §0 0b).  Costs an Atlas mapper bump and the six Hoho Books that snap
      Map rows re-recorded (obvious drift, pre-authorised).
@@ -865,6 +866,26 @@ R1 holding, R2 refs, R3 nearness are built (`Atheory_design.md` §1.15, Book `At
     listed in `Pile_todo.md` §0.0 "What building this asked of the Sunpit".
 - *First build (when it's time):* a toy J on a pond — one kind, two instances on one tank, one Sunpit each, poked directly; a Book
    swears only the poked instance moved.
+
+**§3.8b — J and the Sunpit, a proposal to answer yes|no (written 2026-11-29 so the owner needn't imagine it; nothing built).**  Grounded in
+ what exists: the Sunpit is rows today (`%TheASunpit:<name>` › `%TheAPass:<Kind>` in order; `TheA_rows` reads it; the toy tank's and
+  Pile_pit are written by hand), and Pile_todo §0.0 "What building this asked of the Sunpit" lists six asks.  Four answers, smallest first:
+- **Y1 — Theory runs a Sunpit** (Pile asks 1–3).  `TheA_sunpit_turn(w, pit, prefix)`: each `%TheAPass:<Kind>[,in:<address>]` in order, its
+   rows found where `in:` says (`@Taste` resolved from the pit's home, R3), handed to `<prefix>_pass_<Kind>(w, rows)`; the turn leaves a
+    `%TheATurn` Neu/Goner diff, and "did anything happen" IS that diff — no hand-counted return.  Pile_turn and the tank's turn become one
+     call each.  *Pure consolidation; no new meaning.*
+- **Y2 — a Sunpit can WATCH** (Pile ask 5; the fourth motion, "standing").  `%TheAPass:<Kind>,watch:<Kinds>` (or `%TheAWatch:<Kind>` on the
+   pit): the pass runs only when one of those kinds changed since the pit's last turn — coarse (a count and a digest of their rows), then
+    fine inside ("wake coarse, land fine", §5).  A derived row (Pile's `%Spare`) stops being re-made every turn.
+- **Y3 — J is an A wearing `%TheAJ:<what>`, and its Sunpits are its synapses** (§3.8, ruled "a quality on A first").  A synapse whose
+   `wake:` names a Sunpit on the same w (`%TheASynapse:graze,wake:graze` beside `%TheASunpit:graze`) runs that Sunpit's turn when pulsed —
+    so poking a J = a pulse on one of its Sunpits, and the Sunpit list IS its API, readable in a snap.  No new scheduler: TheA_move already
+     dispatches a synapse's wake by name; it learns "a wake that names a pit".  **The first toy (Book `AthePondJ`, as §3.8 asked):** a tank
+      holding two As `%TheAJ:Snail` (Snail_1, Snail_2), each a w with `%TheASunpit:graze` over its `%Leaf` rows; poke Snail_1's graze; swear
+       only Snail_1 went (`TheAWent`, its Turn), Snail_2 unread.  Hosting twice = two As, one code.
+- **Y4 — a Sunpit is NOT a req** (§3.8 "Reqs", to test): reqs stay the worker's unit, waiting by `%timesup` (F); a Sunpit is Atheory's, woken
+   by pulses.  Joining them waits until the worker itself runs on pulses (frontier A's end) — then a req might BE a one-pass Sunpit.
+ *To go ahead:* "yes Y1–Y3" (Y4 is a no-op ruling).  Y1 alone is safe to build without a ruling, but it is better built under Y3's toy.
 
 ### 3.9 One tree for names and attention
 *Owner 2026-11-01:* "the recursive name-space and attention-space are very similar … one also wants to look for some data anywhere

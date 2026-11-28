@@ -1,4 +1,4 @@
-# Lies_attention_todo — the LiesLang attention machine, on one page (was `Lies_handover.md` until 2026-10-15)
+# Lies_attention_todo — the LiesLang attention machine, on one page (was `Lies_handover.md` (gone — last in git at `5f8cede56`) until 2026-10-15)
 
 **What it serves.** A person does two things with Wafts: *consume* them (tour what's there) and
 *make* them (author new). Both run through the cursor — moving it is the buzz, and everything else
@@ -167,7 +167,7 @@ already thin.
   and an ambient background-work tenant (Upkeep) also hand-writes its own suggest/dismiss lifecycle —
   but that's the tenant's behaviour, not the Lens.
 - **Stale bits:** the `Rundar` kind wants a clearer name (**RunnerRadar**); dead
-  `InterestSmall`/`InterestBig` scaffolding.  (`Lens_handover.md` was finished, folded into
+  `InterestSmall`/`InterestBig` scaffolding.  (`Lens_handover.md` (gone — last in git at `9491c5182`) was finished, folded into
   `Lens_posable_TODO.md`, and deleted 2026-07-03.)
 
 **Settled scope.** Lies knows exactly two host roles — *runner* and *editor*. No directory of other

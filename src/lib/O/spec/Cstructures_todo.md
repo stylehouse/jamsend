@@ -7,6 +7,14 @@ Commissioned by the human 2026-07-22: *"can I get more C/struc/tures written abo
     `vyto_workingouts/processes.md` (the engines), `Vyto_sizing_todo.md` (the scale),
      `Voro_vtuffing.md` (the crest grammar this extends).
 
+## 0. What to get on with next (added 2026-11-29)
+
+**Parked — "Further off" in AtheoryNexus_todo's WHERE WE ARE** (untouched since 2026-07-22).  The language work has moved on under other
+ names since: the stho grammar and `.g` (IOexpr_todo, LiesLang_todo), the Seem and its points (Atheory_design §1.12 — Selection/D/Dip are
+  this doc's `Se` grown up), and Atheory's addressing (Dip paths as Aips, §3.10).  **The one live item:** §6.4's Readback Book — "queued,
+   ruling-free", and still unbuilt (no Readback row in Credence).  Before building it, re-read §6 against Atheory_design §1.12 (`TheA_persist`
+    / `TheA_thaw` / `AthePondReload` already prove a text round-trip of an A) — the Readback may be half-proven already.
+
 ## HUMAN — the steer, taken as this doc's first law
 
 **One language, accurate above expressive.**  The glass is a NOTATION for C** — the way the snap

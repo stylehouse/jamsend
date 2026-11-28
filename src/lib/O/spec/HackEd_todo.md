@@ -36,6 +36,10 @@ Rungs a tab is granted, each switching on more of the environment:
 What a newcomer does today on `/Desk?G=Land`: press **▶ play Ants** → the code opens seeing, the colony runs, the graph of who-calls-whom
  thickens beside it; 🌍 opens the colony's world; a kind tapped (Ant, Scent) lights every line naming it; ⏸ ⏭ walk it a beat at a time;
   the creation's own header lists *things to try*, each a button.  The page comes back as it was left.
+ **And now the tour** (2026-11-28/29, `:pane tour Ants`): the kinds the world has shown, as cards in the order they first appeared — how many
+  now and the most ever, what each is ("a number", "a word", "a marker"), the method that makes it a tap away; the ones the code speaks of
+   but the world hasn't shown YET (a quest waiting to happen: *"make it rain in Post"*); and the ones no line spells (a riddle: *"where does
+    a Sprout come from?"* — the answer is `next[kind]`).  Both groups are ready-made quest material for §3.
 
 ## 2. The ideals — in the owner's words (2026-11-22/23, unruled; the paradigm this room is for)
 

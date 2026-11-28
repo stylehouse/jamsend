@@ -13,7 +13,7 @@ The triad: `Cluster_spec` is **how it runs**, `Radio_spec` is **what streams**, 
     networking gear underneath. Radio (`Radio_todo.md` — the main conceptual spring) is the
      experience the layers converge into.
 
-> **Supersedes `Swarm_doc.md`** (the earlier starting doc, now deleted — its identity substrate is
+> **Supersedes `Swarm_doc.md` (gone — last in git at `704506a42`)** (the earlier starting doc, now deleted — its identity substrate is
 >  folded in; the `Cluster_spec.md` / `Radio_spec.md` cross-refs point here).
 
 Tags: **[now]** = current code, **[want]** = proposed here. Much of identity is a *want* today —
