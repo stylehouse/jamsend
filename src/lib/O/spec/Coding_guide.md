@@ -61,6 +61,24 @@ a wake.
 - Bound it generously and let running out be the failure: a step that ended on its ttlilt reports
   `timeout:1` (runner_sweep prints `⏱ timeout step N`) — read that as a starve, not a green.
 
+## timesup  (a ttlilt plus a decider — 2026-11-28, AtheoryNexus_todo F)
+
+- `H.i_req_timesup(req, secs, 'Method')` arms `req/%timesup:Method,fire_in:secs`.  It **holds** exactly as a ttlilt does, and when
+  it comes due the House posts the req a letter (`e:timesup`) whose turn calls `this.Method(req, row)`.  That method **decides**:
+  finish (or drop) the req, re-arm (call `i_req_timesup` again — the same method REPLACES the row), or leave it (the row stays
+  `fired:1` in the snap with the req un-finished — a visible tell).  A step that ends on a timesup's decision is NOT a timeout.
+- Satisfied first — the req finishes — and `finish()` drops the timesup: its method never runs.
+- A method that returns **`false`** says *nothing happened* — `e_timesup` then wakes nobody for it.  Anything else (including
+  `undefined`) is a decision, and the House wakes unthrottled (`ponder_now`) so Story can't snap before the think that reads it.
+- `expecting(w, name, secs, fn, 'Method')` — the optional fifth argument makes its hold a timesup.  Without it, the old ttlilt.
+- **Waiting for a truth: never a sleep loop.**  `await this.TheA_until(w, 'name', secs, () => …)` (Theory.g) — a req with a LOOK
+  timesup every 0.2s and a DEADLINE; true or false like the old loop, but the wait is rows (`:letters`, the data graph's fuse).  For a
+  wait that decides by method instead, `TheA_watch(w, name, secs, truth_fn, 'Method')`.  One name per concurrent wait.
+- Unlike a ttlilt, a timesup **wakes** — it is the hold and its own wake in one row.  Prefer it to `setTimeout`→`feebly_ponder`.
+- **Async work re-enters the worker only as a letter.**  `reqyoncile(req, …)` (what `expecting()` calls on settle) does not finish
+  the req where it stands: it posts `e:reqyonciliation` aimed at the req, which runs in the House's own turn, then thinks.  So a
+  settle is never "direct" — a turn and a think always follow it.
+
 ## The compile → rerun chain  (worked example of an all-holds path)
 
 edit → `Lang_texting` → `req:text_mutated` re-arms `req:compile` → `Lang_compile_dock` (gen write,

@@ -57,11 +57,11 @@ WorkshopStaple_stand(w):
         let top = this.top_House()
         if (typeof top.verbs_Workshop !== 'function') {
             await top.Lies_ghost_set('Ghost/L/Workshop.g')
-            await this.WorkshopStaple_await(w, 12, () => typeof top.verbs_Workshop === 'function')
+            await this.TheA_until(w, 'workshop_loaded', 12, () => typeof top.verbs_Workshop === 'function')
         }
         if (typeof top.Garden !== 'function') {
             await top.Lies_ghost_set('Ghost/Play/Garden.g')
-            await this.WorkshopStaple_await(w, 12, () => typeof top.Garden === 'function')
+            await this.TheA_until(w, 'garden_loaded', 12, () => typeof top.Garden === 'function')
         }
         let old = this.o({ A: 'Garden' })[0]
         if (old) this.drop(old)
@@ -110,13 +110,6 @@ WorkshopStaple_list(w):
     let r = this.Workshop_play(w, {})
     w.c.listed = (r.creations || []).map(c => c.name).join(' ')
     w.i({ saw: 'play', creations: w.c.listed })
-
-async WorkshopStaple_await(w, secs, truth_fn):
-    let deadline = Date.now() + secs * 1000
-    while (Date.now() < deadline) {
-        if (truth_fn()) return
-        await new Promise(res => setTimeout(res, 200))
-    }
 
 WorkshopStaple_at(w, n):
     let run = this.c.run

@@ -82,6 +82,8 @@ Waft:Ghost/Hoho/Easy,desc:the foundation — particles in a House — the req ma
     Doc:src/lib/O/Hovercraft.svelte
     Point,method:reqyoncile,desc:ensure a req exists at its level
     Point,method:i_req_ttlilt,desc:arm a wait — bow out — come back
+    Point,method:i_req_timesup,desc:a wait as a letter to its own future — holds — and when due its method decides
+    Point,method:expecting,desc:expect async work within N seconds — the porcelain over a held req
     Point,method:Runstepped,desc:a step of runnable work
     Point,method:whittle_N,desc:keep the last N children
     Point,method:The_EntropyArrest,desc:the arrest — spay and forgive

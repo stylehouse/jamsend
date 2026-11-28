@@ -40,6 +40,7 @@ Need `~/chromelibs` (see the eye memory).  Each mints its own identity in its ow
 | `friends_eye.mjs` | two strangers become friends: one Chromium, two profiles — A names itself and mints an invite through the Door, B opens it and joins; verdict = both sides sealed, no page errors, and under `ONE_SOCKET=1` (arms `?one_socket`, Tribunal.g `Carrier_join`) each tab ends on ONE relay socket.  `node scripts/friends_eye.mjs http://172.17.0.1:9091 <out> [secs]`.  ⚠ The UI driving is timing-bound: a walk where the page's Sounditron never starts, or the Door face remounts mid-step, reads BAD with no invite — read `<out>.A.console.log` before blaming the wire |
 | `arrival_eye.mjs` | be a newcomer: open a page, click/type on a schedule, photograph it, keep body text + console + every relay frame |
 | `runner_eye.mjs` | photograph a live page over time (`node scripts/runner_eye.mjs <url> <outprefix> [secs,…]`) |
+| `land_film.mjs` | FILM a land look on a playing world: `/Desk?G=Land`, `:pane play|data <World>`, then every 40ms each data card's moves (as episodes), each code-side jack, every MushLevel slide, the cards' coverage and scale; screenshots both panes; a PAIR line (cards beside jacks, to check the mirror).  `WAIT=40000 node scripts/land_film.mjs <out> [cells|boxes|stack|tiles] [secs] [Post] [column|row]`.  The replay for `HackTe_todo.md` §0 0b's visual experiments |
 
 ## 3. Compile and import gates
 

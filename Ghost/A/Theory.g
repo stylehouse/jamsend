@@ -1411,7 +1411,105 @@ verbs_Theory():
         { name: 'sees', where: 'terminal', writes: 0, args: '[--grep=<A or w name>]',
           desc: 'who each compartment reads by name — its TheASees rows resolved from where it stands — and the file each side came from',
           run: (w, a) => H.TheA_sees(a) },
+        { name: 'letters', where: 'terminal', writes: 0, args: '[--grep=<House or path>]',
+          desc: 'the post office — every House on this tab: letters sent and not yet read · timesups posted to the future · the holds Story waits on',
+          run: (w, a) => H.TheA_letters(a) },
     ]
+
+// TheA_watch — wait for a truth, by letters (AtheoryNexus_todo F, stage 2).  The poll loops (Sounditron_await, VytoStaple_await …)
+//  sleep 300ms at a time off the House: a wait nobody can see.  This is the same wait as rows: a held-open %req:<name> carrying two
+//   timesups — the DEADLINE (method: what to decide if the truth never comes) and a LOOK every `every` seconds (TheA_watch_look),
+//    which finishes the req the moment truth_fn() holds and otherwise re-arms itself.  Both hold Story's snap; the post office
+//     (:letters) shows both.  The deadline is armed first, so when both come due together it decides first.  A deadline method that
+//      neither finishes nor drops the req leaves it standing, unfinished, in the snap — the looking stops, a visible tell.
+TheA_watch(w, name, secs, truth_fn, method, every, resolve):
+    let req = w.oai({ req: name })
+    req.c.do_fn = () => {}
+    req.c.truth = truth_fn
+    req.c.every = every || 0.3
+    // TheA_until's promise rides the req from the START, so every way the watch ends answers it (the first cut set it after this
+    //  returned — a truth already true here finished the req unanswered and the awaiter hung: VytoBunch/VytoOrchestra ⏱)
+    if (resolve) req.c.resolve = resolve
+    this.i_req_timesup(req, secs, method)
+    // an async truth (a Promise) is never taken as true here — the first look awaits it
+    let now = truth_fn()
+    if (now && typeof now.then !== 'function') {
+        this.TheA_watch_done(req)
+        return req
+    }
+    this.i_req_timesup(req, req.c.every, 'TheA_watch_look')
+    return req
+
+TheA_watch_look(req, row):
+    if (req.sc.finished || req.c.drop) return
+    let truth = req.c.truth
+    // await: a truth may be async, and a Promise is always truthy (the bug VytoStaple_await's header records)
+    if (truth && await truth()) {
+        // awaited (TheA_until): the AWAITER's own settle is the news — waking here too added a round the sleep loops never had
+        //  (VytoMemo step 3: round 4 → 5), so say nothing happened; a plain watch's finish IS the news, so wake
+        let awaited = !!req.c.resolve
+        this.TheA_watch_done(req)
+        if (awaited) return false
+        return
+    }
+    let due = req.o({ timesup: 1 }).find((t) => t.sc.timesup !== 'TheA_watch_look')
+    if (due && !due.sc.fired) this.i_req_timesup(req, req.c.every || 0.3, 'TheA_watch_look')
+    // nothing happened: say so (false — e_timesup then wakes nobody) and only NUDGE, ambiently, as the sleep loops did with main().
+    //  A forced think per look turned VytoMemo's 5 rounds into 64 and changed what its "forced repaints" step measures
+    this.main()
+    return false
+
+// the one way a watch ends well: finished, and (for TheA_until) answered and dropped
+TheA_watch_done(req):
+    req.c.up.finish(req)
+    if (req.c.resolve) {
+        req.c.resolve(true)
+        req.c.up.drop(req)
+    }
+
+// TheA_until — the awaitable watch: `await this.TheA_until(w, name, secs, truth_fn)` reads like the sleep loops it replaces (true when
+//  the truth came, false at the deadline) but the waiting is rows — a %req:<name> with its LOOK and DEADLINE timesups, seen by :letters
+//   and the data graph — and the req is dropped once it has answered (scaffolding, not ledger).  Call it from async work (an expecting()).
+async TheA_until(w, name, secs, truth_fn, every):
+    if (await truth_fn()) return true
+    return await new Promise((resolve) => {
+        this.TheA_watch(w, name, secs, truth_fn, 'TheA_until_due', every || 0.2, resolve)
+    })
+
+TheA_until_due(req, row):
+    if (req.c.resolve) req.c.resolve(false)
+    req.c.up.drop(req)
+
+// TheA_letters — { tab, houses: [{ H, sent, postdated, holds }] } — the letters in flight on every House (AtheoryNexus_todo F, the four
+//  motions).  sent = its todo, one line per elvis (method → where); postdated = its timesups (method, on which req, seconds left, fired);
+//   holds = the Run copies Story's poll reads (a ttlilt or a timesup, of which w, seconds left).  Read only — no row is touched.
+TheA_letters(a):
+    let grep = a?.grep ? String(a.grep) : ''
+    let now = Date.now() / 1000
+    let where = (n) => {
+        let bits = []
+        for (let c = n; c && bits.length < 8; c = c.c?.up) {
+            let k = Object.keys(c.sc || {})[0]
+            if (!k) break
+            let v = c.sc[k]
+            bits.unshift(typeof v === 'string' || typeof v === 'number' ? k + ':' + v : k)
+        }
+        return bits.join('>')
+    }
+    let secs = (t) => Math.round(((t || 0) - now) * 10) / 10
+    let out = []
+    let houses = this.every_House ? this.every_House() : [this]
+    for (const h of houses) {
+        let name = String(h.sc?.H ?? h.name ?? '?')
+        let sent = (h.todo || []).map((e) => (e.sc.fn ? 'fn:' + (e.sc.see ?? '?') : e.sc.elvis + (e.c.target ? ' → ' + where(e.c.target) : e.sc.Aw ? ' → ' + e.sc.Aw : '')))
+        let alive = (t) => !t.c.drop && !t.c.handled && t.c.req && !t.c.req.sc.finished && !t.c.req.c.drop
+        let postdated = [...(h.c.timesup_rows ?? [])].filter(alive).map((t) => ({ method: t.sc.timesup, on: where(t.c.req), in_s: secs(t.c.at), fired: t.sc.fired ? 1 : 0, posted: t.c.posted ? 1 : 0 }))
+        let holds = h.o({ ttlilt: 1 }).map((t) => ({ of_w: t.sc.of_w, req: t.sc.req?.sc ? where(t.sc.req) : '?', kind: t.sc.timesup ? 'timesup:' + t.sc.timesup : 'ttlilt', left_s: secs(t.sc.until_ts), timed_out: t.sc.timed_out ? 1 : 0 }))
+        if (!sent.length && !postdated.length && !holds.length) continue
+        if (grep && !(name + ' ' + JSON.stringify([sent, postdated, holds])).includes(grep)) continue
+        out.push({ H: name, sent, postdated, holds })
+    }
+    return { tab: String(this.top_House().sc.H || ''), houses: out }
 
 // TheA_tapes — { tab, compartments: [{ at, ios: [{ io, heard, takes, last: [lines] }], woke, rows: [lines] }] } — every w holding a %TheAIO,
 //  found from each House down through every A; `n` arrivals per tape (newest last), `grep` keeps the ones whose path names it

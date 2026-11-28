@@ -4245,3 +4245,120 @@ AtheRadioDial_witness(w, dw, n):
         }
     }
 //#endregion
+//#region the test routine — Book AtheTimesup
+// a req's wait as a letter to its own future (Hovercraft i_req_timesup; spec/AtheoryNexus_todo.md F).  A timesup HOLDS the step like a
+//  ttlilt, and when it comes due its METHOD decides — never Story's clock.  Step 2: nobody answers, the method gives up.  Step 3: the
+//   work lands first, the timesup is revoked, its method never runs.  Step 4: armed twice, it is one letter and fires once.  Step 5: the
+//    method re-arms its own timesup — three tries — and the step waits for all three.  Step 6: TheA_watch looks for a truth by letters
+//     (no sleeping loop) and a bell another timesup rings makes it true.  Step 7: a truth that never comes — the watch's deadline
+//      method gives up.  None of these steps may end ⏱ by timeout.
+AtheTimesup(A,w):
+    w oai %req:wrangle,eternal
+        await &AtheTimesup_drive,w,req
+        req%ok = 1
+
+async AtheTimesup_drive(w, req):
+    let run = this.c.run
+    if (run && run.sc && run.sc.mode === 'new') run.sc.total = 7
+    let n = run?.c.step_n
+    if (n != null && n !== req.c.did_step) {
+        req.c.did_step = n
+        if (n === 6) this.AtheTimesup_bell(w)
+        if (n === 7) this.AtheTimesup_never(w)
+        if (n === 2) this.AtheTimesup_nobody(w)
+        if (n === 3) this.AtheTimesup_answered(w)
+        if (n === 4) this.AtheTimesup_twice(w)
+        if (n === 5) this.AtheTimesup_tries(w)
+    }
+    this.AtheTimesup_witness(w)
+
+// a held-open req on w — only a timesup's method (or a finish) settles it
+AtheTimesup_wait(w, name):
+    let r = w.oai({ req: name })
+    r.c.do_fn = () => {}
+    return r
+
+AtheTimesup_nobody(w):
+    w.i({ desc: 'wait on something nobody answers — a timesup in 0.3s whose method gives up' })
+    this.i_req_timesup(this.AtheTimesup_wait(w, 'nobody'), 0.3, 'AtheTimesup_gaveup')
+
+AtheTimesup_answered(w):
+    w.i({ desc: 'expect work that lands at once — a timesup in 3s that should never fire' })
+    this.expecting(w, 'answered', 3, async () => { w.c.answered = 1 }, 'AtheTimesup_gaveup')
+
+AtheTimesup_twice(w):
+    w.i({ desc: 'arm a timesup then arm it again — one letter — it fires once' })
+    let r = this.AtheTimesup_wait(w, 'twice')
+    this.i_req_timesup(r, 0.2, 'AtheTimesup_gaveup')
+    this.i_req_timesup(r, 0.4, 'AtheTimesup_gaveup')
+    if (r.o({ timesup: 1 }).length === 1) {
+        this.story_swear(w, 'arming a timesup again replaces it — one letter with a fresh deadline')
+    }
+
+AtheTimesup_tries(w):
+    w.i({ desc: 'a method that re-arms its own timesup — three tries then done' })
+    this.i_req_timesup(this.AtheTimesup_wait(w, 'tries'), 0.2, 'AtheTimesup_retry')
+
+AtheTimesup_bell(w):
+    w.i({ desc: 'watch for a bell — TheA_watch looks every 0.1s by letter — a timesup rings the bell in 0.5s' })
+    this.i_req_timesup(this.AtheTimesup_wait(w, 'bell'), 0.5, 'AtheTimesup_ring')
+    this.TheA_watch(w, 'hear', 4, () => !!w.c.rang, 'AtheTimesup_gaveup', 0.1)
+
+AtheTimesup_never(w):
+    w.i({ desc: 'watch for something that never comes — its deadline in 0.6s gives up' })
+    this.TheA_watch(w, 'never', 0.6, () => false, 'AtheTimesup_gaveup', 0.1)
+
+AtheTimesup_ring(req, row):
+    let w = req.c.up
+    w.c.rang = 1
+    w.i({ Rang: req.sc.req })
+    w.drop(req)
+
+// the deciders — each called as Method(req, row) in its letter's turn
+AtheTimesup_gaveup(req, row):
+    let w = req.c.up
+    let had = w.o({ Gaveup: req.sc.req })[0]
+    if (had) {
+        had.sc.n = Number(had.sc.n) + 1
+    }
+    else {
+        w.i({ Gaveup: req.sc.req, n: 1, after: row.sc.fire_in })
+    }
+    w.drop(req)
+
+AtheTimesup_retry(req, row):
+    let w = req.c.up
+    let k = (req.c.tries = (req.c.tries || 0) + 1)
+    w.i({ Try: k })
+    if (k < 3) {
+        this.i_req_timesup(req, 0.2, 'AtheTimesup_retry')
+    }
+    else {
+        w.i({ Done: req.sc.req })
+        w.drop(req)
+    }
+
+AtheTimesup_witness(w):
+    let n = this.c.run?.c.step_n ?? 0
+    let gave = (name) => w.o({ Gaveup: name })[0]
+    if (n === 2 && gave('nobody')?.sc.n === 1 && !w.o({ req: 'nobody' })[0]) {
+        this.story_swear(w, 'nobody answered — the timesup held the step until its method gave up — and the step ended on that decision')
+    }
+    let ans = w.o({ req: 'answered' })[0]
+    if (n === 3 && w.c.answered && ans?.sc.finished && !ans.o({ timesup: 1 }).length && !gave('answered')) {
+        this.story_swear(w, 'the work landed first — its timesup was revoked and its method never ran')
+    }
+    if (n === 4 && gave('twice')?.sc.n === 1) {
+        this.story_swear(w, 'the replaced timesup fired once — not once per arming')
+    }
+    if (n === 5 && w.o({ Try: 1 }).length === 3 && w.o({ Done: 'tries' })[0]) {
+        this.story_swear(w, 'a method can re-arm its own timesup — three tries — and the step waits for all of them')
+    }
+    let hear = w.o({ req: 'hear' })[0]
+    if (n === 6 && w.o({ Rang: 'bell' })[0] && hear?.sc.finished && !hear.o({ timesup: 1 }).length && !gave('hear')) {
+        this.story_swear(w, 'a watch looks by letter not by sleeping — the bell rang and the watch finished before its deadline')
+    }
+    if (n === 7 && gave('never')?.sc.n === 1 && !w.o({ req: 'never' })[0]) {
+        this.story_swear(w, 'a truth that never comes — the watch stopped looking and its deadline method gave up')
+    }
+//#endregion

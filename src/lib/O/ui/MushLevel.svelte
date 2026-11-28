@@ -150,6 +150,7 @@
                     <span class="kv"><span class="k">{col.k}</span>{#if say(col.values[0]?.v)}<span class="v" style={roomy(group.id + '|' + col.k, ':' + say(col.values[0].v))}>:{say(col.values[0].v)}</span>{/if}</span>
                 {/each}
                 {#if one.kids}<button class="kids" class:open={one.open} onclick={() => toggle(one)}>/{one.open ? '▾' : '*'}{one.kids}</button>{/if}
+                {#if one.due}{@render fuse(one.due)}{/if}{#if one.owed}<span class="owed" title="awaited — someone owes this an answer on {one.owed}">✋</span>{/if}
             </span>
             {#if one.open && one.sub?.length}<div class="sub"><MushLevel groups={one.sub} {arrive} {H} {ttl} {tiled} /></div>{/if}
         {:else}
@@ -177,6 +178,7 @@
                     <span class="row" class:pin={r.pin}>
                         <button class="kind" title="pin — keep it lit" onclick={() => pin(r)}>{r.kind}</button>{#if say(r.of)}<span class="v" style={roomy(r.at + '|of', ':' + say(r.of))}>:{say(r.of)}</span>{/if}
                         {#if r.kids}<button class="kids" class:open={r.open} onclick={() => toggle(r)}>/{r.open ? '▾' : '*'}{r.kids}</button>{/if}
+                        {#if r.due}{@render fuse(r.due)}{/if}{#if r.owed}<span class="owed" title="awaited — someone owes this an answer on {r.owed}">✋</span>{/if}
                     </span>
                     {#if r.open && r.sub?.length}<MushLevel groups={r.sub} {arrive} {H} {ttl} {tiled} />{/if}
                 </div>
@@ -186,7 +188,28 @@
     </div>
 {/each}
 
+<!-- a timesup's fuse (spec/AtheoryNexus_todo.md F, the souls): a letter posted to the future, burning down toward its deadline.  Keyed
+     on the deadline, so a re-armed timesup springs back full; fired, it flashes.  CSS runs the clock — nothing here ticks. -->
+{#snippet fuse(due: { until: number, span: number, fired: number })}
+    {@const left = Math.max(0, due.until - Date.now() / 1000)}
+    {#key due.until}
+        <span class="fuse" class:fired={due.fired} title={due.fired ? 'fired — its method is deciding' : `due in ${left.toFixed(1)}s of ${due.span}s`}>
+            <span class="burn" style="--from:{Math.min(1, left / due.span)};--left:{left}s"></span>⏳
+        </span>
+    {/key}
+{/snippet}
+
 <style>
+    .owed { display: inline-block; animation: owed 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+    @keyframes owed { 0%, 100% { transform: rotate(-8deg); opacity: 0.75; } 50% { transform: rotate(8deg); opacity: 1; } }
+    .fuse { display: inline-flex; align-items: center; gap: 3px; font-size: 0.85em; }
+    .fuse .burn { display: inline-block; height: 4px; width: 3em; border-radius: 2px; background: rgba(255, 190, 80, 0.15);
+        position: relative; overflow: hidden; }
+    .fuse .burn::after { content: ''; position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #f6b73c, #ff6a3d);
+        width: 0; animation: burn var(--left) linear forwards; box-shadow: 0 0 6px #ff8a3d; }
+    @keyframes burn { from { width: calc(var(--from) * 100%); } to { width: 0; } }
+    .fuse.fired { animation: fired 0.6s ease-out 2; }
+    @keyframes fired { 0% { filter: brightness(2.5) drop-shadow(0 0 6px #ffd27a); } 100% { filter: none; } }
     .grp { background: var(--bg); color: var(--fg); border-left: 2px solid var(--bd); border-radius: 3px; margin: 2px 0;
         padding: 1px 6px; }
     .row { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.7em; }

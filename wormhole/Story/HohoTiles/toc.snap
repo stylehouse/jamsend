@@ -36,28 +36,28 @@ story:HohoTiles
         dontSnapGhostList
         wantPantheate
   TimeSpool
-    TimeTotal:beliefs,avg=1.185
-      sample=1.165,at=1793190574
-      sample=0.772,at=1793190596
-      sample=0.92,at=1793190863
-      sample=0.875,at=1793191068
+    TimeTotal:beliefs,avg=1.493
       sample=0.875,at=1793191106
       sample=0.803,at=1793191127
       sample=0.801,at=1793191161
       sample=1.671,at=1793619329
       sample=1.494,at=1793624002
       sample=2.473,at=1793667619
-    TimeTotal:step,avg=0.132
-      sample=0.129,at=1793190574
-      sample=0.086,at=1793190596
-      sample=0.102,at=1793190863
-      sample=0.097,at=1793191068
+      sample=2.16,at=1795845226
+      sample=1.522,at=1795845262
+      sample=1.884,at=1795845462
+      sample=1.249,at=1795845637
+    TimeTotal:step,avg=0.166
       sample=0.097,at=1793191106
       sample=0.089,at=1793191127
       sample=0.089,at=1793191161
       sample=0.186,at=1793619329
       sample=0.166,at=1793624002
       sample=0.275,at=1793667619
+      sample=0.24,at=1795845226
+      sample=0.169,at=1795845262
+      sample=0.209,at=1795845462
+      sample=0.139,at=1795845637
   EntropyProfile,Wref:Trope/Lies/NormalEntropy
   EntropyArrest
     Entcase:Ting_Point-last

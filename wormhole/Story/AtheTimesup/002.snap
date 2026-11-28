@@ -1,0 +1,6 @@
+Snap:H
+  H:AtheTimesup,Run
+    A:AtheTimesup
+      w:AtheTimesup
+        req:wrangle,eternal,ok
+        Gaveup:nobody,n,after=0.3

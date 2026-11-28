@@ -11,7 +11,7 @@ const RAIN_EVERY    = 35      // every this-many steps it starts to rain…
 const RAIN_LASTS    = 6       // …for this many steps
 const LOST_IN_RAIN  = 0.3     // how likely a letter is to blow away when delivered in the rain
 const DOG_OUT       = 0.06    // how likely the dog is to get out each step
-const DOG_HOME_AT   = 10      // steps the dog is out before it goes home
+const DOG_HOME_S    = 7       // seconds the dog is out before it goes home (about ten steps)
 const DOG_CHASES    = 0.6     // how likely the dog is to chase the postie when he comes to its door
 const HIDES         = 2       // steps the postie hides behind a hedge after a chase
 const MOVE_IN_EVERY = 20      // every this-many steps a new family moves in…
@@ -24,7 +24,7 @@ const NAMES = ['Ada', 'Bo', 'Cy', 'Dot', 'Eli', 'Fen']
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_Play_Post(): string { return '734bb5309c1c0d83~g1' },
+    Ghostmeta_Ghost_Play_Post(): string { return '954dee8effbc250b~g1' },
 
 // Post.g — a little town's post office, where every letter is a message LEFT FOR LATER.  Type  :pane play Post  into the hole.
 //
@@ -36,7 +36,8 @@ const NAMES = ['Ada', 'Bo', 'Cy', 'Dot', 'Eli', 'Fen']
 //  The machine has letters too.  `this.i_elvisto(w, 'Post_sorted', {...})` does not call anything now — it LEAVES A CALL FOR
 //   LATER, and on the town's next turn it arrives at `e_Post_sorted(A, w, e)` as an EVENT, carrying what was written (e.sc.from …).
 //    Four kinds of letter go round here: Post_sorted, Post_delivered, Post_lost, Post_chased.  Every letter keeps the beat it was
-//     sent on and the beat it arrived (sent, got, took) — so you can SEE how long "later" was.
+//     sent on and the beat it arrived (sent, got, took) — so you can SEE how long "later" was.  And one letter goes to the FUTURE:
+//      when the dog gets out it posts itself a %timesup — "go home in 7 seconds" — and Post_dog_home decides when it arrives.
 //
 //  Read it with 👁 on (or :pane see) and every line tells you what it does: ✚ makes a particle, ? asks whether one is there,
 //   ↷ leaves a call for later, ▶ a method begins, ◇ the program chooses.  The gold numbers are how many times a line has run.
@@ -58,6 +59,8 @@ const NAMES = ['Ada', 'Bo', 'Cy', 'Dot', 'Eli', 'Fen']
 //   · WRITE_CHANCE — a chattier town: what happens when the post office fills up (IN_POST_MAX)?
 //   · REPLY_CHANCE — 1 means every letter gets an answer: does the town ever go quiet?
 //   · LOST_IN_RAIN, DOG_CHASES — a wetter town, a crosser dog: count the dead letters
+//   · the dog's letter to its future:   :pane data Post  — then find %req:dog_home and its %timesup counting down.   :letters  lists it
+//   · catch the dog deciding to go home:   :catch Post_dog_home --k=3   (pause the town first: it re-arms instead)
 //   · a second postie, a parcel that takes two rounds, a letter to a house that moved away — the town is yours.
 //  (these numbers were tuned by simulation, 400 steps × 6 seeds: about one letter every two beats, a letter takes about 7 beats to
 //    arrive (up to 15), a third of them get a reply, rain every 35 beats loses a few, the dog chases the postie about every 30 beats,
@@ -287,23 +290,32 @@ Post_weather(w) {
     }
 
 },
-// the dog gets out now and then and sits at one house's gate; after a while it goes home
+// the dog gets out now and then and sits at one house's gate.  Going home is a letter the dog posts to its own FUTURE: a
+//  %req:dog_home holding a %timesup — look for it in the data graph, counting down.  When it comes due, Post_dog_home DECIDES.
+//   (A letter left for later arrives on the town's next turn; a timesup arrives when its time is up — even while the town is paused.)
 Post_dog(w) {
-    let dog = w.o({ Dog: 1 })[0]
-    if (dog) {
-        let age = Number(dog.sc.age || 0) + 1
-        if (age >= DOG_HOME_AT) {
-            w.drop(dog)
-        } else {
-            dog.sc.age = '' + age
-        }
-        return
-    }
+    if (w.o({ Dog: 1 })[0]) return
     if (Math.random() >= DOG_OUT) return
     let houses = w.o({ House: 1 })
     if (!houses.length) return
     let gate = houses[Math.floor(Math.random() * houses.length)]
-    w.i({ Dog: 'Rex', at: String(gate.sc.House), age: '0' })
+    w.i({ Dog: 'Rex', at: String(gate.sc.House) })
+    let home = w.oai({ req: 'dog_home' })
+    home.c.do_fn = () => {}
+    this.i_req_timesup(home, DOG_HOME_S, 'Post_dog_home')
+
+},
+// the dog's timesup came due: it goes home — unless the town is paused, when it waits one more step and asks again (a re-armed
+//  timesup: watch it spring back in the graph while ⏸ is on)
+Post_dog_home(req, row) {
+    let w = req.c.up
+    if (w.o({ Paused: 1 })[0]) {
+        this.i_req_timesup(req, STEP_MS / 1000, 'Post_dog_home')
+        return
+    }
+    let dog = w.o({ Dog: 1 })[0]
+    if (dog) w.drop(dog)
+    w.drop(req)
 
 },
 

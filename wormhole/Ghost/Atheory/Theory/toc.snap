@@ -46,6 +46,7 @@ Waft:Ghost/Atheory/Theory,desc:Atheory — an A says which code it runs — the 
     Point,method:TheA_boundary,desc:the era seam
     Point,method:TheA_io,desc:time as IO
     Point,method:TheA_tape,desc:the tape
+    Point,method:TheA_letters,desc:the post office — letters sent — timesups posted — holds Story waits on
     Point,method:TheA_replay,desc:play a tape back
     Point,method:TheA_waits,desc:the holds
     Point,method:TheA_turn_commit,desc:commit a turn

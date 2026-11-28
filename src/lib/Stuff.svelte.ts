@@ -825,12 +825,13 @@ abstract class StuffAware extends StuffIO {
     }
 
     //  host settles a child req: yoink its oncelers + their sc keys, drop its
-    //   ttlilts, mark %finished (reactive via the bump).
+    //   ttlilts and timesups, mark %finished (reactive via the bump).
     finish(child: TheC): void {
         if (child.sc.finished) return
         for (const k of Object.keys(child.c.oncelers ?? {})) delete child.sc[k]
         delete child.c.oncelers
         ;(child.o({ ttlilt: 1 }) as TheC[]).map(t => child.drop(t))
+        ;(child.o({ timesup: 1 }) as TheC[]).map(t => child.drop(t))   // satisfied: its timesup is revoked
         child.sc.finished = 1
         child.bump_version()
     }

@@ -457,6 +457,102 @@
         return t
     },
 
+// req/%timesup:<Method>,fire_in:<secs> — the req's wait as a letter to its own future (spec/AtheoryNexus_todo.md F, 2026-11-28).
+//   A ttlilt plus a decider.  It HOLDS Story's snap exactly as a ttlilt does (published through the same Run copies), and when its
+//    time comes the House posts the req a letter (e:timesup) whose turn calls this[Method](req, row) — fail, retry (re-arm by
+//     calling i_req_timesup again), or let it go.  Satisfied instead — the req finishes first — and the row goes with it
+//      (finish() drops it), so the method never runs.
+//   The deliver-at time rides row.c.at (a wall clock in .sc reds every fixture); fire_in is relative, so it snaps.
+//   Identity = (req, Method): re-arming REPLACES the row — a fresh deadline, never a pile.
+//   One timer per House (c.timesup_timer) at the soonest live row; rows due together on one req arrive as one letter.
+//   The tree is touched only in the letter's turn (e_timesup), never in the timer.
+
+    i_req_timesup(req: TheC, secs: number, method: string): TheC {
+        const H = this as House
+        const old = req.o({ timesup: method })[0] as TheC | undefined
+        if (old) req.drop(old)
+        const t = req.i({ timesup: method, fire_in: secs })
+        t.c.at = now_in_seconds_with_ms() + secs
+        t.c.req = req
+        let node: TheC = req
+        while (node.c.up && !node.sc.w) node = node.c.up as TheC
+        if (node.sc.w) {
+            node.c.has_req_ttlilt = 1
+            // publish-at-arm, as i_req_ttlilt does, so poll_step sees the hold this tick
+            H.i({ ttlilt: 1, of_w: node.sc.w, until_ts: t.c.at, req, timesup: method }).c.row = t
+        }
+        ;((H.c.timesup_rows ??= new Set()) as Set<TheC>).add(t)
+        H._timesup_schedule()
+        return t
+    },
+
+    // the one timer: re-aimed at the soonest live, unposted row (a finished|dropped req's rows fall out here)
+    _timesup_schedule() {
+        const H = this as House
+        const rows = H.c.timesup_rows as Set<TheC> | undefined
+        let soonest = Infinity
+        for (const t of rows ?? []) {
+            const req = t.c.req as TheC | undefined
+            if (t.c.drop || t.c.handled || !req || req.sc.finished || req.c.drop) { rows!.delete(t); continue }
+            if (!t.c.posted && (t.c.at as number) < soonest) soonest = t.c.at as number
+        }
+        if (soonest === H.c.timesup_next) return
+        if (H.c.timesup_timer) clearTimeout(H.c.timesup_timer as any)
+        H.c.timesup_timer = null
+        H.c.timesup_next = soonest
+        if (soonest === Infinity) return
+        const ms = Math.max(0, (soonest - now_in_seconds_with_ms()) * 1000)
+        H.c.timesup_timer = setTimeout(() => H._timesup_due(), ms)
+    },
+
+    // the timer went off: post ONE e:timesup to each req holding a due row
+    _timesup_due() {
+        const H = this as House
+        H.c.timesup_timer = null
+        H.c.timesup_next = undefined
+        if (H.stopped) return
+        const now = now_in_seconds_with_ms()
+        const reqs = new Set<TheC>()
+        for (const t of (H.c.timesup_rows ?? []) as Set<TheC>) {
+            if (t.c.posted || t.c.handled || t.c.drop || (t.c.at as number) > now + 0.004) continue
+            t.c.posted = 1
+            reqs.add(t.c.req as TheC)
+        }
+        for (const req of reqs) H.i_elvisto(req, 'timesup')
+        H._timesup_schedule()
+    },
+
+    // the letter's turn: each posted row on this req fires — its method decides — then the House thinks
+    async e_timesup(_A: TheC, _w: TheC, e: TheC) {
+        const H = this as House
+        const req = e.c.target as TheC
+        if (!req || req.sc.finished || req.c.drop) return
+        // a method that returns false says NOTHING HAPPENED (a watch's look that found nothing) — no wake for it
+        let woke = false
+        for (const t of req.o({ timesup: 1 }) as TheC[]) {
+            if (!t.c.posted || t.c.handled) continue
+            const method = t.sc.timesup as string
+            t.sc.fired = 1
+            t.bump_version()
+            H.trace('timesup', `${method} fired on ${keyser(req.sc)} after ${t.sc.fire_in}s`)
+            const fn = (H as any)[method]
+            if (typeof fn !== 'function') {
+                woke = true
+                console.warn(`timesup: no method ${method} for ${keyser(req.sc)}`)
+                ;(H as any).Story_error?.('error', 'timesup', `no method ${method} for ${keyser(req.sc)}`)
+            }
+            else {
+                try { if ((await fn.call(H, req, t)) !== false) woke = true }
+                catch (err) { woke = true; ;(H as any).Story_error?.('error', 'timesup:' + method, err) }
+            }
+            t.c.handled = 1
+        }
+        H._timesup_schedule()
+        // a decision is NEWS, not chatter: wake unthrottled (ponder_now), or Story may find nothing holding and snap before the
+        //  think that reads what the method did (AtheTimesup step 6 red 1 in 3 on feebly_ponder's 200ms throttle)
+        if (woke) H.ponder_now()
+    },
+
     // i_scheme_req — declare a /%scheme:req lematch chain on w so that
     //   i_Story_o_req_ttlilt's walker finds reqs hosted on sub-particles
     //   whose c.up chain doesn't pass through reqcons (e.g. w/%docs/%doc).
@@ -500,9 +596,14 @@
             const visit = (host: TheC) => {
                 for (const req of host.o({ req: 1 }) as TheC[]) {
                     if (req.sc.finished) {
-                        // cleanup: drop ttilts from finished reqs
+                        // cleanup: drop ttilts (and timesups) from finished reqs
                         for (const t of req.o({ ttlilt: 1 }) as TheC[]) req.drop(t)
+                        for (const t of req.o({ timesup: 1 }) as TheC[]) req.drop(t)
                         continue
+                    }
+                    // a timesup holds until its letter has been HANDLED — past its deadline it is in flight, not expired
+                    for (const t of req.o({ timesup: 1 }) as TheC[]) {
+                        if (!t.c.handled) gathered.push({ until_ts: t.c.at as number, t, req })
                     }
                     for (const t of req.o({ ttlilt: 1 }) as TheC[]) {
                         if (t.sc.timed_out) continue   // already marked; nothing to gather
@@ -549,6 +650,7 @@
 
             await Run.replace({ ttlilt: 1, of_w }, async () => {
                 for (const { until_ts, t, req } of gathered) {
+                    if (t.sc.timesup) { Run.i({ ttlilt: 1, of_w, until_ts, req, timesup: t.sc.timesup }).c.row = t; continue }
                     const { ttlilt: _ti, until_ts: _u, ...rest } = t.sc
                     Run.i({ ttlilt: 1, of_w, until_ts, req, ...rest })
                 }
@@ -590,6 +692,13 @@
             //     or a served-then-dropped req's ttlilt holds the world non-quiescent until
             //      wall-clock timeout (the Sounditron 4→5 stall; task #53's stage-1 root).
             if (!req || req.sc.finished || req.c.drop) { Run.drop(t); continue }
+            // a timesup's copy: holds until its letter is handled (never "expired" — its method decides, not the clock)
+            if (t.sc.timesup) {
+                const row = t.c.row as TheC | undefined
+                if (!row || row.c.drop || row.c.handled) { Run.drop(t); continue }
+                live.push({ t, req })
+                continue
+            }
 
             const until_ts = t.sc.until_ts as number
             if (!t.sc.timed_out && until_ts > now) {
@@ -636,11 +745,14 @@
     //           picture and on_step_ending('timeout').  The bounded escape, NOT the normal path.
     //   The no-op do_fn keeps the req from being pumped to a premature finish; only the resolve drives it.
     //   Caller does NOT await this (think must return); returns the req for callers that want the ref.
-    expecting(w: TheC, name: string, secs: number, async_fn: () => Promise<any>): TheC {
+    //   timesup (optional): a method name — the hold becomes a %timesup, and if async_fn overruns, this[timesup](req, row)
+    //    decides instead of Story snapping a ⏱ timeout.  Without it, exactly the old ttlilt.
+    expecting(w: TheC, name: string, secs: number, async_fn: () => Promise<any>, timesup?: string): TheC {
         const H = this as House
         const req = w.oai({ req: name }) as TheC   // named finishing child (oai sets c.up = w)
         req.c.do_fn = () => {}                       // held open — only the resolve below finishes it
-        H.i_req_ttlilt(req, secs)   // arms the ttlilt AND (publish-at-arm, in i_req_ttlilt) seeds its H-root copy
+        if (timesup) H.i_req_timesup(req, secs, timesup)
+        else H.i_req_ttlilt(req, secs)   // arms the ttlilt AND (publish-at-arm, in i_req_ttlilt) seeds its H-root copy
         // settle once, defensively.  A late Promise — a slow async resolving AFTER the run tore the world
         //  down, or a stray double-call — must never drive a finished or detached req: guard on %finished
         //   and a live c.up before reqyoncile.  (Finish on error too, so a throw never wedges the snap open.)

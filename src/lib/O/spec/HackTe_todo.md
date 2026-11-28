@@ -77,6 +77,21 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
       current state needs dumped into Cytoss as well, then perhaps we could snapshot that canvas, and blend past versions of itself into the
        background, so it looks like it's a video looking at its own monitor with some delay over time... then we'd just need to have some warp
         manifolds pulling history away in shapely ways around the gleaming central graph of now..."*).**  ✓ BUILT the same day, headless-seen:
+     - **WHERE THIS STANDS (2026-11-27 — expedition PARKED, owner: "call this expedition done and refocus").**  The data graph has four
+        looks (▢ boxes · ⬡ cells · ▤ stack · ▦ tiles, the button in its bar, kept per viewer in localStorage `cytoss_look`), calm and legible
+         (entries (a)–(i) below the 2026-11-26 owner quote "that's still making really bad use of screen real estate").  **Replaying the
+          visual experiments**: every number quoted here was FILMED with `scripts/land_film.mjs` (Test_scripts_todo) — the same setup by hand
+           is `/Desk?G=Land`, then `:pane close all` · `:pane play Post` · `:pane data Post` · `:pane arrange column` (or `row`), then the
+            look button; film at 40ms after ~40s of play (a single screenshot hides motion; a young world's cards are still growing).
+        **Next, the four directions (owner's own, in the order proposed):** (1) **the observer as a ghost** — the seen-facts (`cytoss_patch
+         patch_saw`: kinds shown, kinds only found inside which, kinds never seen) reduced as particles (`%Kind,within:Office`) beside the
+          census, so they outlive the tab and a Book can swear to them — small, testable, the bet's own move (view-state into C);
+           (2) **a tour of the datatypes** — the kinds as a directory of the world's memory to dive into, indexed by (1);
+            (3) **the data graph saying it comes from the running simulation** — liveness: the beat, what just changed, where a number came from;
+             (4) **beyond one cytoscape per pane** — hand-drawn jacks and arrows, once (1)–(2) say what must be drawn.
+        **Parked polish:** 2-up in a ROW the call graph sits under 0.3 (methods lose their words — lay it down the tall pane, or the rack
+         below there); a level's rows as a real treemap inside its tile; a newcomer's tile growing in; the found-inside jack is small;
+          tiles re-tile ~every 3s on a lively world (its shares really swing).
      - **The name**: `src/lib/L/Cytoss.svelte` — `git mv` of LandCalls.svelte (the calls pane is its first use).  Cyto (Cyto.svelte/Cytui) is
         untouched; one of them takes the other's name later.
      - **Abdomens** (`land_calls.ts call_segments`, tested in LandSee.spec): a stem's methods sit in one compound `abd:<stem>` (labelled 🐜 Ants);

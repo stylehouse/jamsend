@@ -1,0 +1,24 @@
+story:AtheTimesup
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:55f23e16439359f9
+  step=2,desc:wait on something nobody answers — a timesup in 0.3s whose method gives up,dige:0a712eb9658585a7
+    Assertion:nobody-answered,sentence:nobody answered — the timesup held the step until its method gave up — and the step ended on that decision
+  step=3,desc:expect work that lands at once — a timesup in 3s that should never fire,dige:c24e25821169532e
+    Assertion:the-work-landed-first,sentence:the work landed first — its timesup was revoked and its method never ran
+  step=4,desc:arm a timesup then arm it again — one letter — it fires once,dige:02c61c9fb6df029c
+    Assertion:arming-a-timesup-again,sentence:arming a timesup again replaces it — one letter with a fresh deadline
+    Assertion:the-replaced-timesup-fired,sentence:the replaced timesup fired once — not once per arming
+  step=5,desc:a method that re-arms its own timesup — three tries then done,dige:6b21b39376cea602
+    Assertion:a-method-can-re,sentence:a method can re-arm its own timesup — three tries — and the step waits for all of them
+  step=6,dige:37087574e6fcad3d,desc:watch for a bell — TheA_watch looks every 0.1s by letter — a timesup rings the bell in 0.5s
+    Assertion:a-watch-looks-by,sentence:a watch looks by letter not by sleeping — the bell rang and the watch finished before its deadline
+  step=7,dige:6e189da4f0ce87cd,desc:watch for something that never comes — its deadline in 0.6s gives up
+    Assertion:a-truth-that-never,sentence:a truth that never comes — the watch stopped looking and its deadline method gave up

@@ -12,7 +12,7 @@ import { poly_area } from "$lib/O/vyto_geometry"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_V_VytoTesting(): string { return '63d8fa84ff5d490e~g1' },
+    Ghostmeta_Ghost_V_VytoTesting(): string { return 'a26de745a8d8f815~g1' },
 
 // VytoTesting.g — né Vytonation.g.  Vyto's demo Books (the VoroTesting.g sibling, one directory over
 //  in Ghost/V/), under the `<Name>Testing.g` convention (owner ruling 2026-09-09; the one predicate
@@ -323,17 +323,12 @@ VytoStaple_moment_ready(w) {
 //      existing synchronous truth_fn behaves exactly as before; only async ones change — from
 //       always-instantly-true to actually tested.
 async VytoStaple_await(w, secs, truth_fn) {
-    let deadline = Date.now() + secs * 1000
-    while (Date.now() < deadline) {
-        if (await truth_fn()) return
-        // NUDGE a belief cycle each poll.  Vyto's stir rides a debounced watch flush whose clear()
-        //  needs a live belief cycle to run; between beats the Run House can sit quiescent under the
-        //   ttlilt hold, so the LAST stir of a two-stir grace (the drop) may never fire and the
-        //    witness never re-checks.  main() from this off-mutex poll keeps the loop turning so a
-        //     late-landing truth (the vanished escort) settles and gets seen — snap-invisible.
-        this.main()
-        await new Promise(r => setTimeout(r, 200))
-    }
+    // waits by LETTER, not by sleeping (Theory.g TheA_until; spec/AtheoryNexus_todo.md F): a %req:vyto_wait_<k> with a LOOK
+    //  timesup every 0.2s and a deadline — visible to :letters and the data graph's fuse, dropped once answered.  Each look is a
+    //   think (ponder_now), which is the NUDGE the old poll gave with main(): Vyto's stir rides a debounced watch flush whose clear()
+    //    needs a live belief cycle, so a late-landing truth (the vanished escort) still settles and gets seen.  The truth is AWAITED.
+    let k = (w.c.vyto_waits = (w.c.vyto_waits || 0) + 1)
+    await this.TheA_until(w, 'vyto_wait_' + k, secs, truth_fn, 0.2)
 
 },
 // ── the witness — every pass.  Each %see is once-noticed: it emits the first pass its truth holds
@@ -1959,7 +1954,23 @@ async VytoMemo_hold(w) {
     w.c.cuts_at_rest = (vw && vw.c.wall_cuts != null) ? vw.c.wall_cuts : null
     w.c.pokes = 0
     w.c.memo_held = 0
-    this.expecting(w, 'memo_wait', 14, async () => { await this.VytoStaple_await(w, 14, () => this.VytoMemo_held_ready(w)) })
+    this.expecting(w, 'memo_wait', 14, async () => { await this.VytoMemo_sleep_await(w, 14, () => this.VytoMemo_held_ready(w)) })
+
+},
+// VytoMemo_sleep_await — the OLD sleep loop, kept for this one hold (2026-11-28, AtheoryNexus_todo F).  Moved onto letters
+//  (VytoStaple_await → TheA_until), the hold stops timing out and the memo oath swears in ~1.5s — which is either the memo
+//   PROVEN for the first time, or VACUOUS: the six pokes run inside the House's turn, and their debounced repaints may not have
+//    landed when the counter is compared.  Unruled — needs someone who knows Vyto's paint path to say which before it moves.
+//  ⚠ Step 4 is a RACE on any loop: ~1 run in 5 the memo holds before the 14s runs out and the step reds against a fixture that
+//   recorded the timeout (seen 2026-11-28 with every VytoMemo wait on this sleep loop; the committed build went 5/5 green — luck
+//    at that rate, unproven).  The step should end on the memo's verdict, not a clock — that ruling is the fix, not a re-accept.
+async VytoMemo_sleep_await(w, secs, truth_fn) {
+    let deadline = Date.now() + secs * 1000
+    while (Date.now() < deadline) {
+        if (await truth_fn()) return
+        this.main()
+        await new Promise(r => setTimeout(r, 200))
+    }
 
 },
 // held_ready — six pokes through the reactive chain (each lands a parked-path paint on the runner),

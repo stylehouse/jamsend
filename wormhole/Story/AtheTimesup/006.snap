@@ -1,0 +1,14 @@
+Snap:H
+  H:AtheTimesup,Run
+    A:AtheTimesup
+      w:AtheTimesup
+        req:wrangle,eternal,ok
+        Gaveup:nobody,n,after=0.3
+        req:answered,finished
+        Gaveup:twice,n,after=0.4
+        Try
+        Try=2
+        Try=3
+        Done:tries
+        req:hear,finished
+        Rang:bell

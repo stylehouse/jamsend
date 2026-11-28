@@ -107,6 +107,7 @@ Waft:Ghost/Land/Wordland,desc:the land — the bet turned on the code itself —
     Doc:Ghost/L/LagoonTesting.g
   What:the spec
     Doc:src/lib/O/spec/Wordland_todo.md
+    Doc:src/lib/O/spec/HackTe_todo.md
     Doc:src/lib/O/spec/Lagoon_todo.md
     Doc:src/lib/O/spec/Electrode_todo.md
     Doc:src/lib/O/spec/Stemdex_todo.md

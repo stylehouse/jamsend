@@ -65,7 +65,7 @@
 | **C** | **Story waits by news** (§0.1 item 1) | gate holds → `%TheAWait` answered by `Story_at`; the leash a pulse; a ttlilt that runs out alarms | most of StoryFu's 20 timers; `⏱ timeout` greens | AtheStory* faster, 0 timeouts |
 | **D** | **Jobs as arrivals** (pure runner, step 2) | a relay `run` is a pulse on A:Runner; each job its own Desk; ending it drops the Desk | Auto teardown, `stop()` cascade, the reload wedge | `runner_sweep --desk` = normal sweep |
 | **E** | **A page is an Identity standing on a Ground** (THE MAP 1, reworded — owner 2026-11-03: no `?B=`, a runner is told its Books) | `?I=` says who; the Ground says what it stands on — `Ground/Runner` = Core + Story + Runner, whose `A:Runner` takes `%Job` arrivals (D) in place of Auto's pick/teardown/rebuild; the Story's buttons become pokes on the Desk's Hand (like the step strip). RULED: `/Desk?I=…&G=Runner` — the Ground names the role (default: its name lowercased); see *E thought through* below | the twin tax; Auto; everything.js | the fleet green on Ground/Runner tabs |
-| **F** | **Reqs by pulse** (Hovercraft) | one req held by `%TheAWait` instead of a ttlilt, then the rest | 56 ttlilts | its Book byte-identical |
+| **F** | **Timesup — the req's wait as a letter to its future** (Hovercraft; ruled 2026-11-28, see F below) | `%timesup:<Method>,fire_in` holds like a ttlilt and, fired, calls its method; one timer per House | the scattered `setTimeout`→`feebly_ponder` wakes, then the ttlilt itself | every Book byte-identical + `Book:AtheTimesup` |
 | **G** | **The pile as a landscape** (owner 2026-11-03, replaces porting a music organ) — **its own doc now: `Pile_todo.md`** (the showroom for Atheory, with the intro) | a filesystem listing (local FSA or remote mount) drawn as a floaty space; then a Heist setup that shows what is already where it goes and offers the user's OWN categories; then a merge page: a second FSA's download pile listened through and dialled into the collection, a long workflow kept over sessions | — (the first app built on the fabric) | a Book per rung |
 
 **C and F thought through (2026-11-19, a proposal for the owner's ruling — nothing built).**
@@ -79,12 +79,87 @@
     "settled" at the end of a beliefs cycle with no todo and no wait standing; Story arms ONE quiet-window timer per settled news (a new
      cycle cancels it) — `poll_step`'s 50ms chain goes.  (3) The rekick and the stall blip stay, as alarms on a 1s timer.  **First slice:
       (1) for `expecting()` alone** (one function, 107 callers unchanged) — gate: the Musu+Hoho sweep, `⏱ timeout` count before vs after.
-- **F, the owner's "reqs might want a bunch of rethinking since pulses happen" — agreed, and the rethink says: don't port reqs.**  A req is
-   three things fused: a standing intent (eternal|permanent), a pass-local gate (`sc.ok`), and a hold (its ttlilt).  Atheory already has each
-    apart — the intent is a row the move re-decides from (`%Take`, rebuilt every move: Code, Arrive, Dial), the gate is just the move's
-     output, the hold is `%TheAWait`.  So "reqs by pulse" is not converting reqs one by one: an organ that moves onto a compartment takes its
-      reqs with it and Hovercraft shrinks by attrition.  **Ask: (a) attrition (my
-       recommendation), or (b) re-found req itself on pulses?**
+- **F — reqs keep their bundle; their wait becomes TIMESUP (owner, 2026-11-28; replaces the 11-19 "attrition or re-found?" ask).**
+   *"they COULD be alarms huh, with %expired_cb?"* … *"we're actually moving to the new %timesup that occupies the same space in the
+    worker and connects to the same concepts but in Atheory."*  A `%req` is a good bundle of cross-time connectables (a standing intent,
+     a per-pass gate, lifetimes, `finish`) and stays the worker's unit.  What was wrong was how it WAITS.  So nothing hunts reqs down; the
+      wait is the piece that moves, and it is the same piece in both countries.
+   - **Why: the ttlilt is half a timer.**  It holds Story's snap, but when it runs out only Story's poll notices (`o_Story_req_ttlilt`,
+      "Story timeout"): the req is never asked, and outside a Book the ttlilt does nothing.  The wake half is scattered instead (41
+       `feebly_ponder` in Ghost/; of its 81 `setTimeout`s most are awaited sleeps inside async work — a sleep is a wait
+        nobody can see, the same disease).  `Story_future.md §8.2` ("ttlilt owns the wake — one coalesced timer") designed the
+        fold and was never built.
+   - **Timesup = a ttlilt plus a decider.**  `req/%timesup:<Method>,fire_in:<secs>` — a letter the req posts to its own future, naming
+      the METHOD that decides when it arrives (a name, never a closure: it shows in a snap, survives a reload, and joins Atlas's `%Map`
+       def).  It HOLDS, as the ttlilt does — it is a decision still pending.  Then one of two things:
+       **satisfied** — the work lands, the req finishes, the timesup is revoked with it;  **fired** — `Method(req, row)` runs and
+        decides: fail, retry, or re-arm.  The deliver-at time rides `.c` (a wall clock in `.sc` reds every fixture); `fire_in` is
+         relative, so it may snap.  Identity = (req, method): the process that posted it re-arms by REPLACING it.  One timer per House,
+          at the soonest deliver-at; letters due together on one req arrive as one delivery.
+   - **The words** (they had drifted).  An *elvis* is a queued call — target + method + sc, on `H.todo` (`i_elvisto`).  A *think* is an
+      elvis whose method is `think` (no message: "run your loop").  A *knock* (`knock()`) is a think with a reason, kept as a
+       `{what,from,at}` row while a Story's door is shut.  So knock ⊂ think ⊂ elvis.  Same-aimed thinks merge at the head of the todo
+        (`answer_calls`); an elvis naming any other method never merges.  **Letters** — the owner's word for the next generation of
+         elvises, kept apart under that name and swapped in later: an elvis that is a visible row, can be postdated, and can be revoked.
+          ⚠ `%Letter` is already a mainkey in `Ghost/Play/Post.g` (the postie toy), so the row's mainkey is unruled.
+   - **⚠ How async work re-enters the worker (a documentation point that bites).**  `expecting(w, name, secs, async_fn)` is porcelain
+      over the req machine: it hangs a finishing `%req:<name>` on w with a no-op `do_fn`, arms the hold, runs `async_fn` OFF the House's
+       mutex, and on settle calls `reqyoncile(req, {finished})`.  That is not a direct finish: it posts an elvis (`reqyonciliation`)
+        aimed at the req, which finishes it inside the House's own turn and then thinks (`feebly_ponder`).  **Async work comes back only
+         as a letter, and a think always follows.**
+   - **The four motions** — teaching it as ballistics, how a row moves in time:  **sent** (a letter, next pass) · **postdated**
+      (timesup, holds) · **awaited** (`%TheAWait`, a letter someone owes me) · **standing** (a Sunpit, woken by change).  The A is the
+       enclosure that holds time understandably: an A's letters are its pending futures.  Who ELSE hears of an expiry is `Story_future`'s.
+   - **✓ (1) BUILT 2026-11-28** — `i_req_timesup` · `_timesup_schedule` (one timer per House) · `_timesup_due` (one `e:timesup`
+      per req) · `e_timesup` (the method decides, then a think) in `Hovercraft.svelte`; the walker and the poll hold a timesup
+       until HANDLED (past its deadline it is in flight, never "expired"); `finish()` drops it (`Stuff.svelte.ts`).  `expecting()`
+        takes the method as an optional fifth argument.  **`Book:AtheTimesup`** (5 steps, 5 oaths, every step `timeout:0`): nobody
+         answers → its method gives up · the work lands first → revoked · armed twice → fires once · a method re-arms itself ×3.
+          Baseline (committed build, 10 Books using expecting|ttlilt): 9 ✓ 1 ✗ (MusuRaChase, its known `now=` red).
+       **✓ the post office, first reading** — the verb `letters` (Theory.g `TheA_letters`, read only; `runner_ask letters`, `:letters`):
+        every House on a tab, its letters sent (the todo), its timesups (method, on which req, seconds left, fired) and the holds
+         Story's poll reads.  It lives in Theory for now; step (3) gives it its own home.
+   - **✓ (2) begun 2026-11-28 — waits by letter, not by sleeping.**  `TheA_watch(w, name, secs, truth_fn, Method, every)` (Theory.g): a
+      held-open `%req:<name>` carrying two timesups, the DEADLINE (Method) and a LOOK every `every`s (`TheA_watch_look`, finishes the
+       req when the truth holds, else re-arms).  The replacement for the 300ms sleep loops (`Sounditron_await`, `VytoStaple_await`
+        …) — NOT yet swapped into them: each swap moves that Book's fixtures (a look is a think, so `self,round` counts change), so
+         each is its own accept.  **`TheA_until(w, name, secs, truth_fn)`** is the awaitable form — `await` it from async work exactly
+           where a sleep loop stood (true when the truth came, false at the deadline; the req drops itself once answered).  Pilot:
+            `WorkshopStaple`'s two loads wait on it (its `WorkshopStaple_await` loop deleted) — green on its OLD fixtures (no re-accept needed).
+             **A race found and fixed:** `e_timesup` woke with `feebly_ponder` (the 200ms ambient throttle) — with nothing left holding,
+              Story could snap before the think that reads the decision (AtheTimesup step 6, red 1 in 3).  A decision is news: it now
+               wakes with `ponder_now`.  A watch's round count is wall-clock (a look is a think), so AtheTimesup carries the
+                `Self_round` Entcase like the AthePond Books; green 3/3 caveat 0 after.  ⚠ the name is the req's identity: two concurrent waits must not share one.  **The Vyto swap (2026-11-28):** `VytoStaple_await`
+           (62 callers) now waits on `TheA_until`.  Baseline 20/20 ✓; the first after-sweep found two bugs of the porcelain's own —
+            (i) a truth already true at `TheA_watch`'s first check finished the req UNANSWERED, so the awaiter hung to its ttlilt
+             (VytoBunch, VytoOrchestra ⏱) — the promise now rides the req from the start (`TheA_watch_done`); (ii) each look forced an
+              unthrottled think where the sleep loop only nudged `main()` (ambient — a Story run mostly suppresses it): VytoMemo went
+               5 → 64 rounds.  So **a timesup method that returns `false` says nothing happened** and `e_timesup` wakes nobody for it;
+                a look that finds nothing nudges `main()` exactly as the loop did.  ⚠ **VytoMemo's hold is PARKED on the old loop**
+                 (`VytoMemo_sleep_await`): on letters its memo oath swears for the first time (the step has only ever ended ⏱) —
+                  either the memo proven, or vacuous (the pokes' debounced repaints may not have landed when the counter is read
+                   in-turn).  Owed: someone who knows Vyto's paint path rules which.
+                    A third fix on the way: an AWAITED watch's look that finds the truth returns `false` too (the awaiter's settle is
+                     the news) — otherwise one extra round per wait (VytoMemo step 3: 4 → 5).  **Result: 21/22 clean at caveat 0** (every
+                      Vyto Book + AtheTimesup + WorkshopStaple).  VytoMemo step 4 is a **pre-existing race** — ~1 run in 5 the memo holds
+                       before its 14s runs out, red against a fixture that recorded the timeout; seen with every VytoMemo wait on the old
+                        loop too.  The fix is the step ending on the memo's verdict, not a clock (noted in VytoTesting.g).
+                     **Next swap:** `Sounditron_await` (the music boot waits — /music and the daemon in play, so run it on a quiet runner).  `Book:AtheTimesup` steps 6–7 prove it (a bell rung by another timesup ends a watch early; a truth that
+          never comes — the deadline gives up).
+       **✓ Visible in Land** (owner: *"make these visible … the visual interconnects and animal soul of each feature … part of a state
+        ballet"*): `Ghost/Play/Post.g`'s dog now posts itself a timesup when it gets out (`%req:dog_home` › `%timesup:Post_dog_home,
+         fire_in:7`; paused, the method re-arms a step instead of sending it home).  `:pane play Post` + `:pane data Post` draws the
+          card (seen headless); `:letters` lists it; `:catch Post_dog_home` catches the decision.  **✓ The first soul — the FUSE** (2026-11-28): `Stuffmush_tree` carries a
+           timesup row's live deadline (`row.due` off the point's `.c.C.c.at`), and `MushLevel` draws ⏳ with a fuse burning down to it —
+            CSS runs the clock, keyed on the deadline so a re-arm springs back full, a flash when fired (filmed headless on Post: full
+             when the dog gets out, draining, empty as the row ghosts, full again next outing).  **Owed — the other souls:** sent letters (the todo) as darts from writer to
+             target — they are not particles, so the post office reading feeds the pane.
+   - **Build order.**  (1) The mechanism, additive: `i_req_timesup` + the House timer + `e_timesup`, and `expecting()` takes an optional
+      timesup method — the 112 callers unchanged, so every existing Book must stay byte-identical (baseline sweep first), and a new Book
+       proves it.  (2) The postmark on letters in general (the scattered `setTimeout`→`feebly_ponder` wakes move onto it).  (3) Pending
+        letters read as rows — in a NEW home for analysing what a Story is trying to do, not the Land (it has a lot going on).  (4) The
+         physical algebra of how the simulation is trying to progress: each wait drawn with its two futures (the answer's method, the
+          timesup's method) and a countdown between them.
 
 **Progress 2026-11-03 (afternoon).**  **A BUILT** — every think for a shut House is kept at the door as a row (`c.door_rows`), both
  Storys open/shut it, Run trace `door think×N`.  **B's root BUILT** — the drain drives itself (a push microtasks `answer_calls`, the gate

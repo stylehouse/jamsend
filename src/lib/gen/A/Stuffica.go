@@ -16,7 +16,7 @@ const STUFFICA_KEEP = 64
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_A_Stuffica(): string { return 'a6371235df378ec7~g1' },
+    Ghostmeta_Ghost_A_Stuffica(): string { return 'a2cd05495a578c4e~g1' },
 
 // Stuffica.g — views: how a compartment reaches the screen (spec/Atheory_todo §0.0 "NEXT ERA"; Stuffing, made a citizen).
 //
@@ -378,6 +378,11 @@ Stuffmush_tree(w, name) {
                 kids: kids.length || point.c.kids || 0, open: this.TheA_seem_opened(gate, where, kind), pin: pins.has(where),
                 sc: this.Stuffmush_sc(point) }
             if (row.open) row.sub = level(kids, where)
+            // a %timesup's soul: its deadline (on the live row's .c, never in sc) — the face drains a fuse toward it
+            let C = point.c.C
+            if (kind === 'timesup' && C?.c?.at) row.due = { until: C.c.at, span: Number(C.sc.fire_in) || 1, fired: C.sc.fired ? 1 : 0 }
+            // an awaited letter's soul: an open hand — someone owes this row an answer (on which axon)
+            if (kind === 'TheAWait') row.owed = String(point.sc.on || '?')
             return row
         })
         let columns = group.keys.map(k => this.Stuffmush_column(rows, k))

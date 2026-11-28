@@ -346,6 +346,11 @@ Stuffmush_tree(w, name):
                 kids: kids.length || point.c.kids || 0, open: this.TheA_seem_opened(gate, where, kind), pin: pins.has(where),
                 sc: this.Stuffmush_sc(point) }
             if (row.open) row.sub = level(kids, where)
+            // a %timesup's soul: its deadline (on the live row's .c, never in sc) — the face drains a fuse toward it
+            let C = point.c.C
+            if (kind === 'timesup' && C?.c?.at) row.due = { until: C.c.at, span: Number(C.sc.fire_in) || 1, fired: C.sc.fired ? 1 : 0 }
+            // an awaited letter's soul: an open hand — someone owes this row an answer (on which axon)
+            if (kind === 'TheAWait') row.owed = String(point.sc.on || '?')
             return row
         })
         let columns = group.keys.map(k => this.Stuffmush_column(rows, k))
