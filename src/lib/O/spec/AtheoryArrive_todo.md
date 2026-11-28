@@ -9,6 +9,12 @@ Started 2026-11-04 from the Supervisor talk (`AtheoryNexus_todo.md` E, "NEXT SES
 
 ## 0. What to get on with next
 
+- **TODO (owner 2026-11-28): rebuild `Book:MusuRaStream` on Atheory — "slow as hell … surely it can be sped up a little. but not
+   right now."**  40 steps of a real listening session over the loopback wire; today it reds from step 15 on, every run (also after a
+    runner reload): the DJ's transcode parks at chunk 16 (`parked_want … from_idx:16`, `transcode STALLED — the encoder frontier never
+     reached it` — the same line a live music page logged on 2026-11-28), and the Credence row's "first run only" flake note no longer
+      holds.  Its caveated steps 3–14 forgive only `self,round` (the built-in `story_matching` rule, so the Book's EntropyArrest panel
+       names nothing).  A rebuild would want fewer, aimed steps and a pinned transcode instead of waiting on the encoder.
 - **2026-11-22 — `/` IS /Radio (owner: "do it all").**  `src/routes/+page.svelte` mounts Otro on Ground/Radio for a listener and
    BigSoundland for a seat (`?B=`/`?E=`); `+page.ts` sets `ssr = false` (only the browser can read the URL to choose).  Walked: a plain `/`
     is /Radio; `/?Iz=` from the throwaway daemon seals ("✓ joined", pier_accept/confirm); the runner reloaded at `/?B=` came back a

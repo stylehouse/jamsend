@@ -46,6 +46,42 @@ The open threads seen across the §0s, each with the doc that owns it:
       phone + a desktop eye) to see the link END in a sharing laptop — unverified live (`LinkDevice_leak_todo.md §0`).  Not this:
        your own other device as a play source exists only through SoundPooling; the phone reaching the laptop's folder over the wire
         is `RemoteHeist_todo.md §0`.  No auto-naming of the laptop (`<name>-laptop`) — ruled out.
+   **⚠ And once linked, WE STILL ASK THE PHONE** (found 2026-11-28, owner: "which part of their Crew to mostly talk to … your friend's
+    phone doesn't have the music supply their laptop does").  Every music frame to a friend goes `to: pier%pub` — their bare name,
+     which the relay hands to whichever of their bodies holds it (first come, often the phone).  The resolver is BUILT and UNWIRED:
+      `Swarm_serve_to(pier, role)` reads the friend's %Body roster off our Pier and answers that body's address, else the bare name
+       (`Swarm_serve_ask` gates it on the Music grant); only `SwarmTesting.g` calls it — its own comment says "the Heist/Ra call sites
+        bind to it … (the owed seam)".  Owed: (c) pick by SUPPLY, not Post — the body that shares a folder (a laptop Captain counts;
+         a phone Cave would not) — which wants the roster row to carry it; (d) route Radio/Repli's wants and the Heist through it;
+          (e) verify a friend's %Body rows actually arrive on our Pier live.  Portability_doc §7 is the design ("peers address bodies,
+           not souls").
+   **RULED 2026-11-28 (owner):** a friend sees our WHOLE device roster (Post, address, name, shares-or-not), not only the sharing
+    ones.  When a friend has ≥2 SHARE-having bodies online, a drop-down sits on the radio's source (beside the friend), shown only
+     at ≥2; default = the one most recently seen sharing.  Bodies already carry a name (roster `name`); the Door wants revising for
+      a Crew (one row per body, not per soul) — open.
+   **Their POOL as a source (owner 2026-11-28):** a friend's phone has no folder but may carry a SoundPool; listening to it works
+    "vaguely".  Wanted: (f) make it work; (g) the source pip says when the music is ONLY their pool, with a terse `?` that explains
+     (no originals online — a ♥ waits for one of their sharing devices); (h) a ♥ (Yay) there books a Heist that may be unfulfillable
+      for now (it stacks, and is met when their laptop comes online) AND pulls the track into OUR pool at once.
+   **LANDED 2026-11-28 (live-only, unverified on real devices):** the CREW VIEW rides every `ive_got` boast (Jamsend.g
+    `Swarm_gossip_music`: `body`, `crew` = Swarm_roster_of, `organs`); `Swarm_crew_view_onto` lands it on their %Pier as %Body rows
+     (post/address/name, the speaking body's organs, `sc.heard` + `records`), and the pier's %IveGot is now the best LIVE body's count
+      (a phone's 0 no longer hides its laptop).  A friend's Cave boasting as its own body finds its home pier (was rebuffed a stranger).
+       `Swarm_crew_live(w, pier)` is the read: Radio_sources rows carry `bodies` + `pool_only`; the source menu shows a friend's
+        devices (♪ music · ◌ pool) at ≥2 and "· pool"; the source chip says "only their pool" with a `?`; the Door row lists their
+         devices at ≥2.  (h) is MOSTLY ALREADY BUILT: a ♥ on a pool copy takes the ORIGINAL holder-less (Heard_take_id/_pub), keeps
+          `came_from`, waits for a holder, and the pool fill takes hearted cards first (Pool.g:276).  STILL OWED: (d) choosing a body
+           (the menu lists, it does not aim — routing goes `to: pier%pub`); (e) a two-device friend walk to see rows + pip live;
+            (f) a real phone-pool → listener session; Books unrun (no runner was up) — `--quiet` sweep SwarmDivide/MusuPoolRadio/Musu*.
+   **(d) IS MOSTLY THE MUSIC LAYER ALREADY (found 2026-11-28):** a friend's catalogue is mirrored PER SENDING BODY (`Repli_mirror_lib`
+    keys %Theirs by `header.from`) and every want goes back to that body (`rec.c.from`), so each of their devices that offers us its
+     catalogue is already its own row in the source menu, and choosing it aims at that device.  Two gaps fixed the same day: the
+      pull's liveness gate (`Swarm_share_present_of`) found a Pier only by exact pub, so a friend's laptop (its own body key) or second
+       tab (`<prepub>_N`) was never asked for a page — now resolved to its soul / home pier (Crew_todo §A½.1's "one line"); and
+        `Radio_friendly` names such a row "<friend> · <device>".  Still open: whether a friend's CAVE offers its catalogue to us at all
+         (its copy of the Captain's piers; `Swarm_share_greet`) — the two-device walk (e) answers it.
+   **TODO — a list of trafficked items:** no one place lists what is in flight to/from us (Heists waiting for an origin, pool pulls,
+    loans) with its status.  A waiting Heist needs that to be visible.  Not built.
 - **Radio_circuit §9.9 rulings** owed: `unseen`/attention, the listing on `take_got`, `take_off`.
 - **`ProtoFsaNav`** (`Love_todo.md §0.0`): local music without FSA — planned, no code.
 

@@ -100,6 +100,9 @@
                         cave: !!p.o({ Grant: 'MyCave' })[0],
                         music: !!p.o({ Grant: 'Music' })[0],
                         records: p.o({ IveGot: 1, by: 'records' })[0]?.sc?.count,
+                        // THEIR DEVICES ONLINE (owner 2026-11-28 — the crew view on their boast, Swarm_crew_live): a friend is
+                        //  a crew too; each body heard lately, ♪ when it holds music, ◌ when only a pool.
+                        devices: ((H as any).Swarm_crew_live?.(null, p) ?? []).map((b: any) => (b.name || b.post || String(b.pub).slice(0, 6)) + (b.records ? ' ♪' : b.pocket ? ' ◌' : '')),
                         rung,
                         ago,
                         // RETIRED = every feature NotGrant-revoked (Swarm_pier_forget).  The Pier row stays in
@@ -840,6 +843,7 @@
             <!-- "Gwop eed831f1" — friendly prominent, prepub small (owner 2026-08-31: "both name and prepub …
                  make the [name] part bigger, the rest pretty small").  Unnamed pier → just the pub8, once. -->
             <span class="df-name" title={marks[f.pub]?.note || ''}>{marks[f.pub]?.star ? '★ ' : ''}{f.cave ? '🔗 ' : ''}{#if f.friendly}{f.friendly}<span class="df-fpub">{f.pub8}</span>{:else}<span class="df-fpub df-fpub-solo">{f.pub8}</span>{/if}</span>
+            {#if f.devices?.length > 1}<span class="df-fpub" title="their devices online now — ♪ holds their music, ◌ only a pool">{f.devices.join(' · ')}</span>{/if}
             <!-- FORGET (away rows only): retire a pier that will never return — a dead Incognito tab, an
                  abandoned link test.  Swarm_pier_forget mints the standard signed %NotGrant per feature
                  (durable; the row stays in the ledger as history) + UnInvites the pub, and the retired

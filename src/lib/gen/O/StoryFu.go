@@ -90,7 +90,7 @@ const FRONTIER_COLOR = '#c55'
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_O_StoryFu(): string { return 'c814e5b2baa4ebc5~g1' },
+    Ghostmeta_Ghost_O_StoryFu(): string { return '3b0b4bf3f106a823~g1' },
 
 // Ghost: StoryFu — the Atheory fork of Story (working title; renamed from Story.g 2026-10-29, spec/AtheoryStory_todo.md).
 //  Ported from src/lib/O/Story.svelte, which the spine still mounts; a Story fix lands in both until the old one retires.
@@ -1103,6 +1103,10 @@ async e_story_resnap(A: TheC, w: TheC) {
 //  unknown refs are automatically neutralised rather than causing errors or
 //  polluting the diff.
 // see lematch
+// ⚠ THE OWNER APPROVES EVERY CHANGE HERE (owner 2026-11-28: "the matches embedded in Story … are deep, adding anything to them
+//  needs my approval").  These rules reach EVERY Book.  New snap noise goes in an EntropyProfile (a shared Waft under
+//   wormhole/Trope/<area>/<Name>Entropy, defining the pattern at the datatype level) which a Book names in its toc as
+//    `EntropyProfile,Wref:Trope/…` — or, if it is truly one Book's, an Entcase in that Book's own EntropyArrest.  spec/EntropyArrest.md.
 story_matching() { const H = this;
         return [
             {

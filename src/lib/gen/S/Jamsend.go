@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_S_Jamsend(): string { return '06c67db558caf946~g1' },
+    Ghostmeta_Ghost_S_Jamsend(): string { return '7e9e2c5d55fadc08~g1' },
 
 // Jamsend.g — the music between friends, loaded ON TOP of the friends layer (Swarm.g).  Split out of Swarm.g
 //  2026-11-16 (AtheoryNexus_todo §0.0 E, "Identity drawn together" — the owner: an app-indifferent level, "and the
@@ -494,6 +494,15 @@ Swarm_gossip_music(w, ident) {
         if (!this.Swarm_pier_live(pier, 'Music')) continue
         granted = granted + 1
         let frame = { kind: 'ive_got', page: this.Swarm_page(ident), records: counts.records, artists: counts.artists }
+        // THE CREW VIEW rides the boast (owner 2026-11-28: "we totally want to know our peers are online even if they're just on
+        //  their phone … share the whole crew state").  LIVE only (station_up) so no Book fixture moves: which body is speaking,
+        //   my whole roster (Post, address, name) and this body's organs (trove/pocket/dest).  Swarm_crew_view_onto lands it.
+        if (w.c.station_up) {
+            let bk = this.Swarm_body_key ? this.Swarm_body_key(ident) : null
+            if (bk && bk.pub) frame.body = String(bk.pub)
+            if (this.Swarm_roster_of) frame.crew = this.Swarm_roster_of(ident)
+            if (this.Swarm_organ_wire) frame.organs = this.Swarm_organ_wire(ident)
+        }
         if (this.Swarm_deliver(w, ident, pier.sc.pub, frame)) told = told + 1
     }
     // ELECTRODE (2026-08-06) — THE ADVERTISE RATIO, and it is three numbers because the boast can
@@ -585,6 +594,9 @@ Swarm_boast_floor(w, ident) {
 //  A stranger's boast is a %rebuff and nothing else — no fact, no Pier: gossip never opens a door.
 Swarm_ive_got(w, ident, frame) {
     let pier = this.Swarm_peering(ident)?.o({ Pier: 1, pub: frame.page?.prepub })[0]
+    // A FRIEND'S CAVE BOASTS AS ITS OWN BODY (its page is its body key, not the soul): its home pier is the one already noting
+    //  that body (the hear funnel's contact-learned %Body row) — not a stranger.  Live only: Books never mint body rows.
+    if (!pier && w.c.station_up && frame.page?.prepub && this.Swarm_pier_of_body) pier = this.Swarm_pier_of_body(ident, String(frame.page.prepub))
     if (!pier) {
         // A CREWMATE IS NEVER A STRANGER (2026-09-03).  A boast that arrives in the gap between the
         //  ledger landing and the pier sealing is EARLY, not hostile — and the Door should not carry a
@@ -597,8 +609,10 @@ Swarm_ive_got(w, ident, frame) {
         this.Swarm_rebuff(ident, 'ive_got_stranger', frame.page?.prepub)
         return null
     }
-    this.Swarm_ive_got_fact(pier, 'records', frame.records)
-    this.Swarm_ive_got_fact(pier, 'artists', frame.artists)
+    let tally = (w.c.station_up && frame.body) ? this.Swarm_crew_view_onto(w, pier, frame) : null
+    // one friend, several bodies: the pier's count is the best LIVE body's, so a phone boasting 0 never hides its laptop's 500
+    this.Swarm_ive_got_fact(pier, 'records', tally ? tally.records : frame.records)
+    this.Swarm_ive_got_fact(pier, 'artists', tally ? tally.artists : frame.artists)
     // BOAST-HEARD electrode (2026-08-06, the trace lane): the sink half of `advertise` — without
     //  it, "the boast never arrived" and "the boast arrived but the husks didn't" read identically
     //   on the sink's ring.  With it the birth story is one unbroken line: advertise (their ring) →
@@ -607,6 +621,65 @@ Swarm_ive_got(w, ident, frame) {
         try { this.Radio_trace(null, { ev: 'boast-heard', of: String(frame.page?.prepub || '').slice(0, 8), records: +(frame.records || 0) }) } catch (er) {}
     }
     return pier
+
+},
+// Swarm_crew_view_onto — land a friend body's boast as its CREW VIEW on their %Pier (owner 2026-11-28; App_todo §0 "Friends'
+//  music flowing back"): their roster as %Body rows (Post, address, name), the speaking body's organs (replaced whole — a kind
+//   it no longer lists is retracted, the Swarm_organ_absorb rule), and that body's liveness + census (sc.heard — the
+//    Swarm_body_pick idiom — records, artists).  Live only (the caller gates on station_up).  Returns the best live body's
+//     census, for the pier-level %IveGot.  A body is LIVE while heard within CREW_LIVE_S.
+Swarm_crew_view_onto(w, pier, frame) {
+    let CREW_LIVE_S = 180
+    let same = (a, b) => !!(a && b && (String(a).startsWith(String(b)) || String(b).startsWith(String(a))))
+    let now = this.Swarm_now ? this.Swarm_now(w) : Math.floor(Date.now() / 1000)
+    for (const e of (Array.isArray(frame.crew) ? frame.crew : [])) {
+        if (!e || !e.pub) continue
+        let row = pier.o({ Body: 1 }).find((b) => same(b.sc.pub, e.pub)) || pier.i({ Body: 1, pub: String(e.pub) })
+        row.c.up = pier
+        if (e.post && row.sc.post !== String(e.post)) row.sc.post = String(e.post)
+        if (e.address && row.sc.address !== String(e.address)) row.sc.address = String(e.address)
+        if (e.name && row.sc.name !== String(e.name)) row.sc.name = String(e.name)
+    }
+    let me = pier.o({ Body: 1 }).find((b) => same(b.sc.pub, frame.body)) || pier.i({ Body: 1, pub: String(frame.body) })
+    me.c.up = pier
+    me.sc.heard = String(now)
+    me.sc.records = String(+frame.records || 0)
+    me.sc.artists = String(+frame.artists || 0)
+    let kinds = {}
+    for (const orn of (Array.isArray(frame.organs) ? frame.organs : [])) {
+        if (!orn || !orn.kind || (orn.pub && !same(orn.pub, frame.body))) continue
+        kinds[String(orn.kind)] = 1
+        let organ = me.oai({ Organ: 1, kind: String(orn.kind) })
+        organ.c.up = me
+        if (orn.tracks) organ.sc.tracks = String(orn.tracks)
+        if (orn.tags) organ.sc.tags = String(orn.tags)
+    }
+    for (const old of me.o({ Organ: 1 })) { if (!kinds[String(old.sc.kind || '')]) me.drop(old) }
+    me.bump()
+    pier.bump()
+    let best = { records: +frame.records || 0, artists: +frame.artists || 0 }
+    for (const b of pier.o({ Body: 1 })) {
+        if (!b.sc.heard || now - +b.sc.heard > CREW_LIVE_S) continue
+        if (+b.sc.records > best.records) best = { records: +b.sc.records, artists: +b.sc.artists || 0 }
+    }
+    return best
+
+},
+// Swarm_crew_live — a friend's bodies heard lately (Swarm_crew_view_onto), each { row, pub, name, post, records, pocket, dest },
+//  newest first.  The read the radio's source pip and the Door ask: who of them is online, and which of those share.
+Swarm_crew_live(w, pier) {
+    if (!pier) return []
+    let CREW_LIVE_S = 180
+    let now = this.Swarm_now ? this.Swarm_now(w) : Math.floor(Date.now() / 1000)
+    let out = []
+    for (const b of pier.o({ Body: 1 })) {
+        if (!b.sc.heard || now - +b.sc.heard > CREW_LIVE_S) continue
+        let pocket = b.o({ Organ: 1, kind: 'pocket' })[0]
+        out.push({ row: b, pub: String(b.sc.pub || ''), name: String(b.sc.name || ''), post: String(b.sc.post || ''), heard: +b.sc.heard,
+            records: +b.sc.records || 0, pocket: pocket ? (+pocket.sc.tracks || 0) : 0, dest: b.o({ Organ: 1, kind: 'dest' }).length ? 1 : 0 })
+    }
+    out.sort((a, b) => b.heard - a.heard)
+    return out
 
 },
 // Swarm_ive_got_fact — one %IveGot,by,count fact, updated IN PLACE (oai finds by the by: key —
@@ -692,6 +765,14 @@ Swarm_share_present(from, w) {
 Swarm_share_present_of(me, from, w) {
     if (me && me.c.seat_lost && me.c.seat_lost[String(from)]) return false   // logged out of their one seat (GrantBorrowing)
     let p = me ? this.Swarm_peering(me)?.o({ Pier: 1, pub: String(from) })[0] : null
+    // A FRIEND'S OTHER BODY IS STILL THEM (2026-11-28, Crew_todo §A½.1's "one line each"): a mirror keyed by the SENDING body
+    //  (Repli_mirror_lib by-from) names their laptop's own prepub, or a second tab's seat <prepub>_N — neither is a Pier's pub, so
+    //   the gate shut and no page was ever wanted from them.  Resolve the seat to its soul, else the body to its home pier.
+    if (me && !p && from) {
+        let base = String(from).split('_')[0]
+        if (base !== String(from)) p = this.Swarm_peering(me)?.o({ Pier: 1, pub: base })[0] || null
+        if (!p && this.Swarm_pier_of_body) p = this.Swarm_pier_of_body(me, base)
+    }
     // A BORROWED SOURCE (GrantBorrowing): no friendship of my own with them, but a live %Borrowing — I only
     //  hear from them because I took the seat.  Presence still only subtracts: the relay's word, nothing more.
     //  Checked whether or not I hold a COPY of their friendship (a Cave carries the Captain's piers, but

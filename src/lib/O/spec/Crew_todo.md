@@ -245,6 +245,8 @@ The owner linked a real second device and pasted ten minutes of its console. Eve
         agent, code-read): `Swarm_share_granted` / `Swarm_share_present` look up `Pier,pub:<peer>` with a BODY
          prepub and no `Swarm_pier_of_body` fallback (the hear funnel has one) — one line each; do it with
           MusuPoolBytes.
+        **2026-11-28: `Swarm_share_present_of` got it** (body → `Swarm_pier_of_body`, seat `<prepub>_N` → soul).  `Swarm_share_granted`
+         (the SERVING side) is now `Swarm_slot_granted` over `Swarm_pier_seats` — soul + one loaned Cave, by GrantBorrowing design.
  2. **Moving the Captaincy** ("start as Captain on the box, then put the Captain on the phone and leave the
     box a Cave"). Captain = the ONE holder of the soul key, so this is a HANDOVER ceremony, not a role
      switch: (a) the box mints a link with the post CHOSEN (the Link's role drop-down — `Swarm_ferry_link`

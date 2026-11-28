@@ -143,6 +143,15 @@ Ordering. Tonight's seal/share-up race is the same disease in miniature: two wor
     Lies channel is the one carrying Books — runner_ask, become_book, the ledger — watch a sweep on it); (3) the editor only after
      re-copying `gen/N/{Peeroleum,Tribunal}.go` → `pinned_stable/` and reloading it; (4) make it the default, then stage 3 (delete the
       second dial).  ⚠ An armed tab and an unarmed one are both legal to the relay — the mixed fleet is safe by construction here.
+- **Step 1 under way 2026-11-28 (owner's page `eed831f1`, `&socklog&one_socket`).**  The wire is right: `Lies stands the carrier` → `Swarm joins as a
+   tenant (2 on it)` → re-dial at `?addr=eed831f1…`, music flowing (reach/listened/repli to `b8bc9a68`).  **Found: a ZOMBIE STATION after an
+    in-place remount** — a Vite hot update of 93 gen `.go` (another agent's work) rebuilt the House at 10:23:23; the old port closed
+     intentionally, but the OLD life's station kept sending (`reach`, `listened`, `reach_done`) — ~128 `ws SEND buffered (socket not open)`
+      in 2.5 min against 27 live sends.  Not one_socket's fault: unarmed, the zombie station keeps its OWN open socket and those frames reach
+       the relay for real.  Owed: the old life's Swarm timers stop with its House (House.stop → the station's intervals), then re-walk step 1.
+        **Guard landed 2026-11-28:** `Swarm_deliver`/`Swarm_sibling_send` refuse and `Stoker_look` stops when `this.stopped`.  A hot
+         reswap does not reach the zombie (it keeps the code it had), so it is verified only after the page's NEXT remount.
+        Also owed (cosmetic, reloads tabs): LiesLies `🔌 Lies channel up [player] addr=player → editor` — a role is not an address since 09-10.
 
 ### Not this
 - Not a relay protocol change. Not a Peeroleum change. Not the addressing model (roles vs identities

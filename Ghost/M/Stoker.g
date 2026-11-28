@@ -166,6 +166,7 @@ Stoker_soon(st, era, ms):
 //   DIG to the goal or a dry pass.  Churning looks again in ~1.5s; watching every 3s.
 async Stoker_look(st, era):
     if (st.c.era !== era) return
+    if (this.stopped) return   // the old life after an in-place remount: let its loop die (Swarm_deliver)
     let w = st.c.w
     let radio = w.o({ Radio: 1 })[0]
     let rs = radio ? radio.sc.Radio : 'off'

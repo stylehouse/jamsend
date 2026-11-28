@@ -102,6 +102,15 @@
     //   crate walk for a menu nobody has opened.  `H.version` already folds in every real change to a
     //    mirror, which is the only thing that can move a row.
     let sources = $derived.by(() => { void H?.version; try { return (H as any)?.Radio_sources?.(n?.c?.w, n) ?? [] } catch { return [] } })
+    // THE FRIEND NOW PLAYING, as a source row (Radio_sources): pool_only = every track they offer is a pool copy (owner 2026-11-28 —
+    //  "the source pip should say when it's only coming from their Pooling, and having a '?' button that explains").
+    let by_row = $derived.by(() => {
+        const b = String(n?.sc?.by || '')
+        return b ? sources.find((x: any) => !x.own && x.pub && (x.pub.startsWith(b) || b.startsWith(x.pub))) : null
+    })
+    let pool_why = $state(false)
+    // a friend's bodies online, worded small: "laptop ♪ · phone ◌" (♪ holds music, ◌ only a pool)
+    const body_line = (bs: any[]) => bs.map((b) => (b.name || b.post || String(b.pub).slice(0, 6)) + (b.records ? ' ♪' : b.pocket ? ' ◌' : '')).join(' · ')
     let aimed_by = $derived.by(() => { void H?.version; return (n?.sc?.aim ? String(n?.sc?.aim_by || '') : '') })
     // A BROKEN PUCK SAYS SO (owner 2026-10-04: "it's failing to get the right stuff... a broken bit of the source puck?").
     //  The chip read "⦿ Grav" while this body held nothing of Grav's (its seat had been lent away) and the dial played
@@ -367,8 +376,9 @@
                         {/if}
                         <button class="rf-menu-row" class:rf-menu-on={s.aimed && face.source !== 'pool' && !face.own} onclick={() => aim_to(s.pub)}
                             title={s.needs_captain ? 'borrowed through your Captain — your Captain needs to come online to reach them' : s.borrow ? 'borrowed through your Captain — choosing takes the one seat, logging out anyone else in your crew listening to them' : s.live ? 'online now' : 'not heard from lately — the dial will pass over them'}>
-                            <span class="rf-menu-dot" class:rf-menu-live={s.live}>●</span><span class="rf-menu-name">{s.name || s.pub.slice(0, 8)}</span><span class="rf-menu-n">{s.tracks}</span>
+                            <span class="rf-menu-dot" class:rf-menu-live={s.live}>●</span><span class="rf-menu-name">{s.name || s.pub.slice(0, 8)}{#if s.pool_only}<span class="rf-menu-pool"> · pool</span>{/if}</span><span class="rf-menu-n">{s.tracks}</span>
                         </button>
+                        {#if s.bodies?.length > 1}<div class="rf-menu-bodies" title="their devices online now — ♪ holds their music, ◌ only a pool">{body_line(s.bodies)}</div>{/if}
                     {/each}
                     <!-- ROAMING IS A CHOICE TOO, and it is the default the pin overrides — so it is a row,
                          not the absence of one.  Without it a listener who pinned Grink has no way back. -->
@@ -399,6 +409,10 @@
                         ? (aimed_by ? 'pinned to ' + aimed_by + ' — press to choose someone else' : 'the source — press to choose who you are listening to')
                         : 'the source — press to flip friends | SoundPool'}
                     >{aim_dry ? '⚠ ' : aimed_by ? '' : 'from '}{aimed_by || face.byName || 'a friend'}</button>
+                {#if by_row?.pool_only}
+                    <div class="rf-src-sub rf-poolonly">only their pool <button class="rf-q" onclick={() => (pool_why = !pool_why)} title="what does that mean?">?</button></div>
+                    {#if pool_why}<div class="rf-why">Copies they keep, not their own music — none of their sharing devices is online. A ♥ still counts: it lands in your pool now, and the original comes when one of theirs is back.</div>{/if}
+                {/if}
             {:else if face.solo}
                 <button class="rf-src rf-src-local" onclick={chip_press} title={chooser ? 'press to choose where to listen from' : 'the source — press to flip friends | SoundPool'}>♪ LOCAL · {soloWhy(face)}</button>
             {:else}
@@ -565,6 +579,12 @@
     .rf-menu-row:hover { background: rgba(127, 200, 232, 0.18); color: #d8f0ff; }
     .rf-menu-on { background: rgba(127, 200, 232, 0.26); color: #d8f0ff; }
     .rf-menu-name { flex: 1; }
+    .rf-menu-pool { opacity: .6; font-weight: 400; }
+    .rf-menu-bodies { font-size: .72em; opacity: .6; padding: 0 10px 4px 24px; text-align: left; }
+    .rf-poolonly { pointer-events: auto; }
+    .rf-q { pointer-events: auto; font: inherit; font-size: .95em; line-height: 1; padding: 0 5px; margin-left: 3px; border-radius: 50%;
+        border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; opacity: .85; }
+    .rf-why { pointer-events: auto; user-select: text; font-size: .74em; line-height: 1.35; max-width: 22em; margin: 3px auto 0; opacity: .85; }
     /* the dot is presence and nothing else — a dim dot is "not heard from lately", which is a real row
        worth showing (their tracks are still mirrored) rather than one worth hiding. */
     .rf-menu-dot { font-size: 0.7em; opacity: 0.28; line-height: 1; }

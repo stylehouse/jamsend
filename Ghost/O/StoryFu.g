@@ -1049,6 +1049,10 @@ async e_story_resnap(A: TheC, w: TheC):
 //  unknown refs are automatically neutralised rather than causing errors or
 //  polluting the diff.
 // see lematch
+// ⚠ THE OWNER APPROVES EVERY CHANGE HERE (owner 2026-11-28: "the matches embedded in Story … are deep, adding anything to them
+//  needs my approval").  These rules reach EVERY Book.  New snap noise goes in an EntropyProfile (a shared Waft under
+//   wormhole/Trope/<area>/<Name>Entropy, defining the pattern at the datatype level) which a Book names in its toc as
+//    `EntropyProfile,Wref:Trope/…` — or, if it is truly one Book's, an Entcase in that Book's own EntropyArrest.  spec/EntropyArrest.md.
 story_matching():
         return [
             {

@@ -204,6 +204,10 @@ Two storage decisions make this snap-safe and extensible:
 
 ### The global layer is code, not data
 
+> **⚠ Owner-approved only (2026-11-28).** The in-code `story_matching` rules (Ghost/O/StoryFu.g) reach every Book; adding to them
+>  needs the owner's say.  New noise is named at the DATATYPE level in an **EntropyProfile** (`wormhole/Trope/<area>/<Name>Entropy`,
+>   e.g. `Trope/Ra/AudibleEntropy`, `Trope/Lies/NormalEntropy`) and a Book opts in with `EntropyProfile,Wref:Trope/…` in its toc.
+
 The defaults are the in-code `story_matching` rules. A `means.spay` rides them exactly as it
  rides an Entcase — the same compile turns either into a matching rule. The default `self,round`
   rule carries `spay:{ re:'(?:round=)(\d+)', tol:'any' }` (a per-tick counter — graft

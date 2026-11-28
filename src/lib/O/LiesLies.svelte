@@ -713,7 +713,8 @@
             // Page Lifecycle warmth (freeze/resume) rides the SAME once-per-channel lifetime as the keepalive
             //  timer above — a frozen tab's setInterval pauses, so these browser events are the wake/sleep edges.
             ;(H as any).Lies_lifecycle_hook(w)
-            H.tlog(`🔌 Lies channel up [${chrole}] addr=${chrole} → ${peer}`)
+            // a role is not an address (2026-09-10): the channel dials bare and `become`s its role; a player has no peer of its own
+            H.tlog(`🔌 Lies channel up — become ${chrole}${chrole === 'player' ? '' : ` · talks to the ${peer}`}${(H as any).top_House?.()?.c?.one_socket ? ' · on the one socket' : ''}`)
         },
 
         // Lies_transport_up — put the transport ghosts on H so Lies_channel_up's

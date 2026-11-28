@@ -17,7 +17,7 @@ import { sas_transcript, sas_row } from "$lib/O/Funk/Emojiconfirm.ts"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_S_Swarm(): string { return 'be44cd1d343009b7~g1' },
+    Ghostmeta_Ghost_S_Swarm(): string { return '4bab81b9d64e1cff~g1' },
 
 // Swarm.g — the swarm spine: identity, contacts, and the Idzeug invite (spec: Swarm_spec.md).
 //  First of the S family (Ghost/S/, Waft:Ghost/Swarm/*) — the SOCIETY beside networking (N) and
@@ -1882,6 +1882,10 @@ Swarm_account_of(w, prepub) {
 //     .c.frame|the envelope (never snapped); the kind alone is the visible face.
 Swarm_deliver(w, ident, prepub, frame) {
     if (!prepub) return false
+    // A STOPPED HOUSE SENDS NOTHING (2026-11-28, eed on one_socket): an in-place remount (a Vite hot update) stops the old
+    //  House and closes its port, but the old life's timers (Stoker, heal trickles) kept delivering — ~128 frames buffered into
+    //   a dead socket in 2.5 min.  Unarmed, the old station's OWN socket stayed open and those frames went out for real.
+    if (this.stopped) return false
     // THE OFFLINE GATE (2026-09-11 — the ×6200 dropped frames on the staging relay).  Two identities
     //  last seen in August were still being sent pier_accept (the heal sweep) + ive_got (the boast)
     //   every beat: every sender here checks the CARRIER, and with a relay the carrier is always up —
@@ -6930,6 +6934,7 @@ async Swarm_family_heal(w, ident) {
 //    (roster pub match; charter signature), so a forged from buys nothing.
 Swarm_sibling_send(w, ident, baddr, frame) {
     if (!w || !ident || !baddr || !w.c.station_up) { return false }
+    if (this.stopped) { return false }   // a stopped House's leftover timers (see Swarm_deliver)
     let station = w.o({ Peering: 1 }).find((p) => p.sc.name === ident.sc.prepub)
     if (!station || !this.Peeroleum_carrier(station, w)) { return false }
     let route = this.Swarm_station_pier(w, ident, String(baddr))

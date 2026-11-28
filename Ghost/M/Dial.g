@@ -50,10 +50,14 @@ Radio_sources(w, radio):
         let shelf = home.o({ stock: 1, pub: pub })[0]   // probe-first: a poll must not vivify a shelf
         if (!shelf) { continue }
         let n = 0
-        for (const rec of this.Ra_recs(shelf)) { if (this.Radio_playable(rec)) { n = n + 1 } }
+        let pooled = 0
+        for (const rec of this.Ra_recs(shelf)) { if (this.Radio_playable(rec)) { n = n + 1; if (this.Ra_rec_pooled && this.Ra_rec_pooled(rec)) { pooled = pooled + 1 } } }
         if (!n) { continue }
         let live = w.c.ra_source_live ? (w.c.ra_source_live(pub) ? 1 : 0) : 1
         let row = { pub: pub, name: this.Radio_friendly(w, pub), tracks: n, live: live }
+        // ONLY THEIR POOL (owner 2026-11-28): every playable track they offer is a pool copy — no original of theirs is online
+        //  (a phone with no folder).  The face says so, with a "?" that explains what a ♥ does then.
+        if (pooled === n) { row.pool_only = 1 }
         if (aim && (pub.startsWith(aim) || aim.startsWith(pub))) { row.aimed = 1 }
         out.push(row)
     }
@@ -62,6 +66,18 @@ Radio_sources(w, radio):
     let cself = this.Swarm_live_self ? this.Swarm_live_self() : null
     let crewpubs = (cself && this.Swarm_crew_view) ? this.Swarm_crew_view(cself).filter((r) => !r.mine).map((r) => String(r.prepub)) : []
     for (const row of out) { if (crewpubs.some((c) => c && (row.pub.startsWith(c) || c.startsWith(row.pub)))) { row.crew = 1 } }
+    // A FRIEND'S BODIES ONLINE (owner 2026-11-28, the crew view on their boast — Swarm_crew_live): each row lists who of theirs is
+    //  up and which of those hold music, so the face can show "laptop · phone" under a friend.  Read-only for now: choosing one
+    //   body needs per-body routing (App_todo §0 (d)), so the list informs, it does not aim.
+    let fpeering = (cself && this.Swarm_peering) ? this.Swarm_peering(cself) : null
+    if (fpeering && this.Swarm_crew_live) {
+        for (const row of out) {
+            if (row.crew) { continue }
+            let fpier = fpeering.o({ Pier: 1 }).find((p) => p.sc.pub && (String(p.sc.pub).startsWith(row.pub) || row.pub.startsWith(String(p.sc.pub))))
+            let bodies = fpier ? this.Swarm_crew_live(null, fpier) : []
+            if (bodies.length) { row.bodies = bodies.map((b) => ({ pub: b.pub, name: b.name, post: b.post, records: b.records, pocket: b.pocket })) }
+        }
+    }
     out.sort((a, b) => ((b.crew || 0) - (a.crew || 0)) || (b.live - a.live) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)))
     // BORROWABLE FRIENDS (GrantBorrowing): a Cave lists its Captain's friends too — reachable by presenting a
     //  loan when chosen.  One with a live loan reads as a normal (empty-until-seated) row; one without says

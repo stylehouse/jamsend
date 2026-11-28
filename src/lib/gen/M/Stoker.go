@@ -10,7 +10,7 @@ import { APP_DATA_DIR } from "$lib/app_data_dir"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Stoker(): string { return '76936d00da9bb663~g1' },
+    Ghostmeta_Ghost_M_Stoker(): string { return 'e0b51d39deac0180~g1' },
 
 // Stoker.g — PROVISIONING, on any host that plays music: the %Stoker face watches the shelf and digs when fresh runs
 //  low (the tour), resting when no friend has been heard; and the listeners' cursor (%Mag:Listening, on where w.c.listening
@@ -185,6 +185,7 @@ Stoker_soon(st, era, ms) {
 //   DIG to the goal or a dry pass.  Churning looks again in ~1.5s; watching every 3s.
 async Stoker_look(st, era) {
     if (st.c.era !== era) return
+    if (this.stopped) return   // the old life after an in-place remount: let its loop die (Swarm_deliver)
     let w = st.c.w
     let radio = w.o({ Radio: 1 })[0]
     let rs = radio ? radio.sc.Radio : 'off'

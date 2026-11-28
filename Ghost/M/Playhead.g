@@ -915,7 +915,21 @@ Radio_friendly(w, pub):
     let pier = (ident && M.Swarm_peers)
         ? M.Swarm_peers(ident, { live: 'all' }).find(p => String(p.sc.pub) === String(pub))
         : ((ident && M.Swarm_peering) ? M.Swarm_peering(ident)?.o({ Pier: 1, pub: String(pub) })[0] : null)
-    return pier?.sc?.friendly ? String(pier.sc.friendly) : String(pub).slice(0, 8)
+    if (pier?.sc?.friendly) { return String(pier.sc.friendly) }
+    // A FRIEND'S OTHER BODY (2026-11-28): their second tab's seat <prepub>_N is still them; their laptop speaking as its own body
+    //  key is "<friend> · <that device>" — the source menu then reads as one friend's devices, not a stray hex row.
+    if (ident && M.Swarm_peering && pub) {
+        let base = String(pub).split('_')[0]
+        let home = M.Swarm_peering(ident)?.o({ Pier: 1, pub: base })[0]
+        if (home?.sc?.friendly) { return String(home.sc.friendly) }
+        let bhome = M.Swarm_pier_of_body ? M.Swarm_pier_of_body(ident, base) : null
+        if (bhome?.sc?.friendly) {
+            let b = bhome.o({ Body: 1 }).find((x) => String(x.sc.pub || '').startsWith(base))
+            let dev = b ? String(b.sc.name || b.sc.post || '') : ''
+            return String(bhome.sc.friendly) + ' · ' + (dev || base.slice(0, 6))
+        }
+    }
+    return String(pub).slice(0, 8)
 
 // Radio_heard — THE DEDUP SET THE DIAL SKIPS BY, {id:1}, read off the durable %Mag:heard (Heard.g).
 //  It replaced `radio.c.heard` + Radio_heard_cap/Radio_heard_add (2026-09-04): a 100-cap runtime bag
