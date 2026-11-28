@@ -4143,7 +4143,7 @@ await M.eatfunc({
             return steps.map(s => {
                 const n = Number(s.sc.Step)
                 return {
-                    n, ok: s.sc.ok ? 1 : 0, caveat: s.sc.caveat ? 1 : 0, timeout: s.sc.timeout ? 1 : 0, dige: s.sc.dige,
+                    n, ok: s.sc.ok ? 1 : 0, caveat: s.sc.caveat ? 1 : 0, timeout: typeof s.sc.timeout === 'string' ? s.sc.timeout : s.sc.timeout ? 1 : 0, dige: s.sc.dige,
                     untried: s.sc.untried ? 1 : 0, error: s.sc.error ?? null,
                     got_snap: s.sc.got_snap ?? null, exp_snap: s.sc.exp_snap ?? exps[n] ?? null,
                     trace: Array.isArray(s.sc.Run_trace) ? s.sc.Run_trace : null,
@@ -4206,7 +4206,7 @@ await M.eatfunc({
                     for (const s of live) {
                         const n = Number(s.sc.Step)
                         pins[n] = {
-                            n, ok: s.sc.ok ? 1 : 0, caveat: s.sc.caveat ? 1 : 0, timeout: s.sc.timeout ? 1 : 0, dige: s.sc.dige,
+                            n, ok: s.sc.ok ? 1 : 0, caveat: s.sc.caveat ? 1 : 0, timeout: typeof s.sc.timeout === 'string' ? s.sc.timeout : s.sc.timeout ? 1 : 0, dige: s.sc.dige,
                             untried: s.sc.untried ? 1 : 0, error: s.sc.error ?? null,
                             got_snap: s.sc.got_snap ?? null, exp_snap: s.sc.exp_snap ?? exps[n] ?? null,
                             trace: Array.isArray(s.sc.Run_trace) ? s.sc.Run_trace : null,

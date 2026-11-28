@@ -356,3 +356,75 @@ describe('strip_tiles — the cell IS the card', () => {
         expect(b.starts).toEqual(a.starts)
     })
 })
+
+import { kinds_census, kinds_declared, kinds_fold, facts_new, kinds_seen, kinds_unseen, kinds_undeclared, value_type, as_said, world_for } from '../src/lib/L/land_kinds'
+// a plain stand-in for a C: sc + o({}) over its children
+const row = (sc: Record<string, any>, kids: any[] = []) => ({ sc, o: () => kids })
+const garden = (rows: any[]) => row({ w: 'Garden' }, rows)
+
+describe('land_kinds — the observer', () => {
+    it('says what a value is in a word', () => {
+        expect([value_type('3'), value_type(4), value_type('rose'), value_type('rose 1'), value_type(1), value_type('')])
+            .toEqual(['num', 'num', 'word', 'text', 'flag', 'empty'])
+    })
+    it('one look: counts each kind, where it stood, what it carried — machinery left out', () => {
+        const now = kinds_census(garden([
+            row({ Clock: 1, beat: '3', dontSnap: 1 }),
+            row({ Flower: 'rose 1', age: '4' }, [row({ Petal: '1' }), row({ Petal: '2' })]),
+            row({ Seed: 'lily 2', age: '0' }),
+            row({ TheASeem: 'rows' }),
+        ]))
+        expect([...now.keys()]).toEqual(['Clock', 'Flower', 'Petal', 'Seed'])
+        const p = now.get('Petal')!
+        expect([p.n, p.top, [...p.within], [...p.as]]).toEqual([2, false, ['Flower'], ['num']])
+        expect(now.get('Flower')!.keys.get('age')).toEqual({ as: new Set(['num']), eg: '4' })
+        expect(now.get('Clock')!.keys.get('dontSnap')!.as).toEqual(new Set(['flag']))
+    })
+    it('the code speaks of what it makes and asks after', () => {
+        const d = kinds_declared([
+            { mint: 1, mainkey: 'Seed', via: 'Garden_grow' },
+            { mint: 1, mainkey: 'Seed', via: 'Garden_bloom' },
+            { probe: 1, mainkey: 'Paused', via: 'Garden' },
+            { mint: 1, mainkey: 'TheAWas', via: 'x' },
+            { call: 1, method: 'y', via: 'Garden' },
+        ])
+        expect([...d.keys()]).toEqual(['Seed', 'Paused'])
+        expect([...d.get('Seed')!.made]).toEqual(['Garden_grow', 'Garden_bloom'])
+    })
+    it('folds look by look — facts only grow, only the count now moves, each new fact said once', () => {
+        const f = facts_new()
+        const decl = kinds_declared([{ mint: 1, mainkey: 'Seed', via: 'Garden_grow' }, { probe: 1, mainkey: 'Paused', via: 'Garden' }])
+        expect(kinds_fold(f, kinds_census(garden([row({ Seed: 'rose 1', age: '0' })])), decl))
+            .toEqual(['the code speaks of Seed', 'the code speaks of Paused', 'Seed seen'])
+        // the seed became a sprout (a kind no line spells), and the sprout a flower with a petal
+        expect(kinds_fold(f, kinds_census(garden([row({ Sprout: 'rose 1', age: '0' })])), decl)).toEqual(['Sprout seen'])
+        expect(kinds_fold(f, kinds_census(garden([row({ Flower: 'rose 1', age: '0' }, [row({ Petal: '1' })])])), decl))
+            .toEqual(['Flower seen', 'Petal seen', 'Petal found inside Flower'])
+        expect(kinds_fold(f, kinds_census(garden([row({ Flower: 'rose 1', age: '1', wilting: 1 }, [row({ Petal: '1' }), row({ Petal: '2' })])])), decl))
+            .toEqual(['Flower carries wilting'])
+        const seed = f.kinds.get('Seed')!
+        expect([seed.n, seed.most, seed.since, seed.top]).toEqual([0, 1, 1, true])
+        expect([f.kinds.get('Petal')!.n, f.kinds.get('Petal')!.most, [...f.kinds.get('Petal')!.within]]).toEqual([2, 2, ['Flower']])
+        expect(kinds_seen(f)).toEqual(['Seed', 'Sprout', 'Flower', 'Petal'])
+        expect(kinds_unseen(f)).toEqual(['Paused'])
+        expect(kinds_undeclared(f)).toEqual(['Sprout', 'Flower', 'Petal'])
+        // the same look again learns nothing
+        expect(kinds_fold(f, kinds_census(garden([row({ Flower: 'rose 1', age: '1', wilting: 1 }, [row({ Petal: '1' }), row({ Petal: '2' })])])), decl)).toEqual([])
+    })
+    it('says a set of types as one word', () => {
+        expect(as_said(new Set(['word', 'num']))).toBe('num|word')
+        expect(as_said(new Set(['empty', 'num']))).toBe('num')
+        expect(as_said(new Set(['empty']))).toBe('empty')
+    })
+    it('maps a doc to the world it keeps — by what it makes, the basename only to break a tie', () => {
+        const worlds = [
+            { name: 'Land', kinds: ['Pane', 'Step', 'Census'] },
+            { name: 'Atlas', kinds: ['Doc'] },
+            { name: 'Ants', kinds: ['Ant', 'Scent'] },
+        ]
+        expect(world_for(['Pane', 'Step', 'Back'], worlds, 'LandPage')).toBe('Land')
+        expect(world_for([], worlds, 'Ants')).toBe('Ants')
+        expect(world_for(['Ant'], worlds, 'Ants')).toBe('Ants')
+        expect(world_for([], worlds, 'Nowhere')).toBe(null)
+    })
+})

@@ -121,7 +121,8 @@ export function reflect(shape: Shape, face: Facing, box: { x1: number, y1: numbe
 //  relations about how it can appear in there? ...all those set-theory-structure facts... and another group of datatypes that never appeared
 //   anywhere yet... some observer of the game must reduce that information as it plays out").  Kept for the run, per world: every kind
 //    ever shown (as a body, or inside one), the kinds ever a body, and for each kind the kinds it has turned up INSIDE.  Facts only grow.
-//     Screen-side for now (like the racks); the aim is a ghost that reduces these as particles (`%Kind,within:Office`) beside the census.
+//     Fed since 2026-11-28 by the ghost (LandPage.g THE OBSERVER, whose rows `%Kind`/`%Within` are the truth); a data pane still feeds it
+//      itself only where no observer watches its world.
 export type Seen = { shown: Set<string>, top: Set<string>, within: Map<string, Set<string>>, n: number }
 const seens = new Map<string, Seen>()
 export function patch_saw(world: string, top: string[], inside: [string, string][]) {

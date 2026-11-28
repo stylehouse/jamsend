@@ -1,8 +1,8 @@
 Credulation,of_Book:HohoTtlilt
-  run=0,at=1793699130.261,ok,ok_pct,mode:check
-    TheACode:Ground/Core,dige:45bcad169c771a95
-    TheACode:Ground/Story,dige:4e68d17d2644adca
-    uses:Ghost_A_Theory,dige:804ebab235555f08~g1
-    uses:Ghost_A_Stuffica,dige:1f0ec09474696daa~g1
-    uses:Ghost_A_Ground,dige:315f819fcbdd91d3~g1
-    uses:Ghost_O_Supervisor,dige:4efe70cdd7ae19ac~g1
+  run=0,at=1795865134.727,ok,ok_pct,mode:check
+    TheACode:Ground/Core,dige:096b6f646d4e5023
+    TheACode:Ground/Story,dige:bc4aa051895d3d3b
+    uses:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
+    uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
+    uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
+    uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1

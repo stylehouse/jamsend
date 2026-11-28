@@ -8,6 +8,8 @@ import { ground_include, ground_closure, ground_loads } from "$lib/A/ground"
 import { land_map } from "$lib/L/land_map"
 import { land_see } from "$lib/L/land_see"
 import { calls_graph, calls_touches } from "$lib/L/land_calls"
+import { patch_saw } from "$lib/L/cytoss_patch"
+import { kinds_census, kinds_declared, kinds_fold, facts_new, kinds_seen, kinds_unseen, kinds_undeclared, as_said, world_for } from "$lib/L/land_kinds"
 import DOCINDEX from "$lib/O/spec/DocIndex.md?raw"
 // the hand-kept map, shipped with the code for a folderless page (a page with a folder reads the wormhole — fresher: vite's
 //  watcher ignores wormhole/, so this copy can lag until the server restarts, as Ground's shipped tocs do)
@@ -28,13 +30,16 @@ const LAND_PLAY_MS = 100          // a played creation's heart — fine enough t
 //  on the runner, written nowhere; the Gardener commissions it) — never accept|reload|declare|poke
 const LAND_ASK_OPS = ['ping', 'state', 'steps', 'run', 'snap', 'minisnap', 'console', 'rungos', 'tapes', 'sees', 'catch']
 const LAND_ASK_MS = 20000
+const LAND_KINDS_MS = 1000        // how often the observer looks at a world a pane shows
+const LAND_KINDS_LEARNT = 16      // the newest facts kept as %Learnt sentences
+const PLAY_DIR_LAND = 'Ghost/Play'
 
     let { H } = $props()
 
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_L_LandPage(): string { return 'd0c0c9053fb4ebdc~g1' },
+    Ghostmeta_Ghost_L_LandPage(): string { return '6811122b602db3c8~g1' },
 
 // LandPage.g — the land as a page: /Desk?I=<who>&G=Land, the code landscape (spec/Wordland_todo.md §0).  Waft:Everything's land
 //  What wears `main:Land,role:hacker`, so the derived Ground/Land carries Main:Land and Role:hacker, Auto stands A:Land/w:Land on
@@ -79,6 +84,7 @@ Land(A, w) {
             .catch((er) => console.log(`🗺 Land could not stand its Ground — ${String(er?.message ?? er)}`))
     }
     this.Land_journey_code(w)
+    this.Land_kinds_watch(w)
     if (this.Land_tell(w)) w.c.ui?.commit?.()
     this.Land_session_keep(w)
     // the censuses move on their own passes and tell nobody, so the page looks again in a while
@@ -137,6 +143,8 @@ Land_session_of(w) {
             out.push(':pane world ' + p.sc.world)
         } else if (p.sc.data) {
             out.push(':pane data ' + p.sc.data)
+        } else if (p.sc.tour) {
+            out.push(':pane tour ' + p.sc.tour)
         } else if (p.sc.find != null) {
             out.push(':pane find ' + p.sc.find + (p.sc.in ? ' --in=' + p.sc.in : ''))
             if (p.sc.all) out.push(':pane widen')
@@ -171,6 +179,8 @@ async Land_session_resume(w) {
     let verbs = top.stashed?.land?.verbs
     // the journey comes back first, as rows, so the replay below is not a second copy of it — and the resume itself is a step
     if (!w.o({ Step: 1 }).length) this.Land_journey_restore(w, top.stashed?.land?.journey)
+    // what the observers had learnt, before any pane makes them look again
+    this.Land_kinds_thaw(w)
     if (Array.isArray(verbs) && verbs.length) this.Land_journey_mint(w, { verb: '(resumed)', resumed: '' + verbs.length })
     if (Array.isArray(verbs) && verbs.length && !w.o({ Pane: 1 }).length) {
         let st = w.o({ Starting: 1 })[0]
@@ -474,7 +484,7 @@ async Land_verb(w, line) {
 verbs_Land() {
     let H = this
     return [
-        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play|pause|step|find|widen|calls|world|data|kind <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
+        { name: 'pane', where: 'terminal', writes: 0, args: 'open|close|align|arrange|code|fold|weave|erupt|aim|ghosts|area|see|play|pause|step|find|widen|calls|world|data|tour|kind <path[:line]|method …|n|all|row|column|grid|n [method|line]|Book|off> [--at=method] [--reuse] [--code] [--off]',
           desc: 'panes — docs side by side as members (their objects) or CodeMirror (code n) · wires between them · weave <Book> colours the wires by its Exercise · see n|all — what each line does, and what a .g line becomes · play <Name> — a creation under Ghost/Play, living while you look at it',
           read: (w, a) => H.Land_pane_read(a),
           land: (w, a, got) => H.Land_pane_land(a, got) },
@@ -484,6 +494,9 @@ verbs_Land() {
         { name: 'journey', where: 'terminal', writes: 0, args: 'safe|note|back|clear [k|text…]',
           desc: 'the journey — every verb you applied, in order, kept across reloads · safe marks where you are as sane to come back to · note <text> writes on the latest step · back [k] closes the panes and replays the safe step k (the latest safe if no k) · clear forgets the steps that are not safe',
           run: (w, a) => H.Land_journey(a) },
+        { name: 'kinds', where: 'terminal', writes: 0, args: '[Name]',
+          desc: 'the observer — every kind a world has shown (how many, the most, what it carries, what it turns up inside), what its code speaks of and never showed, and what it showed that no line spells',
+          run: (w, a) => H.Land_kinds(a) },
         { name: 'slice', where: 'terminal', writes: 0, args: 'cut|merge|split|go <k> [act]',
           desc: 'the slices of looking — cut one now · merge k into the one before · split k before its act i · go back to k (acting there branches)',
           run: (w, a) => H.Land_slice(a) },
@@ -875,6 +888,21 @@ Land_pane_land(a, got) {
             dp = w.i({ Pane: '' + (n + 1), doc: '(data)', data: name })
         }
         said = { data: name, pane: dp.sc.Pane, try: 'watch them sprout and vanish — tap one to read its row; ≈ cycles the trail' }
+    } else if (verb === 'tour') {
+        // THE TOUR OF THE DATATYPES (HackTe_todo §0 0b direction 2): the observer's rows on a world, as cards (L/LandKinds.svelte) — what it
+        //  has shown of itself, what the code speaks of and it never showed, what it showed that no line spells.  `tour [Name]` — the creation
+        //   playing, if no Name.  The pane being open is what makes the observer look (Land_kinds_watch).  One tour pane per world
+        let name = String(a.args && a.args[1] ? a.args[1] : a.name ?? '').trim()
+        if (!name) name = String(w.o({ Pane: 1 }).map((x) => x.o({ Play: 1 })[0]).find((x) => x)?.sc.Play ?? '')
+        if (!name) return { error: 'the kinds of what? — :pane play Post first, or :pane tour Post' }
+        if (!this.top_House().o({ A: name })[0]?.o({ w: name })[0]) return { error: 'no ' + name + ' world stands — :pane play ' + name }
+        let tp = w.o({ Pane: 1 }).find((x) => x.sc.tour === name)
+        if (!tp) {
+            let n = 0
+            for (const x of w.o({ Pane: 1 })) n = Math.max(n, Number(x.sc.Pane) || 0)
+            tp = w.i({ Pane: '' + (n + 1), doc: '(tour)', tour: name })
+        }
+        said = { tour: name, pane: tp.sc.Pane, try: 'tap a kind to light its lines in the code — ✚ and ? open the method that makes or asks after it' }
     } else if (verb === 'kind') {
         // MATTER → CODE: `kind <Kind>` lights, in every pane showing a played creation, the lines that name that kind of particle — a
         //  %Kind row on the pane, toggled (lit anywhere → unlit everywhere); `kind off` clears them all.  The face reads the rows
@@ -1137,7 +1165,8 @@ Land_calls_sense(cp) {
 },
 // the world a doc keeps, counted by kind (the first key of each row is what it IS): `Ant=12 Scent=3` — a creation's w:<Name> on this tab
 Land_calls_matter(doc) {
-    let name = String(doc).split('/').pop().replace(/\.\w+$/, '')
+    // the world the doc keeps, by what its code makes (Land_world_for — LandPage.g keeps w:Land); the basename when the code says nothing
+    let name = this.Land_world_for(doc) || String(doc).split('/').pop().replace(/\.\w+$/, '')
     let cw = this.top_House().o({ A: name })[0]?.o({ w: name })[0]
     if (!cw) return ''
     let by = new Map()
@@ -1657,6 +1686,225 @@ Land_reach(method, own) {
     return { method: method, doc: own || def_doc.get(method) || '', callers: shape(callers), callees: shape(out_by) }
 
 },
+//#region THE OBSERVER — what a world has shown of itself, kept as rows (HackTe_todo §0 0b direction 1; src/lib/L/land_kinds.ts)
+// The owner, 2026-11-26: "some observer of the game must reduce that information as it plays out".  A compartment per world watched —
+//  A:Kinds_<World> / w:Kinds — whose rows ARE what has been learnt, so it outlives the screen (and the tab, once stashed) and a Book can
+//   swear to it.  Facts only grow; only each kind's count now moves.
+//
+//      w:Kinds
+//        %Of:<World>,looks=N                      the world watched, and how many times it was looked at
+//        %Kind:<K>,n,most,since,top?,as,eg        a kind: how many now, the most at once, the look it was first seen on (absent: never
+//          %Key:<k>,as,eg                          seen), whether it stood on its own, what its value is (num|word|text|flag), an example
+//          %Within:<Holder>                       a kind it turned up inside
+//          %Made:<method>  %Asked:<method>        what the code says makes it | asks after it (Atlas's %Map — declared, not measured)
+//          %Learnt:<sentence>,look=N              (under %Of) the newest facts, as sentences (the last LAND_KINDS_LEARNT)
+//
+//  The reductions are land_kinds.ts (pure, gate scripts/LandSee.spec.ts); these methods only read the world and write the rows.  The
+//   facts are cached on kw.c and rebuilt from the rows when the cache is gone (a reload, a thaw) — the rows are the truth.  They are kept
+//    in the House's stash when they learn something and thawed on resume (Land_kinds_keep / Land_kinds_thaw), so a reload loses nothing.
+
+// stand the observer of world `of` in holder (an A): find-or-create, its %Of said once
+Kinds_stand(holder, of) {
+    let kw = holder.oai({ A: 'Kinds_' + of }).oai({ w: 'Kinds' })
+    if (!kw.o({ Of: 1 })[0]) kw.i({ Of: String(of), looks: '0' })
+    return kw
+
+},
+// the facts as the rows say them (the cache, else rebuilt)
+Kinds_facts(kw) {
+    if (kw.c.facts) return kw.c.facts
+    let f = facts_new()
+    f.looks = Number(kw.o({ Of: 1 })[0]?.sc.looks || 0)
+    let set = (s) => new Set(String(s || '').split('|').filter((x) => x))
+    for (const r of kw.o({ Kind: 1 })) {
+        let keys = new Map()
+        for (const k of r.o({ Key: 1 })) keys.set(String(k.sc.Key), { as: set(k.sc.as), eg: String(k.sc.eg ?? '') })
+        f.kinds.set(String(r.sc.Kind), {
+            n: Number(r.sc.n || 0), most: Number(r.sc.most || 0), since: Number(r.sc.since || 0), top: !!r.sc.top,
+            as: set(r.sc.as), eg: String(r.sc.eg ?? ''), keys: keys,
+            within: new Set(r.o({ Within: 1 }).map((x) => String(x.sc.Within))),
+            made: new Set(r.o({ Made: 1 }).map((x) => String(x.sc.Made))),
+            asked: new Set(r.o({ Asked: 1 }).map((x) => String(x.sc.Asked))),
+        })
+    }
+    kw.c.facts = f
+    return f
+
+},
+// ONE LOOK: read the world, fold it in, write what moved.  `declared` (kinds_declared off a %Map) is optional — the code's word, when known.
+//  Returns the sentences learnt
+Kinds_look(kw, world, declared) {
+    let f = this.Kinds_facts(kw)
+    let learnt = kinds_fold(f, kinds_census(world), declared)
+    this.Kinds_write(kw, f, learnt)
+    // and the screen hears it: the calls pane racks its kinds and draws "found inside" off these facts (cytoss_patch patch_saw) — the
+    //  data's own nesting, not what a data pane happened to draw
+    let of = String(kw.o({ Of: 1 })[0]?.sc.Of || '')
+    if (of && learnt.length) {
+        let top = []
+        let inside = []
+        for (const [k, K] of f.kinds) {
+            if (!K.since) continue
+            if (K.top) top.push(k)
+            for (const h of K.within) inside.push([k, h])
+        }
+        patch_saw(of, top, inside)
+    }
+    return learnt
+
+},
+// the facts said as rows — a row only rewritten where it moved (an unchanged look commits nothing but the look count)
+Kinds_write(kw, f, learnt) {
+    let of = kw.o({ Of: 1 })[0]
+    of.sc.looks = '' + f.looks
+    let put = (row, k, v) => {
+        if (v === '' || v == null) {
+            if (row.sc[k] != null) delete row.sc[k]
+        } else if (String(row.sc[k] ?? '') !== String(v)) {
+            row.sc[k] = String(v)
+        }
+    }
+    for (const [name, k] of f.kinds) {
+        let r = kw.o({ Kind: name })[0]
+        if (!r) r = kw.i({ Kind: name })
+        put(r, 'n', k.since ? k.n : '')
+        put(r, 'most', k.since ? k.most : '')
+        put(r, 'since', k.since || '')
+        if (k.top && !r.sc.top) r.sc.top = 1
+        put(r, 'as', as_said(k.as))
+        put(r, 'eg', k.eg)
+        for (const [key, kk] of k.keys) {
+            let kr = r.o({ Key: key })[0]
+            if (!kr) kr = r.i({ Key: key })
+            put(kr, 'as', as_said(kk.as))
+            put(kr, 'eg', kk.eg)
+        }
+        for (const h of k.within) r.oai({ Within: h })
+        for (const m of k.made) r.oai({ Made: m })
+        for (const m of k.asked) r.oai({ Asked: m })
+    }
+    // the sentences hang under %Of, so the kinds read as one block above them
+    if (learnt.length) {
+        for (const s of learnt) of.i({ Learnt: s, look: '' + f.looks })
+        let all = of.o({ Learnt: 1 })
+        for (const x of all.slice(0, Math.max(0, all.length - LAND_KINDS_LEARNT))) of.drop(x)
+    }
+    return kw
+
+},
+// what the code of `doc` says it makes and asks after — off Atlas's %Map for it, when Atlas has mapped it (else undefined: unknown, not none)
+Kinds_declared_of(doc) {
+    let map = this.top_House().o({ A: 'Atlas' })[0]?.o({ w: 'Atlas' })[0]?.o({ Doc: String(doc) })[0]?.o({ Map: 1 })[0]
+    if (!map) return undefined
+    return kinds_declared(map.o({}).map((r) => r.sc))
+
+},
+// THE DOC → WORLD MAP: the world on this tab that `doc`'s code keeps — the one holding most of the kinds it makes (land_kinds world_for);
+//  the basename when the code says nothing (Ghost/Play/Ants.g → Ants; Ghost/L/LandPage.g → Land, not LandPage)
+Land_world_for(doc) {
+    let top = this.top_House()
+    let base = String(doc).split('/').pop().replace(/\.\w+$/, '')
+    let worlds = []
+    for (const A of top.o({ A: 1 })) {
+        let name = String(A.sc.A)
+        let gw = A.o({ w: name })[0]
+        if (!gw) continue
+        worlds.push({ name: name, kinds: new Set(gw.o({}).map((r) => Object.keys(r.sc)[0])) })
+    }
+    let made = []
+    for (const [k, d] of this.Kinds_declared_of(doc) || []) if (d.made.size) made.push(k)
+    return world_for(made, worlds, base)
+
+},
+// THE WATCH, each Land think: every world a pane shows (a data pane, a world pane, a creation playing) is looked at — at most once a
+//  LAND_KINDS_MS — by its observer on A:Land.  The doc the world comes from gives the code's word (a creation is Ghost/Play/<Name>.g)
+Land_kinds_watch(w) {
+    let top = this.top_House()
+    let LA = top.o({ A: 'Land' })[0]
+    if (!LA) return
+    let names = new Set()
+    for (const p of w.o({ Pane: 1 })) {
+        if (p.sc.data) names.add(String(p.sc.data))
+        if (p.sc.world) names.add(String(p.sc.world))
+        if (p.sc.tour) names.add(String(p.sc.tour))
+        let play = p.o({ Play: 1 })[0]
+        if (play) names.add(String(play.sc.Play))
+    }
+    let now = performance.now()
+    let at = w.c.kinds_at || (w.c.kinds_at = new Map())
+    for (const name of names) {
+        if (now - (at.get(name) || 0) < LAND_KINDS_MS) continue
+        let gw = top.o({ A: name })[0]?.o({ w: name })[0]
+        if (!gw) continue
+        at.set(name, now)
+        let kw = this.Kinds_stand(LA, name)
+        let decl = this.Kinds_declared_of(PLAY_DIR_LAND + '/' + name + '.g')
+        let learnt = this.Kinds_look(kw, gw, decl)
+        if (learnt.length) {
+            kw.bump_version?.()
+            this.Land_kinds_keep(LA.o({ A: 'Kinds_' + name })[0], name)
+        }
+    }
+
+},
+// KEPT ACROSS A RELOAD: an observer that learnt something is said as text (Theory.g TheA_persist — its rows, never its .c) into the House's
+//  stash (top.stashed.land_kinds, Dexie), and thawed back onto A:Land when the page resumes (Land_kinds_thaw).  Fire and forget: the
+//   persist is async and this runs inside the think; the newest text wins
+async Land_kinds_keep(KA, name) {
+    let top = this.top_House()
+    if (!KA || !top.stashed || !this.TheA_persist) return
+    let text = await this.TheA_persist(KA)
+    if (!text) return
+    top.stashed.land_kinds = { ...(top.stashed.land_kinds || {}), [name]: text }
+
+},
+// the kept observers, stood again (once, on resume) — a world's facts come back before anything is looked at, and the next look carries on
+Land_kinds_thaw(w) {
+    let top = this.top_House()
+    let LA = top.o({ A: 'Land' })[0]
+    let kept = top.stashed?.land_kinds
+    if (!LA || !kept || !this.TheA_thaw) return 0
+    let n = 0
+    for (const [name, text] of Object.entries(kept)) {
+        if (LA.o({ A: 'Kinds_' + name })[0]) continue
+        if (this.TheA_thaw(LA, String(text))) n++
+    }
+    if (n) console.log('🗺 Land thawed ' + n + ' observer(s): ' + Object.keys(kept).join(' '))
+    return n
+
+},
+// :kinds [Name] — the observer's answer: what the world has shown, what the code speaks of and never showed, what it showed that no line
+//  spells.  Looks once first, so it answers about NOW even with no pane open on the world
+Land_kinds(a) {
+    let top = this.top_House()
+    let name = String(a.verb || a.name || '').trim()
+    let LA = top.o({ A: 'Land' })[0]
+    if (!name) {
+        let have = LA ? LA.o({ A: 1 }).map((x) => String(x.sc.A)).filter((x) => x.indexOf('Kinds_') === 0).map((x) => x.slice(6)) : []
+        return { watched: have, try: ':kinds Post — what the Post world has shown of itself' }
+    }
+    let gw = top.o({ A: name })[0]?.o({ w: name })[0]
+    if (!gw) return { error: 'no ' + name + ' world stands — :pane play ' + name }
+    if (!LA) return { error: 'no A:Land on this page' }
+    let kw = this.Kinds_stand(LA, name)
+    this.Kinds_look(kw, gw, this.Kinds_declared_of(PLAY_DIR_LAND + '/' + name + '.g'))
+    let f = this.Kinds_facts(kw)
+    let say = (k, K) => {
+        let keys = [...K.keys.entries()].map(([key, kk]) => key + ':' + as_said(kk.as)).join(' ')
+        return K.since
+            ? `${k} ×${K.n} (most ${K.most})${K.within.size ? (K.top ? ' — also inside ' : ' — only inside ') + [...K.within].join('|') : ''}${keys ? ' · ' + keys : ''}`
+            : `${k} — never seen${K.made.size ? ' (made by ' + [...K.made].join(' ') + ')' : ''}${K.asked.size ? ' (asked by ' + [...K.asked].join(' ') + ')' : ''}`
+    }
+    return {
+        world: name, looks: f.looks,
+        seen: kinds_seen(f).map((k) => say(k, f.kinds.get(k))),
+        unseen: kinds_unseen(f).map((k) => say(k, f.kinds.get(k))),
+        undeclared: kinds_undeclared(f),
+        learnt: (kw.o({ Of: 1 })[0]?.o({ Learnt: 1 }) || []).slice(-6).map((x) => x.sc.Learnt),
+    }
+},
+//#endregion
+
 
     })
     })

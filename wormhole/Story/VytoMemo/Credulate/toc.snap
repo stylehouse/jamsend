@@ -1,26 +1,26 @@
 Credulate,of_Book:VytoMemo
-  TheACode:Ground/Core,dige:45bcad169c771a95
-  TheACode:Ground/Story,dige:4e68d17d2644adca
+  TheACode:Ground/Core,dige:096b6f646d4e5023
+  TheACode:Ground/Story,dige:bc4aa051895d3d3b
   TheACode:Ground/Glass,dige:e323f92d62cd7e52
-  TheACode:Ground/GlassTesting,dige:cae3261c06349b6a
-  GhostInclude:Ghost_A_Theory,dige:804ebab235555f08~g1
-  GhostInclude:Ghost_A_Stuffica,dige:1f0ec09474696daa~g1
-  GhostInclude:Ghost_A_Ground,dige:315f819fcbdd91d3~g1
-  GhostInclude:Ghost_O_Supervisor,dige:4efe70cdd7ae19ac~g1
+  TheACode:Ground/GlassTesting,dige:6cb034af2aabcde6
+  GhostInclude:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
+  GhostInclude:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
+  GhostInclude:Ghost_A_Ground,dige:a62c724528ac05e1~g1
+  GhostInclude:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
   GhostInclude:Ghost_V_Voro,dige:e0323dccaf9924f8~g1
   GhostInclude:Ghost_V_Vyto,dige:ba54bff0606590e3~g1
   GhostInclude:Ghost_Story_VoroTesting,dige:ba7f8d826ff81866~g1
-  GhostInclude:Ghost_V_VytoTesting,dige:63d8fa84ff5d490e~g1
-  last_ok,at=1793701256.966,ok_pct
-    TheACode:Ground/Core,dige:45bcad169c771a95
-    TheACode:Ground/Story,dige:4e68d17d2644adca
+  GhostInclude:Ghost_V_VytoTesting,dige:a26de745a8d8f815~g1
+  last_ok,at=1795865446.806,ok_pct
+    TheACode:Ground/Core,dige:096b6f646d4e5023
+    TheACode:Ground/Story,dige:bc4aa051895d3d3b
     TheACode:Ground/Glass,dige:e323f92d62cd7e52
-    TheACode:Ground/GlassTesting,dige:cae3261c06349b6a
-    uses:Ghost_A_Theory,dige:804ebab235555f08~g1
-    uses:Ghost_A_Stuffica,dige:1f0ec09474696daa~g1
-    uses:Ghost_A_Ground,dige:315f819fcbdd91d3~g1
-    uses:Ghost_O_Supervisor,dige:4efe70cdd7ae19ac~g1
+    TheACode:Ground/GlassTesting,dige:6cb034af2aabcde6
+    uses:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
+    uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
+    uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
+    uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
     uses:Ghost_V_Voro,dige:e0323dccaf9924f8~g1
     uses:Ghost_V_Vyto,dige:ba54bff0606590e3~g1
     uses:Ghost_Story_VoroTesting,dige:ba7f8d826ff81866~g1
-    uses:Ghost_V_VytoTesting,dige:63d8fa84ff5d490e~g1
+    uses:Ghost_V_VytoTesting,dige:a26de745a8d8f815~g1

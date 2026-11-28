@@ -1,0 +1,63 @@
+Snap:H
+  H:AthePondDeadline,Run
+    A:AthePondDeadline
+      w:AthePondDeadline
+        req:wrangle,eternal,ok
+        Ran:1,rounds:K_P +2 / Feeder Postbox
+        Ran:2,rounds:Clock_A +2 / Feeder Postbox
+        Ran:3,rounds:Clock_A +2 / Feeder Postbox +1 / K_P
+        Ran:4,rounds:Clock_A +2 / Feeder Postbox
+        TheARun,rounds=3,quiet
+          TheARound:1,landed=2
+            TheAWent:Clock_A
+          TheARound:2,landed
+            TheAWent:Feeder
+            TheAWent:Postbox
+          TheARound:3
+            TheAWent:K_P
+        Ran:5,rounds:Clock_A +2 / Feeder Postbox +1 / K_P
+    A:Clock_A
+      TheACode:Athe_Clock,variant:plain,dige:5bd05b2bf5512da5
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:f95ae0a012bd7466~g1
+      w:Athe_Clock
+        TheASynapse:poke,wake:tick,sum:count
+          TheAWoke,count=4,pulses=4
+        TheAAxon:clock
+        Ticks,count=4
+    A:Feeder
+      TheACode:Athe_Feeder,variant:plain,dige:5bd05b2bf5512da5
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:f95ae0a012bd7466~g1
+      w:Athe_Feeder
+        TheASynapse:ask,from:K_P,wake:order,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:clock,from:Clock_A,wake:serve,sum:count
+          TheAWoke,count=4,pulses=4
+        TheAAxon:fed
+        Slow,ticks=4
+        Ticks,count=4
+    A:Postbox
+      TheACode:TheA_Postbox,variant:plain,dige:b7bf79b83fedebd0
+        TheALayer:Ghost/A/Theory.g,dige:003bc386af0bdc0e~g1
+      w:TheA_Postbox
+        TheASynapse:post,from:K_P,wake:post,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:clock,from:Clock_A,wake:tick,sum:count
+          TheAWoke,count=4,pulses=4
+        TheAAxon:due
+        Ticks,count=4
+    A:K_P
+      TheACode:Athe_Tank,variant:plain,dige:5bd05b2bf5512da5
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:f95ae0a012bd7466~g1
+      w:Athe_Tank
+        TheASynapse:hunger,wake:ask,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:fed,from:Feeder,wake:eat,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:due,from:Postbox,wake:timesup,sum:count
+          TheAWoke,count,pulses
+        TheAAxon:ask
+        TheAAxon:post
+        TheAAsked,count
+        GaveUp:worms,count
+        Fed:worms,count
+        TheALate:K_P#1,n,what:answer

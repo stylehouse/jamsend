@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_A_AtheTesting(): string { return 'b6807884b4c76aab~g1' },
+    Ghostmeta_Ghost_A_AtheTesting(): string { return '49f36588e6417c26~g1' },
 
 // AtheTesting.g — Atheory's proof (Ghost/A/Theory.g; spec/Atheory_todo.md §0.2 "The first Atheory tests").
 //
@@ -2355,6 +2355,206 @@ AthePondAsk_witness(w) {
     }
     if (n === 4 && this.TheA_settled(run) && ran === 'Clock_A +1 / Feeder +1 / K_P' && !waits.length && fed === 1 && woke('fed') === 1 && !this.TheA_waits()) {
         this.story_swear(w, 'the answer lands and ends the wait — the asker moves once more and the run is settled')
+    }
+},
+//#endregion
+//#region the test routine — Book AthePondDeadline
+// a wait with a deadline — the postdated letter (Theory.g TheA_ask's within, TheA_Postbox; AtheoryNexus_todo F's fourth motion, in the
+//  toy).  K_P asks a slow Feeder for worms, two ticks of Clock_A to wait; a Postbox hearing the same clock keeps the letter.  Step 3 the
+//   deadline comes first: K_P gives up.  Step 4 the worms arrive anyway: late, kept as a row.  Step 5 a fast Feeder answers first: the
+//    answer revokes the letter and the deadline never visits K_P
+AthePondDeadline(A,w) {
+    w.doai({req: "wrangle", eternal: 1})?.(async (req) => {
+        await this.AthePondDeadline_drive(w,req)
+        req.sc.ok = 1
+
+    })
+},
+async AthePondDeadline_drive(w, req) {
+    let run = this.c.run
+    if (run && run.sc && run.sc.mode === 'new') run.sc.total = 5
+    let n = run?.c.step_n
+    if (n != null && n !== req.c.did_step) {
+        req.c.did_step = n
+        if (n === 2) this.AthePondDeadline_stand(w)
+        if (n === 3) this.AthePondDeadline_ticks(w, 2, 'tick the clock twice — the deadline comes before the worms')
+        if (n === 4) this.AthePondDeadline_ticks(w, 2, 'tick twice more — the slow feeder serves the worms after K_P gave up')
+        if (n === 5) this.AthePondDeadline_fast(w)
+    }
+    this.AthePondDeadline_witness(w)
+
+},
+AthePondDeadline_stand(w) {
+    w.i({ desc: 'stand Clock_A — a slow Feeder — a Postbox on the same clock — K_P who asks for worms within two ticks' })
+    for (const name of ['Clock_A', 'Feeder', 'Postbox', 'K_P']) {
+        let old = this.o({ A: name })[0]
+        if (old) this.drop(old)
+    }
+    let c = this.TheA_stand(this, 'Clock_A', ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Clock').i({ w: 'Athe_Clock' })
+    c.i({ TheASynapse: 'poke', wake: 'tick', sum: 'count' })
+    c.i({ TheAAxon: 'clock' })
+    let f = this.TheA_stand(this, 'Feeder', ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Feeder').i({ w: 'Athe_Feeder' })
+    f.i({ TheASynapse: 'ask', from: 'K_P', wake: 'order', sum: 'count' })
+    f.i({ TheASynapse: 'clock', from: 'Clock_A', wake: 'serve', sum: 'count' })
+    f.i({ TheAAxon: 'fed' })
+    f.i({ Slow: 1, ticks: 4 })
+    let b = this.TheA_stand(this, 'Postbox', ['Ghost/A/Theory.g'], null, 'TheA_Postbox').i({ w: 'TheA_Postbox' })
+    b.i({ TheASynapse: 'post', from: 'K_P', wake: 'post', sum: 'count' })
+    b.i({ TheASynapse: 'clock', from: 'Clock_A', wake: 'tick', sum: 'count' })
+    b.i({ TheAAxon: 'due' })
+    let t = this.TheA_stand(this, 'K_P', ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Tank').i({ w: 'Athe_Tank' })
+    t.i({ TheASynapse: 'hunger', wake: 'ask', sum: 'count' })
+    t.i({ TheASynapse: 'fed', from: 'Feeder', wake: 'eat', sum: 'count' })
+    t.i({ TheASynapse: 'due', from: 'Postbox', wake: 'timesup', sum: 'count' })   // heard by name: the Postbox's due axon
+    t.i({ TheAAxon: 'ask' })
+    t.i({ TheAAxon: 'post' })
+    t.o({ TheASynapse: 'hunger' })[0].i({ TheAPulse: 1, food: 'worms', within: 2 })
+    this.AthePondAsk_run(w, ['K_P'])
+
+},
+AthePondDeadline_ticks(w, k, desc) {
+    w.i({ desc })
+    let poke = this.o({ A: 'Clock_A' })[0]?.o({ w: 'Athe_Clock' })[0]?.o({ TheASynapse: 'poke' })[0]
+    for (let i = 0; i < k; i++) {
+        poke?.i({ TheAPulse: 1 })
+        this.AthePondAsk_run(w, ['Clock_A'])
+    }
+
+},
+// step 5: the feeder is fast now (one tick); K_P asks for snails within three — one tick serves them, three more pass
+AthePondDeadline_fast(w) {
+    w.i({ desc: 'a fast feeder — K_P asks for snails within three ticks — the answer comes first and revokes the deadline' })
+    let f = this.o({ A: 'Feeder' })[0]?.o({ w: 'Athe_Feeder' })[0]
+    f?.oai({ Slow: 1 }, { ticks: 1 })
+    this.Athe_Tank_of('K_P')?.o({ TheASynapse: 'hunger' })[0]?.i({ TheAPulse: 1, food: 'snails', within: 3 })
+    this.AthePondAsk_run(w, ['K_P'])
+    let poke = this.o({ A: 'Clock_A' })[0]?.o({ w: 'Athe_Clock' })[0]?.o({ TheASynapse: 'poke' })[0]
+    for (let i = 0; i < 4; i++) {
+        poke?.i({ TheAPulse: 1 })
+        this.AthePondAsk_run(w, ['Clock_A'])
+    }
+
+},
+AthePondDeadline_witness(w) {
+    let n = this.c.run?.c.step_n ?? 0
+    let P = this.Athe_Tank_of('K_P')
+    let box = this.o({ A: 'Postbox' })[0]?.o({ w: 'TheA_Postbox' })[0]
+    if (!P || !box) return
+    let waits = P.o({ TheAWait: 1 })
+    let letters = box.o({ TheAPostdated: 1 })
+    let woke = (syn) => P.o({ TheASynapse: syn })[0]?.o({ TheAWoke: 1 })[0]?.sc.count || 0
+    let count = (k, v) => P.o({ [k]: v })[0]?.sc.count || 0
+    if (n === 2 && waits.length === 1 && waits[0].sc.within === 2 && letters.length === 1 && letters[0].sc.TheAPostdated === waits[0].sc.TheAWait && letters[0].sc.due === 2) {
+        this.story_swear(w, 'an ask with a deadline posts a letter to its own future — the postbox holds it due two ticks on')
+    }
+    if (n === 3 && count('GaveUp', 'worms') === 1 && !waits.length && woke('due') === 1 && !count('Fed', 'worms') && !letters.length) {
+        this.story_swear(w, 'the deadline comes first — the asker is visited once and gives up — its wait is ended')
+    }
+    let late = P.o({ TheALate: 1 })
+    if (n === 4 && count('Fed', 'worms') === 1 && late.length === 1 && late[0].sc.what === 'answer' && count('GaveUp', 'worms') === 1) {
+        this.story_swear(w, 'an answer after the deadline is late — kept as a row and never eaten silently')
+    }
+    if (n === 5 && count('Fed', 'snails') === 1 && !count('GaveUp', 'snails') && woke('due') === 1 && !letters.length && late.length === 1 && !waits.length) {
+        this.story_swear(w, 'an answer before the deadline revokes its letter — the deadline never visits the asker')
+    }
+},
+//#endregion
+//#region the test routine — Book AthePondAddressed
+// an answer addressed to its asker (Theory.g TheA_answer; the boundary's to:).  Two tanks hear one Feeder.  Step 2: K_P asks, the Feeder
+//  answers plainly — both tanks are visited, K_Q for nothing.  Step 3: the Feeder now keeps who asked (%Addressed); K_Q asks — only K_Q is
+//   visited.  Step 4: an answer addressed to a name nobody near wears spills, heard by no one
+AthePondAddressed(A,w) {
+    w.doai({req: "wrangle", eternal: 1})?.(async (req) => {
+        await this.AthePondAddressed_drive(w,req)
+        req.sc.ok = 1
+
+    })
+},
+async AthePondAddressed_drive(w, req) {
+    let run = this.c.run
+    if (run && run.sc && run.sc.mode === 'new') run.sc.total = 4
+    let n = run?.c.step_n
+    if (n != null && n !== req.c.did_step) {
+        req.c.did_step = n
+        if (n === 2) this.AthePondAddressed_stand(w)
+        if (n === 3) this.AthePondAddressed_addressed(w)
+        if (n === 4) this.AthePondAddressed_nobody(w)
+    }
+    this.AthePondAddressed_witness(w)
+
+},
+AthePondAddressed_tank(name) {
+    let old = this.o({ A: name })[0]
+    if (old) this.drop(old)
+    let t = this.TheA_stand(this, name, ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Tank').i({ w: 'Athe_Tank' })
+    t.i({ TheASynapse: 'hunger', wake: 'ask', sum: 'count' })
+    t.i({ TheASynapse: 'fed', from: 'Feeder', wake: 'eat', sum: 'count' })
+    t.i({ TheAAxon: 'ask' })
+    return t
+
+},
+AthePondAddressed_tick(w) {
+    this.o({ A: 'Clock_A' })[0]?.o({ w: 'Athe_Clock' })[0]?.o({ TheASynapse: 'poke' })[0]?.i({ TheAPulse: 1 })
+    this.AthePondAsk_run(w, ['Clock_A'])
+
+},
+AthePondAddressed_stand(w) {
+    w.i({ desc: 'two tanks hear one fast Feeder — K_P asks and the answer goes to every hearer — K_Q is visited for nothing' })
+    for (const name of ['Clock_A', 'Feeder']) {
+        let old = this.o({ A: name })[0]
+        if (old) this.drop(old)
+    }
+    let c = this.TheA_stand(this, 'Clock_A', ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Clock').i({ w: 'Athe_Clock' })
+    c.i({ TheASynapse: 'poke', wake: 'tick', sum: 'count' })
+    c.i({ TheAAxon: 'clock' })
+    let f = this.TheA_stand(this, 'Feeder', ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Feeder').i({ w: 'Athe_Feeder' })
+    // one inlet per asker — a synapse hears one sender (from:), so two askers are two ask synapses
+    f.i({ TheASynapse: 'ask', from: 'K_P', wake: 'order', sum: 'count' })
+    f.i({ TheASynapse: 'ask', from: 'K_Q', wake: 'order', sum: 'count' })
+    f.i({ TheASynapse: 'clock', from: 'Clock_A', wake: 'serve', sum: 'count' })
+    f.i({ TheAAxon: 'fed' })
+    f.i({ Slow: 1, ticks: 1 })
+    let P = this.AthePondAddressed_tank('K_P')
+    this.AthePondAddressed_tank('K_Q')
+    P.o({ TheASynapse: 'hunger' })[0].i({ TheAPulse: 1, food: 'worms' })
+    this.AthePondAsk_run(w, ['K_P'])
+    this.AthePondAddressed_tick(w)
+
+},
+AthePondAddressed_addressed(w) {
+    w.i({ desc: 'the Feeder keeps who asked — K_Q asks — only K_Q is visited by its answer' })
+    this.o({ A: 'Feeder' })[0]?.o({ w: 'Athe_Feeder' })[0]?.oai({ Addressed: 1 })
+    this.Athe_Tank_of('K_Q')?.o({ TheASynapse: 'hunger' })[0]?.i({ TheAPulse: 1, food: 'snails' })
+    this.AthePondAsk_run(w, ['K_Q'])
+    this.AthePondAddressed_tick(w)
+
+},
+// a pulse sent by hand from the Feeder, addressed to an A that stands nowhere — nobody hears it, and the Feeder counts the spill
+AthePondAddressed_nobody(w) {
+    w.i({ desc: 'an answer addressed to a name nobody wears is heard by no one — it spills' })
+    let f = this.o({ A: 'Feeder' })[0]?.o({ w: 'Athe_Feeder' })[0]
+    if (!f) return
+    this.TheA_answer(f, 'fed', { wait: 'K_R#1', by: 'K_R' }, { food: 'crumbs' })
+    this.TheA_boundary(['Feeder'])
+
+},
+AthePondAddressed_witness(w) {
+    let n = this.c.run?.c.step_n ?? 0
+    let P = this.Athe_Tank_of('K_P')
+    let Q = this.Athe_Tank_of('K_Q')
+    if (!P || !Q) return
+    let woke = (T, syn) => T.o({ TheASynapse: syn })[0]?.o({ TheAWoke: 1 })[0]?.sc.count || 0
+    let fed = (T, food) => T.o({ Fed: food })[0]?.sc.count || 0
+    let ran = (k) => w.o({ Ran: String(k) })[0]?.sc.rounds
+    if (n === 2 && ran(2) === 'Clock_A +1 / Feeder +2 / K_P K_Q' && fed(P, 'worms') === 1 && fed(Q, 'worms') === 1 && woke(Q, 'fed') === 1 && !P.o({ TheAWait: 1 }).length) {
+        this.story_swear(w, 'an answer sent plainly visits every hearer — the tank that never asked is visited too')
+    }
+    if (n === 3 && ran(4) === 'Clock_A +1 / Feeder +1 / K_Q' && fed(Q, 'snails') === 1 && !fed(P, 'snails') && woke(P, 'fed') === 1 && !Q.o({ TheAWait: 1 }).length) {
+        this.story_swear(w, 'an addressed answer visits only its asker — the other tank is never woken')
+    }
+    let f = this.o({ A: 'Feeder' })[0]?.o({ w: 'Athe_Feeder' })[0]
+    if (n === 4 && f?.o({ TheASpilled: 'fed' })[0] && woke(P, 'fed') === 1 && woke(Q, 'fed') === 2) {
+        this.story_swear(w, 'an answer addressed to nobody standing is heard by no one — it spills')
     }
 },
 //#endregion

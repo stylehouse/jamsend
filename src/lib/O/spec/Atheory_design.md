@@ -605,7 +605,23 @@ A:Feeder
     Order:worms,wait:K_P#1,due=2
 ```
    An answer goes to every synapse that hears the feeder; only the asker whose id it carries stops waiting.  Addressing an
-    answer to one asker, and a wait that times out (a ttlilt as a pulse the clock sends), are still to do.
+    answer to one asker is BUILT (below); a wait that times out is BUILT (the postdated letter, below).
+- **An answer addressed to its asker — `AthePondAddressed` (2026-11-29).**  An ask carries `by:<A>`; `TheA_answer(w, axon, ask, sc)` sends
+   the wait id back with `to:<by>`, and `TheA_boundary` delivers a `to:` pulse only to that A — the name resolved once, nearest the
+    SENDER (R3), so an address nobody near wears is heard by no one and spills (`%TheASpilled`).  A toy feeder answers addressed only
+     while it holds `%Addressed`.  The Book's rounds say the cost plainly: answered plainly, `Feeder +2 / K_P K_Q` (K_Q visited for nothing);
+      addressed, `Feeder +1 / K_Q`.  3 oaths, green ×3; AthePondAsk/Deadline/View unchanged.  An answer is now a letter with an address —
+       the shape the wire's names will want (AtheoryNexus §0.00 "names: roles in the code, addresses only on the tape").
+- **A wait with a deadline — the postdated letter, `AthePondDeadline` (2026-11-28; the toy's twin of the House's `%timesup`,
+   AtheoryNexus_todo F).**  `TheA_ask(w, axon, sc, within)` also sends `{wait, in:within, …}` on the asker's `%TheAAxon:post` to a
+    **Postbox** — `w:TheA_Postbox`, Theory's own compartment, hearing letters on `post` and time on a clock synapse (so which clock a
+     deadline counts in is a wire).  It keeps `%TheAPostdated:<wait>,due:<tick>,…` and, on the tick it comes due, sends it back on its
+      `due` axon with `timesup:1`.  So a wait has two futures and whichever lands first ends it (`TheA_waits_end`, inside the move):
+       a pulse sees `pulse.c.owed` (its wait still stood as the move began) and decides — the toy tank GIVES UP on a timely deadline;
+        an answer that ends a postdated wait **revokes** its letter (a pulse on `post`, never a reach into the Postbox), so a deadline
+         that can't matter never visits the asker; anything for a wait already gone is **late** — `%TheALate:<id>,n,what:answer|deadline`
+          on the asker, never eaten silently (the "what does a late answer look like" question, answered for one tab).  4 oaths, green ×3
+           (rounds: the revoke is `K_P +1 / Postbox`, then K_P is never visited again); AthePondAsk/Tendril/Rounds/Tape/TwoClocks unchanged.
 - **Where it goes next:** (a) *done — time is IO, above;* the page’s timer was the last elvis from outside — it belongs to IO-as-compartments (From the
    top, item 3): real time as a compartment whose pulses come from the host, the same shape as audio or a socket; (b) req
    machinery woken by pulse instead of by sweep — *the toy done above (`%TheAWait`)*; the real one is the first step that touches Hovercraft (todo §0.0).

@@ -1,0 +1,20 @@
+story:LandKinds
+  Styles
+  Plan
+  Opt
+    For
+  Stands:LandTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:e41a1393cc5aacdb
+  step=2,desc:stand the garden and an observer beside it — the observer reads what Garden.g says it makes before anything is seen,dige:5e92620943a4f708
+    Assertion:the-observer-knows-what,sentence:the observer knows what the code makes before it is seen — Seed is made by name and not yet seen
+  step=3,desc:step the garden thirteen times — the observer looks after every step and learns each kind as it first stands,dige:8c3e668f2aeabb81
+    Assertion:a-petal-is-only,sentence:a Petal is only ever found inside a Flower
+    Assertion:a-sprout-is-seen,sentence:a Sprout is seen though no line of the code spells one — the observer catches what reading misses
+  step=4,desc:keep stepping to 24 — the rose wilts and the tulip flowers — the count now moves and the most ever stays,dige:11763c9083bb3a87
+    Assertion:the-count-of-a,sentence:the count of a kind now moves and the most that ever stood stays
+  step=5,desc:forget what the observer holds in memory and look again — the rows are the facts — nothing new is learnt,dige:5a4ade40c8129363
+    Assertion:the-rows-are-the,sentence:the rows are the facts — read back after a forgetting the same garden teaches nothing new

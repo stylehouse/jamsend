@@ -169,11 +169,9 @@ The pane's own bar says so in one line — **"● \<Name\> running here, in this
 **Runs in THIS tab, never a runner.**  A played creation has nothing to do with the relay or a Book — its world and its heart
  live on this page's own top House, so reloading the tab ends it, and no other tab (runner or otherwise) ever sees it.
 
-Garden and Pond don't carry this quite identically under the hood: Pond's own clock moved onto rows (`%Clock,beat,born`, an age
- on every egg/fish's `.sc`) so `%Paused` is the only thing holding it still; **Garden still keeps a `w.c` clock** (re-checked in
-  the code while writing this guide, `Ghost/Play/Garden.g` — `w.c.last`/`w.c.beat` are both still there) because its Book
-   (`WorkshopStaple`) drives it through `gw.c.last` — converting it needs a re-record of that Book alongside the code change.
-    Check the file before assuming it now matches Pond and Ants; a later session may be mid-conversion.
+Every creation keeps its clock on rows now: Garden's is `%Clock,beat,last,born` (`Garden_clock`, re-checked 2026-11-29 — its Book
+ WorkshopStaple freezes it with `last:Infinity` and steps it by hand), Pond's `%Clock,beat` — so `%Paused` is the only thing
+  that holds one still.
 
 ## 2g. Find — Ctrl+Shift+F, and ⤢ everywhere
 
@@ -243,6 +241,27 @@ So writing a creation's "things to try" IS writing its buttons.  `Ghost/Play/Ant
  align, a calls graph, `:electrode top`, each its own line — and the tuning constants listed as plain sentences underneath, not
   buttons.
 
+## 2j. What the world has shown — `:kinds` and the tour
+
+While a pane shows a world (a creation playing, `:pane world`, `:pane data` or `:pane tour`), an **observer** looks at it once a second
+ and keeps what it learns as rows of its own, `A:Land/A:Kinds_<Name>/w:Kinds` (`Ghost/L/LandPage.g` THE OBSERVER).  Facts only grow; only
+  each kind's count *now* moves.  It survives a reload (kept in the House's stash, thawed when the page resumes).
+
+- **`:kinds <Name>`** answers in the hole, in three groups:
+  - **seen** — each kind, ×now (most ever), whether it stands on its own or only inside something, and what each key holds
+     (num · word · text · flag);
+  - **never seen** — kinds the code makes (✚) or asks after (?) that the world hasn't shown yet: Post's `Rain` until it rains,
+     `DeadLetters` until a letter is lost;
+  - **no line spells it** — kinds the world holds that no line of the code names, because they're made from a name worked out while
+     running (Garden's `Sprout` and `Flower`: `next[kind]`; Post's `Got`).
+- **`:pane tour [Name]`** draws the same as cards, in the order the kinds first appeared, the newest things learnt along the top.
+   On a card: tap the **kind** to light its lines in a playing pane (`:pane kind`); tap **✚ / ?** to open the method that makes or asks
+    after it; tap **×n / most** to open the card onto the rows of that kind standing now, each with where it sits ("Letter from:Ada
+     to:Bo — in Office:sorting").
+
+Where the "made by / asked by" comes from: Atlas's map of `Ghost/Play/<Name>.g`.  ⚠ It counts `oa` and the `i|oai %X` sugar, not a plain
+ `.o({X` read — so most askers are missing (IOexpr_todo §0's one-word `%ioing` would fix it).
+
 ## 3. Reading the wires honestly
 
 - A wire is drawn only **between panes** (a doc calling itself is not drawn yet) and only where Atlas recorded the call.
@@ -279,6 +298,8 @@ So writing a creation's "things to try" IS writing its buttons.  `Ghost/Play/Ant
 | `:pane play <Name>` · `:pane pause [n]` · `:pane step [n]` | §2f — a creation under `Ghost/Play/`, living while a pane shows it |
 | `:pane find <words> [--in=<doc>]` · `:pane widen` | §2g — Ctrl+Shift+F does the first for you; widen is ⤢ |
 | `:pane calls <Name\|doc> [--every=ms]` | §2h — the call graph |
+| `:pane world [Name]` · `:pane data [Name]` | a creation's world as rows (Stuffmush) · as the data graph (Cytoss) |
+| `:kinds [Name]` · `:pane tour [Name]` | §2j — what the world has shown of itself, kept by the observer |
 | `:slice cut\|merge\|split\|go` | §4 |
 | `:electrode arm\|disarm\|reset\|top` | §2d — the tap |
 | `:catch <method> --when=<query> [--k=N]` · `:catch` · `:catch --off` | §2e — keep, list, or end a catch |
@@ -287,8 +308,9 @@ So writing a creation's "things to try" IS writing its buttons.  `Ghost/Play/Ant
 
 ## 6. Not built yet
 
-- **Keeping it**: slices and panes die on reload.  Planned: a hacker-private store, `wormhole/Hacker/<who>/<session>/Trail|Aside/…`,
-   written through Atlas's nav (no seat needed).
+- **Keeping it beyond this browser**: the session (panes as verbs, the journey, the observers' rows) comes back on a
+   reload from the House's stash — but that is Dexie, this browser only.  Planned: a hacker-private store,
+    `wormhole/Hacker/<who>/<session>/Trail|Aside/…`, written through Atlas's nav (no seat needed).
 - Wires inside one doc; a slice marking which docs are new vs carried; slices into commits / a slideshow.
 - The far view: the methods and flows as a map on the glass (Vyto), panes as its scopes.
 - Writing: needs the page to hold the write seat over a relay channel — the same channel that would let it drive a runner.
@@ -308,8 +330,5 @@ Owed, or taken a little on faith, so you don't mistake either for settled:
 - **The Ctrl+Shift+F keypress itself.**  What was proven is the verb it calls — `:pane find`, run directly and watched land.
    The actual key combination landing through CodeMirror's keymap, in a real browser, under a real selection, wasn't
     separately watched in the eye; it's reasoned from the keymap binding (`src/lib/L/LandPane.svelte`), not observed.
-- **Garden.g's clock.**  §2f says Garden still keeps a `w.c` clock while Pond and Ants carry theirs on rows — true of the code
-   at the moment this guide was written, and exactly the kind of fact a later session changes without touching this prose.
-    Read the file before trusting the claim, especially if `git status` shows it already mid-edit.
 - **The rung and the mint tap** (§6) are owner concepts with no code behind them yet — don't go looking for a `%Grant` check
    or a C-method tally; there isn't one.

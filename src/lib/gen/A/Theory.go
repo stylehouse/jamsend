@@ -11,7 +11,7 @@ import { Selection } from "$lib/Selection.svelte"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_A_Theory(): string { return 'b6557902fe366153~g1' },
+    Ghostmeta_Ghost_A_Theory(): string { return '8f2cd74ee2919c7f~g1' },
 
 // Theory.g — Atheory's first organ: an A says which code it runs (spec/Atheory_todo.md §0.1 and §0.2).
 //
@@ -411,6 +411,9 @@ TheA_move(w, wake) {
         let t0 = performance.now()
         if (tendrils) w.c.sending_from = this.TheA_addr(w) + (was ? '/Turn' + ((was.sc.made || 0) + 1) : '')
         for (const pulse of pulses) synapse.drop(pulse)
+        // an answer (or a deadline) says whose wait it ends: OWED when that wait still stands as the move begins — a handler reads
+        //  pulse.c.owed to tell a timely answer from a late one (Waits, below)
+        for (const pulse of pulses) if (pulse.sc.wait) pulse.c.owed = w.o({ TheAWait: pulse.sc.wait }).length > 0
         let fn = typeof wake === 'string' ? me?.[wake]?.bind(me) : wake
         let wake_name = typeof wake === 'string' ? wake : (wake?.name || 'fn')
         for (const pulse of runs) {
@@ -430,11 +433,9 @@ TheA_move(w, wake) {
                 }
             }
         }
+        this.TheA_waits_end(w, pulses)
         delete w.c.sending_from
         let t1 = performance.now()
-        for (const pulse of pulses) {
-            if (pulse.sc.wait) for (const held of w.o({ TheAWait: pulse.sc.wait })) w.drop(held)
-        }
         let io = w.o({ TheAIO: synapse.sc.TheASynapse })[0]
         if (io) w.oai({ TheAIO: io.sc.TheAIO }, { takes: (io.sc.takes || 0) + 1 })
         let woke = synapse.o({ TheAWoke: 1 })[0]
@@ -597,8 +598,12 @@ TheA_boundary(names, ready) {
         let box = w.o({ TheAOutbox: 1 })[0]
         for (const pulse of box.o({ TheAPulse: 1 })) {
             let { TheAPulse, synapse: name, ...rest } = pulse.sc
+            // ADDRESSED (to:<A>): only that A's synapses take it — the name resolved once, nearest the SENDER (R3); an address that
+            //  resolves to nobody is heard by nobody, and spills
+            let to = rest.to ? this.TheA_nearest(A, String(rest.to), tree) : null
             let heard = 0
             for (const B of tree.all) {
+                if (rest.to && B !== to) continue
                 for (const v of B.o({ w: 1 })) {
                     for (const synapse of v.o({ TheASynapse: name })) {
                         let hears = synapse.sc.from ? this.TheA_from(synapse, B, tree) === A : v === w
@@ -935,13 +940,81 @@ TheA_replay(at, name, io, takes, after) {
 
 // TheA_ask — send on an axon and hold for the answer.  The id is the A's name and its count of asks, so an answer that reaches
 //  several hearers ends only its own asker's wait
-TheA_ask(w, axon, sc) {
+//  WITHIN (optional, a count of ticks): the ask also POSTDATES a letter to its own future — sent on the asker's %TheAAxon:post to a
+//   Postbox (below), which sends it back on its due axon that many ticks of ITS clock later, carrying the wait id and timesup:1.  So
+//    the wait has two futures, the answer's and the deadline's, and whichever lands first ends it (Theory's twin of the House's
+//     %timesup — Coding_guide "timesup"; AtheoryNexus_todo F: postdated, the fourth motion)
+TheA_ask(w, axon, sc, within) {
     let n = (w.o({ TheAAsked: 1 })[0]?.sc.count || 0) + 1
     w.oai({ TheAAsked: 1 }, { count: n })
     let id = this.TheA_A(w)?.sc.A + '#' + n
-    w.i({ TheAWait: id, on: axon, ...sc })
-    this.TheA_send(w, axon, { wait: id, ...sc })
+    w.i({ TheAWait: id, on: axon, ...sc, ...(within ? { within } : {}) })
+    this.TheA_send(w, axon, { wait: id, by: this.TheA_A(w)?.sc.A, ...sc })
+    if (within) this.TheA_send(w, 'post', { wait: id, in: within, ...sc })
     return id
+
+},
+// TheA_answer — answer an ask: its wait id goes back, and ADDRESSED to its asker (to:<by>) so only the asker is visited.  An answer sent
+//  plainly (TheA_send with wait:) reaches every hearer of the axon and ends only the asker's wait — the others are visited for nothing
+TheA_answer(w, axon, ask, sc) {
+    this.TheA_send(w, axon, { ...sc, wait: ask.wait, ...(ask.by ? { to: ask.by } : {}) })
+
+},
+// the end of a move's waits: each pulse carrying wait:<id> ends that wait if it still stands.  An answer ending a wait that was
+//  postdated REVOKES its letter (a pulse on post — nobody reaches into the Postbox), so a deadline that can no longer matter never
+//   visits the asker.  A pulse for a wait that is gone, sent to an ask THIS compartment made, arrived LATE — kept as
+//    %TheALate:<id>,n (what it was: an answer after the deadline, or a deadline after the answer), never eaten silently
+TheA_waits_end(w, pulses) {
+    let me = this.TheA_A(w)?.sc.A + '#'
+    for (const pulse of pulses) {
+        let id = pulse.sc.wait
+        if (!id) continue
+        let held = w.o({ TheAWait: id })
+        if (held.length) {
+            if (!pulse.sc.timesup && held.some((x) => x.sc.within)) this.TheA_send(w, 'post', { revoke: id })
+            for (const x of held) w.drop(x)
+        } else if (!pulse.c.owed && String(id).indexOf(me) === 0) {
+            let had = w.o({ TheALate: id })[0]
+            w.oai({ TheALate: id }, { n: (had?.sc.n || 0) + 1, ...(pulse.sc.timesup ? { what: 'deadline' } : { what: 'answer' }) })
+        }
+    }
+
+},
+// THE POSTBOX — a compartment that keeps postdated letters (Theory's own, for every pond).  It hears letters on %TheASynapse:post,wake:post
+//  and time on %TheASynapse:clock,wake:tick (from: a clock — so which clock a deadline counts in is a wire, as for a tank).  Each letter
+//   is %TheAPostdated:<wait>,due:<tick>,…what was asked; on the tick it comes due it goes back on %TheAAxon:due with timesup:1.  A revoke
+//    (revoke:<wait>) drops it unsent.  The letters ARE the pending futures: a snap shows what is due when, and nothing is a timer
+//
+//      A:Postbox
+//        w:TheA_Postbox
+//          %TheASynapse:post,from:K_P,wake:post    %TheASynapse:clock,from:Clock_A,wake:tick    %TheAAxon:due
+//          Ticks,count=1
+//          %TheAPostdated:K_P#1,due=3,food=worms
+TheA_Postbox(A, w) {
+    return
+
+},
+TheA_Postbox_woken(w, synapse, pulse) {
+    let ticks = w.o({ Ticks: 1 })[0]?.sc.count || 0
+    if (synapse.sc.wake === 'post') {
+        if (pulse.sc.revoke) {
+            for (const x of w.o({ TheAPostdated: pulse.sc.revoke })) w.drop(x)
+            return
+        }
+        let { wait, in: within, synapse: _s, from: _f, ...rest } = pulse.sc
+        w.i({ TheAPostdated: wait, due: ticks + Number(within || 1), ...rest })
+    } else if (synapse.sc.wake === 'tick') {
+        ticks++
+        w.oai({ Ticks: 1 }, { count: ticks })
+        for (const x of w.o({ TheAPostdated: 1 })) {
+            if (x.sc.due > ticks) continue
+            let { TheAPostdated: wait, due: _d, ...rest } = x.sc
+            this.TheA_send(w, 'due', { wait, timesup: 1, ...rest })
+            w.drop(x)
+        }
+    } else {
+        w.oai({ log: 'a synapse wakes something the postbox has no handler for: ' + synapse.sc.wake })
+    }
 
 },
 // how many waits stand in this House (the As' compartments)
@@ -1175,6 +1248,9 @@ async TheA_seem_walk(w, name) {
             if (seem.sc.dip) this.TheA_dip(seem, D, T)
             if (deep) {
                 D.c.how = !bD ? 'neu' : said(bD) === said(D) ? 'fit' : 'shift'
+                // what a shifted point WAS (its line as last walk said it) — runtime only, for a view to say a changed line's old value
+                //  (Storica's snap view, Aprac_todo §0 2026-11-28 item 2)
+                D.c.was = D.c.how === 'shift' ? said(bD) : undefined
                 D.c.at = walks
                 tally[D.c.how]++
             }

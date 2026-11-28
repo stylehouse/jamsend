@@ -7,7 +7,7 @@
     parked it leaves for the doc named.  Older lists it gathers: `Atheory_design.md` §1.15 "Remaining conceptualisations" and §3
      "Where it's heading".*
 
-## WHERE WE ARE — one row per country (kept current at every handoff; last 2026-11-22)
+## WHERE WE ARE — one row per country (kept current at every handoff; last 2026-11-28)
 
 *Owner 2026-11-19: "I'm failing to be informed of where we're at enough, when I wander along."  This table is the answer: read it
  first, then the doc its row names.  Update the row you moved, in the same change.  Its twin is `Organs_todo.md` (the
@@ -16,10 +16,10 @@
 
 | country | where it stands | next | doc |
 |---|---|---|---|
-| **Atheory: rows, not signals** (frontiers A–F below) | A door ✓ · B disk drains itself ✓ · C first part ✓ · D Jobs ✓ · E slices 1–3a ✓ · F not started.  Two outside arrivals now RUN on it: code moved (A:Codes, AtheCodePin) and /Radio's arrival (A:Radio>A:Arrive, AtheRadioArrive); Theory's holder edge (`TheA_edge`) does what a move decided and commits views | C (Story waits by news) and F (reqs — the owner: "might want a bunch of rethinking since pulses happen") are the old country's biggest leftovers; mine to do unmanaged | §0.0 below, Coding_guide |
+| **Atheory: rows, not signals** (frontiers A–F below) | A door ✓ · B disk drains itself ✓ · C first part ✓ · D Jobs ✓ · E slices 1–3a ✓ · **F built (2026-11-28): `%timesup` — a req’s wait is a letter to its future (`i_req_timesup`, `TheA_until`/`TheA_watch`, `:letters`, Book:AtheTimesup, the fuse in Land’s data graph)**.  Two outside arrivals now RUN on it: code moved (A:Codes, AtheCodePin) and /Radio's arrival (A:Radio>A:Arrive, AtheRadioArrive); Theory's holder edge (`TheA_edge`) does what a move decided and commits views | §0 NOW (2026-11-29): Sunpit → J toy (owner's steer first) · IOing as one word · F's rest.  **C parked by measurement** (0 timeouts in 53 Musu+Hoho Books).  The toy now has all four motions (`AthePondDeadline`, `AthePondAddressed`) | §0.0 below, Coding_guide |
 | **/Radio onto Atheory + Stuffica** | on a Ground since 11-07; rung 1 (the arrival as a compartment) built 11-19; the stoker tells it (rung 2, first part); rung 2 done (the stoker, chunks, presence and the radio's state tell; the clock wakes at deadlines); rung 3a the source choices as a compartment (A:Dial, AtheRadioDial) — uncommitted, owner press owed; rung 4 first slice (A:Sound tapes what the audio did); THE CURSOR: `tapes` reads every compartment on any tab (Land `:ask tapes`) | rung 2 rest (friends + catalog tell) → 3 a press is an arrival → 4 the radio's state on rows → 5 faces as views | AtheoryArrive_todo §7 |
 | **Stuffica** | views + door built (Aprac §0); real runs commit views (proven: AtheRadioDial step 7); every face stands on one `Screen` (O/ui/screen.svelte.ts — ArriveFace, Stuffmush, Storica; uncommitted) | the door becomes TheA_io once screen worlds stand in the loop | AtheoryArrive_todo §7, Aprac_todo |
-| **The land** (code legible) | **the hacker room's rung 2 "see" (`:pane see`, 11-22): each line's deed in words + what a .g line compiles to (Wordland_todo §0)**; Atlas, Electrode, /Desk?G=Land, panes, `:ask`, code push + content names; THE NEXUS hand-kept (8 Organs, 8 Edges); **`:catch`** (Electrode — one method, one query, the first N occasions kept) and **A:Gardener** (Ghost/L/Gardener.g — the duty with its awakeness, the map read by deWaft, `sees` → Edges, catches commissioned; Book:GardenerStaple) built 11-20 | the Land page stands the Gardener once the derived Ground/Land carries it (owner runs `wafts_everything.mjs`); then a home for A:Clustation; the Gardener writing the derived tocs (the script retires); Exercise per step; writing on the Land page | §3.14–3.15 here, Wordland_todo |
+| **The land** (code legible) | **THE OBSERVER (2026-11-28/29): a world's kinds kept as rows while it plays — `%Kind`/`%Key`/`%Within`/`%Made`, `:kinds`, `:pane tour` (cards, dive into rows), kept across reloads, feeding the data graph's facts; the doc→world map (HackTe_todo §0 0b (1)+(2), Book:LandKinds)** · **the hacker room's rung 2 "see" (`:pane see`, 11-22): each line's deed in words + what a .g line compiles to (Wordland_todo §0)**; Atlas, Electrode, /Desk?G=Land, panes, `:ask`, code push + content names; THE NEXUS hand-kept (8 Organs, 8 Edges); **`:catch`** (Electrode — one method, one query, the first N occasions kept) and **A:Gardener** (Ghost/L/Gardener.g — the duty with its awakeness, the map read by deWaft, `sees` → Edges, catches commissioned; Book:GardenerStaple) built 11-20 | the Land page stands the Gardener once the derived Ground/Land carries it (owner runs `wafts_everything.mjs`); then a home for A:Clustation; the Gardener writing the derived tocs (the script retires); Exercise per step; writing on the Land page | §3.14–3.15 here, Wordland_todo |
 | **Jamsend** (the music) | /Radio tuned live 11-10; pile built, owner-unseen | owner's look at /Desk?G=Pile; Musu `cid:` re-record (owner's go) | Pile_todo, Radio_todo |
 | **Identity + the socket** | first peel (Jamsend.g) ✓, one-socket carrier dark, every Desk page is someone ✓ | parked by the owner (wallet, appliance) | Wallet_todo, Social_demarcation_todo §0.5 |
 | **Further off** | the language (Cstructures), the glass, Emotion | — | DocIndex |
@@ -62,7 +62,7 @@
 |---|---|---|---|---|
 | **A** | **The door finished** (§3.4) | knocks as ROWS `{what,by,from,corr,at}`; `feebly_ponder`, `main(true)`, `ponder_now`, `i_elvisto` enter through it; the step's blanket think becomes the door's own | the drain dog's reason to exist; feebly_ponder's Story gate | Athe* green, `door` trace on every step, 🐕 never fires |
 | **B** | **Disk replies are rows** | a Wormhole settle lands as a pulse on the asker, not a `ponder_now` | the 📭 guard; the 48s class | AthePondTendril + a cold sweep with 0 📭 |
-| **C** | **Story waits by news** (§0.1 item 1) | gate holds → `%TheAWait` answered by `Story_at`; the leash a pulse; a ttlilt that runs out alarms | most of StoryFu's 20 timers; `⏱ timeout` greens | AtheStory* faster, 0 timeouts |
+| **C** | **Story waits by news** (§0.1 item 1) — *parked 2026-11-29: measured 0 timeouts, see C MEASURED* | gate holds → `%TheAWait` answered by `Story_at`; the leash a pulse; a ttlilt that runs out alarms | most of StoryFu's 20 timers; `⏱ timeout` greens | AtheStory* faster, 0 timeouts |
 | **D** | **Jobs as arrivals** (pure runner, step 2) | a relay `run` is a pulse on A:Runner; each job its own Desk; ending it drops the Desk | Auto teardown, `stop()` cascade, the reload wedge | `runner_sweep --desk` = normal sweep |
 | **E** | **A page is an Identity standing on a Ground** (THE MAP 1, reworded — owner 2026-11-03: no `?B=`, a runner is told its Books) | `?I=` says who; the Ground says what it stands on — `Ground/Runner` = Core + Story + Runner, whose `A:Runner` takes `%Job` arrivals (D) in place of Auto's pick/teardown/rebuild; the Story's buttons become pokes on the Desk's Hand (like the step strip). RULED: `/Desk?I=…&G=Runner` — the Ground names the role (default: its name lowercased); see *E thought through* below | the twin tax; Auto; everything.js | the fleet green on Ground/Runner tabs |
 | **F** | **Timesup — the req's wait as a letter to its future** (Hovercraft; ruled 2026-11-28, see F below) | `%timesup:<Method>,fire_in` holds like a ttlilt and, fired, calls its method; one timer per House | the scattered `setTimeout`→`feebly_ponder` wakes, then the ttlilt itself | every Book byte-identical + `Book:AtheTimesup` |
@@ -79,6 +79,12 @@
     "settled" at the end of a beliefs cycle with no todo and no wait standing; Story arms ONE quiet-window timer per settled news (a new
      cycle cancels it) — `poll_step`'s 50ms chain goes.  (3) The rekick and the stall blip stay, as alarms on a 1s timer.  **First slice:
       (1) for `expecting()` alone** (one function, 107 callers unchanged) — gate: the Musu+Hoho sweep, `⏱ timeout` count before vs after.
+- **C, MEASURED 2026-11-29 — the premise above is stale.**  A ⏱ now names the wait that ran out (StoryFu `ttlilt_held` → `Step%timeout:<of_w>/<req>`,
+   runner_sweep prints `⏱ timeout step 4(VytoMemo/memo_wait)`).  The census: **53 Musu+Hoho Books on the Desk default, ZERO steps ended on a
+    timeout** (47 ✓, 6 ✗ all known — MusuMag/RaChase/RaStream/HohoWaftMap drift, MusuRadio/MusuTune refused for want of an AudioContext
+     gesture on the runner).  The only timeout left in the fleet is VytoMemo step 4 (its parked race, F below).  So the hours are no longer
+      in holds running out, and C's slice 1 (expecting()'s deadline as an alarm) buys little now; C's remaining value is (2), the poll chain
+       as news — measured small for Athe Books.  Leave C until a step's time is shown to matter again.
 - **F — reqs keep their bundle; their wait becomes TIMESUP (owner, 2026-11-28; replaces the 11-19 "attrition or re-found?" ask).**
    *"they COULD be alarms huh, with %expired_cb?"* … *"we're actually moving to the new %timesup that occupies the same space in the
     worker and connects to the same concepts but in Atheory."*  A `%req` is a good bundle of cross-time connectables (a standing intent,
@@ -154,6 +160,9 @@
             CSS runs the clock, keyed on the deadline so a re-arm springs back full, a flash when fired (filmed headless on Post: full
              when the dog gets out, draining, empty as the row ghosts, full again next outing).  **Owed — the other souls:** sent letters (the todo) as darts from writer to
              target — they are not particles, so the post office reading feeds the pane.
+   - **✓ The toy has it too (2026-11-28, `Book:AthePondDeadline`, Atheory_design §1.13):** `TheA_ask(…, within)` posts the deadline to a
+      Postbox compartment on a clock; first to land ends the wait (`pulse.c.owed`); an answer first REVOKES the letter (a pulse); anything
+       after is `%TheALate`.  The four motions now all exist in the toy — sent, postdated, awaited, standing.
    - **Build order.**  (1) The mechanism, additive: `i_req_timesup` + the House timer + `e_timesup`, and `expecting()` takes an optional
       timesup method — the 112 callers unchanged, so every existing Book must stay byte-identical (baseline sweep first), and a new Book
        proves it.  (2) The postmark on letters in general (the scattered `setTimeout`→`feebly_ponder` wakes move onto it).  (3) Pending
@@ -523,6 +532,24 @@ A→B→C is the "decide from rows" migration (disk replies, Story steps, clicks
     days of in-process vite restarts — unmeasured; `docker stats jamsend-dev` will say if it climbs.
 
 ## 0. What to get on with next
+
+**NOW (2026-11-29) — read WHERE WE ARE at the top first; this is its "next" column, ordered.**  Everything below this block, down to §0.1,
+ is the trail of 2026-11-02/03 (kept for its lessons; much of it is done — the table says what stands).
+1. **Sunpit → J, the first toy** (§3.8 "First build"): one kind, two instances on one tank, a Sunpit each, poked directly; a Book swears only
+    the poked one moved.  The owner's opening ask of 2026-11-28 was "sorting out Sunpit to mean more" — **wants the owner's steer on the shape
+     before building** (is a Sunpit an eternal req whose wake is its synapses? §3.8 "Reqs").
+2. **IOing as one word** (IOexpr_todo §0, ruled 2026-11-02: `%ioing,input|output,mainkey,via`).  Now it has a reader that needs it: the Land
+    observer's "asked by" misses every plain `.o({X` read (HackTe_todo §0 0b).  Costs an Atlas mapper bump and the six Hoho Books that snap
+     Map rows re-recorded (obvious drift, pre-authorised).
+3. **F's rest** (F below): the post office in a home of its own (build step 3); the sent-letter darts (needs Housing to keep a short trail of
+    recent sends — a Housing edit reloads every tab); the `Sounditron_await` swap (parked by the owner).
+4. **C is parked by measurement** — 0 steps ended on a timeout in 53 Musu+Hoho Books (C, "MEASURED 2026-11-29").
+5. **D/E's rest**: Auto retires once `/` stands on a Ground; the test Grounds for the .svelte-ridden Books (§0.0 "Test Grounds still to make").
+6. **G — the pile**: the owner's look at `/Desk?G=Pile` first (Pile_todo §0).
+
+---
+
+*The trail, 2026-11-02/03:*
 
 **Built 2026-11-02** (THE MAP item 4, the scheduler for real, §3.5): Theory's scheduler addresses As, not names (`AthePondTwoClocks`);
  the run loop in `beliefs()` — an A marked `%TheAAttend:run` has its As moved by pulse (`AthePondAttend`); one R3 resolver

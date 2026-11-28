@@ -1,14 +1,14 @@
 Credulate,of_Book:HohoFlush
-  TheACode:Ground/Core,dige:20da9cf13dd94aeb
-  TheACode:Ground/Story,dige:c5cc0649ddabe762
-  GhostInclude:Ghost_A_Theory,dige:b6557902fe366153~g1
+  TheACode:Ground/Core,dige:096b6f646d4e5023
+  TheACode:Ground/Story,dige:bc4aa051895d3d3b
+  GhostInclude:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
   GhostInclude:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
   GhostInclude:Ghost_A_Ground,dige:a62c724528ac05e1~g1
   GhostInclude:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
-  last_ok,at=1795845791.257,ok_pct
-    TheACode:Ground/Core,dige:20da9cf13dd94aeb
-    TheACode:Ground/Story,dige:c5cc0649ddabe762
-    uses:Ghost_A_Theory,dige:b6557902fe366153~g1
+  last_ok,at=1795897202.145,ok_pct
+    TheACode:Ground/Core,dige:096b6f646d4e5023
+    TheACode:Ground/Story,dige:bc4aa051895d3d3b
+    uses:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
     uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
     uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
     uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1

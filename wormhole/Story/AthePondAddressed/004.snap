@@ -1,0 +1,62 @@
+Snap:H
+  H:AthePondAddressed,Run
+    A:AthePondAddressed
+      w:AthePondAddressed
+        req:wrangle,eternal,ok
+        Ran:1,rounds:K_P +1 / Feeder
+        Ran:2,rounds:Clock_A +1 / Feeder +2 / K_P K_Q
+        Ran:3,rounds:K_Q +1 / Feeder
+        TheARun,rounds=3,quiet
+          TheARound:1,landed
+            TheAWent:Clock_A
+          TheARound:2,landed
+            TheAWent:Feeder
+          TheARound:3
+            TheAWent:K_Q
+        Ran:4,rounds:Clock_A +1 / Feeder +1 / K_Q
+    A:Clock_A
+      TheACode:Athe_Clock,variant:plain,dige:05a8101ca4ce277e
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      w:Athe_Clock
+        TheASynapse:poke,wake:tick,sum:count
+          TheAWoke,count=2,pulses=2
+        TheAAxon:clock
+        Ticks,count=2
+    A:Feeder
+      TheACode:Athe_Feeder,variant:plain,dige:05a8101ca4ce277e
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      w:Athe_Feeder
+        TheASynapse:ask,from:K_P,wake:order,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:ask,from:K_Q,wake:order,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:clock,from:Clock_A,wake:serve,sum:count
+          TheAWoke,count=2,pulses=2
+        TheAAxon:fed
+        Slow,ticks
+        Ticks,count=2
+        Addressed
+        TheASpilled:fed,n
+    A:K_P
+      TheACode:Athe_Tank,variant:plain,dige:05a8101ca4ce277e
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      w:Athe_Tank
+        TheASynapse:hunger,wake:ask,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:fed,from:Feeder,wake:eat,sum:count
+          TheAWoke,count,pulses
+        TheAAxon:ask
+        TheAAsked,count
+        Fed:worms,count
+    A:K_Q
+      TheACode:Athe_Tank,variant:plain,dige:05a8101ca4ce277e
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      w:Athe_Tank
+        TheASynapse:hunger,wake:ask,sum:count
+          TheAWoke,count,pulses
+        TheASynapse:fed,from:Feeder,wake:eat,sum:count
+          TheAWoke,count=2,pulses=2
+        TheAAxon:ask
+        Fed:worms,count
+        TheAAsked,count
+        Fed:snails,count

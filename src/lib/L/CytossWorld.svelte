@@ -391,7 +391,9 @@
         patch_saw(name, top, inside)
     }
     function file_shape(rects: { kind: string, x: number, y: number, w: number, h: number }[]) {
-        saw(rects.map((r) => r.kind))
+        // the observer is a ghost now (LandPage.g THE OBSERVER feeds patch_saw from the data itself); this pane only tells it when the
+        //  ghost isn't watching this world (no A:Land — a data pane somewhere else)
+        if (!H?.o?.({ A: 'Land' })[0]?.o?.({ A: 'Kinds_' + name })[0]) saw(rects.map((r) => r.kind))
         const W = stage.clientWidth, Ht = stage.clientHeight, shape = new Map<string, Shape[number]>()
         for (const r of rects) {
             const had = shape.get(r.kind)

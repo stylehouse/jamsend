@@ -9,6 +9,7 @@
     import Cytoss from "./Cytoss.svelte"
     import LandWorld from "./LandWorld.svelte"
     import CytossWorld from "./CytossWorld.svelte"
+    import LandKinds from "./LandKinds.svelte"
     import { patch_cables, kind_hue, type Cable } from "./cytoss_patch"
     import LandJourney from "./LandJourney.svelte"
     import LandMember from "./LandMember.svelte"
@@ -59,11 +60,11 @@
             }
             const panes = (w?.o({ Pane: 1 }) ?? []).map((r: any) => {
                 const n = String(r.sc.Pane), code = !!r.sc.code
-                const b = !code && r.sc.find == null && !r.sc.calls && !r.sc.world && !r.sc.data && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
+                const b = !code && r.sc.find == null && !r.sc.calls && !r.sc.world && !r.sc.data && !r.sc.tour && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
                 return { n, doc: String(r.sc.doc), code, moved: built[String(r.sc.doc)] ?? '', line: Number(r.sc.line) || 1, at: r.sc.at ? String(r.sc.at) : '',
                     text: String(r.c.text ?? ''), see: r.sc.see ? (r.c.see ?? null) : null,
                     find: r.sc.find != null ? String(r.sc.find) : null, calls: r.sc.calls ? String(r.sc.calls) : null,
-                    graph: r.sc.calls ? graph_rows(r) : null, world: r.sc.world ? String(r.sc.world) : '', data: r.sc.data ? String(r.sc.data) : '', kinds: r.o({ Kind: 1 }).map((x: any) => String(x.sc.Kind)), within: r.sc.in ? String(r.sc.in) : '', all: !!r.sc.all,
+                    graph: r.sc.calls ? graph_rows(r) : null, world: r.sc.world ? String(r.sc.world) : '', data: r.sc.data ? String(r.sc.data) : '', tour: r.sc.tour ? String(r.sc.tour) : '', kinds: r.o({ Kind: 1 }).map((x: any) => String(x.sc.Kind)), within: r.sc.in ? String(r.sc.in) : '', all: !!r.sc.all,
                     play: r.o({ Play: 1 })[0] ? { name: String(r.o({ Play: 1 })[0].sc.Play), paused: !!r.o({ Play: 1 })[0].sc.paused } : null, focus: new Set<string>(r.o({ Focus: 1 }).map((x: any) => String(x.sc.Focus))), chain: b?.chain ?? [], error: b?.error ?? (!code && !lw ? 'no A:Lagoon standing yet' : ''), lit: lit(n) }
             })
             const layout = String(w?.o({ Layout: 1 })[0]?.sc.Layout ?? 'grid')
@@ -133,7 +134,7 @@
     })
     // the journey's latest thing, live: what each pane holds now, the kinds lit — and the tap's busiest call on this tab
     let journey_now = $derived(view.panes.map((p) => p.play ? `▶ ${p.play.name}${p.play.paused ? ' ⏸' : ''}${p.kinds.length ? ' ✦' + p.kinds.join(' ✦') : ''}`
-        : p.calls ? `calls ${p.calls}` : p.world ? `🌍 ${p.world}` : p.data ? `≈ ${p.data}` : p.find != null ? `🔎 ${p.find}` : `${p.doc.replace(/^.*\//, '')}:${p.line}${p.see ? ' 👁' : ''}`))
+        : p.calls ? `calls ${p.calls}` : p.world ? `🌍 ${p.world}` : p.data ? `≈ ${p.data}` : p.tour ? `🗂 ${p.tour}` : p.find != null ? `🔎 ${p.find}` : `${p.doc.replace(/^.*\//, '')}:${p.line}${p.see ? ' 👁' : ''}`))
     let journey_busiest = $derived.by(() => {
         void look.v
         const T = untrack(() => (H as any)?.top_House?.()?.c?.electrode)
@@ -532,6 +533,8 @@
                     <Cytoss n={p.n} doc={p.calls} graph={p.graph} onpick={(m) => run(`:pane open ${m} --reuse --code`)} onverb={(q) => { line = q; run(q) }} onclose={() => run(`:pane close ${p.n}`)} />
                 {:else if p.data}
                     <CytossWorld H={M} n={p.n} name={p.data} world={() => M?.o?.({ A: p.data })[0]?.o?.({ w: p.data })[0] ?? null} onclose={() => run(`:pane close ${p.n}`)} />
+                {:else if p.tour}
+                    <LandKinds n={p.n} name={p.tour} {M} onkind={(k) => run(`:pane kind ${k}`)} onmethod={(m) => run(`:pane open ${m} --reuse --code`)} onclose={() => run(`:pane close ${p.n}`)} />
                 {:else if p.world}
                     <LandWorld n={p.n} name={p.world} {M} census={() => world_of(p.world)} kinds={view.panes.find((x) => x.play?.name === p.world)?.kinds ?? []}
                         onkind={(k) => run(`:pane kind ${k}`)} onclose={() => run(`:pane close ${p.n}`)} />

@@ -86,6 +86,31 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
         **Next, the four directions (owner's own, in the order proposed):** (1) **the observer as a ghost** — the seen-facts (`cytoss_patch
          patch_saw`: kinds shown, kinds only found inside which, kinds never seen) reduced as particles (`%Kind,within:Office`) beside the
           census, so they outlive the tab and a Book can swear to them — small, testable, the bet's own move (view-state into C);
+           **✓ (1) BUILT 2026-11-28 — the observer is a ghost** (LandPage.g THE OBSERVER; pure reductions `src/lib/L/land_kinds.ts`, gate
+            `scripts/LandSee.spec.ts` "land_kinds"; **Book:LandKinds**, 5 steps, 5 oaths, green ×3 caveat 0).  Per world a pane shows (data,
+             world, a creation playing), `A:Land/A:Kinds_<World>/w:Kinds` looks at most once a second: `%Of:<World>,looks` (its `%Learnt:<sentence>`
+              under it, the newest 16) · `%Kind:<K>,n,most,since,top?,as,eg` › `%Key:<k>,as,eg` · `%Within:<Holder>` · `%Made|%Asked:<method>`
+               (the code's word, off Atlas's %Map of Ghost/Play/<World>.g).  Facts only grow; only `n` moves; the rows are the truth (the
+                kw.c cache is rebuilt from them).  **`:kinds [Name]`** answers the owner's three groups: SEEN (×n, most, inside what, its keys
+                 typed num|word|text|flag), NEVER SEEN (the code makes it — Post: `Rain` by Post_weather, `DeadLetters` by e_Post_lost), and
+                  SEEN BUT NO LINE SPELLS IT (Post: `Got` — minted from an object var; Garden: `Sprout`, `Flower` — `next[kind]`).  Seen live,
+                   headless, on /Desk?G=Land with Post playing (16 looks: 9 kinds, the dog's `req` › `timesup` among them).  **The doc → world
+                    map** came with it: `Land_world_for(doc)` — the standing world holding most of the kinds the doc's code MAKES, the basename
+                     only on a tie — so the calls pane's matter for Ghost/L/LandPage.g is w:Land, not a missing w:LandPage.
+                      Owed: Atlas counts `oa` as a probe but not a plain `.o({X` read, so "asked by" misses most askers (Post's `house.o({ Got: 1 })`);
+                       ✓ the screen's facts now come FROM the ghost (Kinds_look feeds `patch_saw`; a data pane feeds it only where no observer watches) —
+                        a calls pane alone draws "found inside" (headless: Letter › Office · Postie, no data pane open);
+                        ✓ kept across a reload: an observer that learnt something is persisted (Theory `TheA_persist`) into `top.stashed.land_kinds`
+                         and thawed on resume (`Land_kinds_thaw`) — headless with a persistent profile: 17 looks, reload, "thawed 1 observer", 19 looks.
+           **✓ (2) first slice BUILT 2026-11-29 — `:pane tour [Name]`** (`src/lib/L/LandKinds.svelte`, a `%Pane,doc:(tour),tour:<Name>`, kept in
+            the session): the observer's rows as cards, in the order the kinds first appeared — ×now / most with a fill bar, "stands on its own"
+             or "only inside X", what it IS in a kid's words (a number, a word, some words, a marker), its keys as typed chips, and ✚ maker /
+              ? asker buttons that open the method; a kind tapped lights its lines in a playing pane (`:pane kind`).  Below: the kinds the code
+               speaks of and the world never showed (dashed), and ✦ "no line of the code spells it" on a seen kind with no maker.  Learnt sentences
+                run along the top, newest first.  Seen headless on Post (26 looks: Rain moved from never-seen to seen at look 24 while filming).
+                 ✓ A card's ×n/most opens it (the DIVE): the rows of that kind standing now, each with where it sits ("Letter from:Ada to:Bo
+                  sent:29 re:11 — in Office:sorting"), up to 12 and a count of the rest — read off the live world.  Next: the tour reading every
+                   world, not one; a row in the dive opening as a pane of its own (its history, once the observer keeps one).
            (2) **a tour of the datatypes** — the kinds as a directory of the world's memory to dive into, indexed by (1);
             (3) **the data graph saying it comes from the running simulation** — liveness: the beat, what just changed, where a number came from;
              (4) **beyond one cytoscape per pane** — hand-drawn jacks and arrows, once (1)–(2) say what must be drawn.

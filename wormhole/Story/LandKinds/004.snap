@@ -1,0 +1,49 @@
+Snap:H
+  H:LandKinds,Run
+    A:LandKinds
+      w:LandKinds
+        req:wrangle,eternal,ok
+        req:stand_wait,finished
+        req:declare_wait,finished
+        saw:learnt,steps:13,at:1: Clock carries born / 1: Seed seen / 2: Seed carries age / 4: Sprout seen / 7: Flower seen / 8: Petal seen / 8: Petal found inside Flower
+        saw:learnt,steps:24,at:(nothing new)
+    A:Garden
+      w:Garden
+        Clock,beat:24,dontSnap,last:Infinity,born:2
+        Flower:tulip 2,age:5
+          Petal:1
+          Petal:2
+          Petal:3
+          Petal:4
+          Petal:5
+    A:Kinds_Garden
+      w:Kinds
+        Of:Garden,looks:25
+          Learnt:the code speaks of Clock,look:1
+          Learnt:the code speaks of Seed,look:1
+          Learnt:the code speaks of Petal,look:1
+          Learnt:Clock seen,look:1
+          Learnt:Clock carries born,look:2
+          Learnt:Seed seen,look:2
+          Learnt:Seed carries age,look:3
+          Learnt:Sprout seen,look:5
+          Learnt:Flower seen,look:8
+          Learnt:Petal seen,look:9
+          Learnt:Petal found inside Flower,look:9
+        Kind:Clock,n:1,most:1,since:1,top,as:flag
+          Key:beat,as:num,eg:0
+          Key:dontSnap,as:flag
+          Key:last,as:word,eg:Infinity
+          Made:Garden_clock
+          Key:born,as:num,eg:1
+        Kind:Seed,n:0,most:1,since:2,top,as:text,eg:rose 1
+          Made:Garden_grow
+          Made:Garden_bloom
+          Key:age,as:num,eg:1
+        Kind:Petal,n:5,most:6,since:9,as:num,eg:1
+          Made:Garden_bloom
+          Within:Flower
+        Kind:Sprout,n:0,most:1,since:5,top,as:text,eg:rose 1
+          Key:age,as:num,eg:0
+        Kind:Flower,n:1,most:2,since:8,top,as:text,eg:rose 1
+          Key:age,as:num,eg:0

@@ -1,0 +1,19 @@
+story:AthePondDeadline
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:6e1a589e6334d90c
+  step=2,desc:stand Clock_A — a slow Feeder — a Postbox on the same clock — K_P who asks for worms within two ticks,dige:2ea943aa5f47ca97
+    Assertion:an-ask-with-a,sentence:an ask with a deadline posts a letter to its own future — the postbox holds it due two ticks on
+  step=3,desc:tick the clock twice — the deadline comes before the worms,dige:4e94ee343dafe1fb
+    Assertion:the-deadline-comes-first,sentence:the deadline comes first — the asker is visited once and gives up — its wait is ended
+  step=4,desc:tick twice more — the slow feeder serves the worms after K_P gave up,dige:38008761994e63be
+    Assertion:an-answer-after-the,sentence:an answer after the deadline is late — kept as a row and never eaten silently
+  step=5,desc:a fast feeder — K_P asks for snails within three ticks — the answer comes first and revokes the deadline,dige:afb666b7213d3ded
+    Assertion:an-answer-before-the,sentence:an answer before the deadline revokes its letter — the deadline never visits the asker

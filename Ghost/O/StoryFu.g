@@ -2654,6 +2654,14 @@ story_drive(Run: House, w: TheC, run: TheC):
                 }
                 if (!held && was_ttlilt_held) {
                     was_ttlilt_timed_out = !!Run.c.poll_ttlilt_expired
+                    // name the wait(s) that ran out — the expired copies linger on Run until the next publish replaces them
+                    if (was_ttlilt_timed_out) {
+                        const now = now_in_seconds_with_ms()
+                        const by = (Run.o({ ttlilt: 1 }) as TheC[])
+                            .filter(t => !t.sc.timesup && (t.sc.timed_out || (t.sc.until_ts as number) <= now))
+                            .map(t => `${t.sc.of_w}/${(t.sc.req as any)?.sc?.req ?? '?'}`)
+                        run.c.timed_out_by = [...new Set(by)].join(' ') || undefined
+                    }
                     was_ttlilt_held = false
                 }
                 if (!held) wants_left_running = false
@@ -2861,7 +2869,9 @@ story_drive(Run: House, w: TheC, run: TheC):
             //  stood when time ran out, and a recording took that as the truth (AtheStoryPick, 2026-11-02).  A checked step that
             //   timed out is ok WITH A CAVEAT (the verdict below), counted first: 1 of 139 Books (VytoMemo step 4)
             if (run.c.step_timed_out) {
-                step.sc.timeout = 1
+                // named by the wait(s) that ran out (leave_running has no name — it stays 1)
+                step.sc.timeout = (run.c.timed_out_by as string) || 1
+                run.c.timed_out_by = undefined
             } else {
                 delete step.sc.timeout
             }

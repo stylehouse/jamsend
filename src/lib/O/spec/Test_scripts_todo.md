@@ -100,7 +100,7 @@ Need `~/chromelibs` (see the eye memory).  Each mints its own identity in its ow
 | `LinkKinds.spec.ts` | the markdown doc-link collector in `compile.ts` |
 | `SectResolve.spec.ts` | how a `§` link resolves (the reader half) |
 | `OathJoin.spec.ts` | the oath constellation: `story_swear` sites collected + joined |
-| `LandSee.spec.ts` | the hacker room's rung 2, "see" (`land_see.ts`): marks per line off the `%Map` rows, in words, and each .g line's compiled form at its offset from the def |
+| `LandSee.spec.ts` | the hacker room's rung 2, "see" (`land_see.ts`): marks per line off the `%Map` rows, in words, and each .g line's compiled form at its offset from the def; also the call graph's stems/segments/touches (`land_calls.ts`) and THE OBSERVER's reductions (`land_kinds.ts`: census, fold, declared, the doc→world map).  ⚠ run it with `SVELTEKIT_OUTDIR=.svelte-kit-vitest` — the default config rewrites `.svelte-kit/generated` and reloads every tab |
 
 **Vyto geometry** — `VytoFocus` (nobody is swallowed, pure function), `VytoFoldLadder` (where a wall falls), `VytoGauge` (a box can
  fall), `VytoPane` (the folio's geometry), `VytoPile` (the hand's law), `VytoSeat` (the seat partition).

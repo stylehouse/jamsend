@@ -59,7 +59,8 @@ a wake.
 - A ttlilt holds; it does not wake.  If the thing you are waiting for is pass-driven (a pump that only
   moves when the House thinks), the holder must wake the next pass itself while it waits.
 - Bound it generously and let running out be the failure: a step that ended on its ttlilt reports
-  `timeout:1` (runner_sweep prints `⏱ timeout step N`) — read that as a starve, not a green.
+  `timeout:<of_w>/<req>` naming the wait(s) that ran out (runner_sweep prints `⏱ timeout step 4(VytoMemo/memo_wait)`; a bare `1` is
+  leave_running) — read that as a starve, not a green.  Measured 2026-11-29: zero across 53 Musu+Hoho Books — a new one is news.
 
 ## timesup  (a ttlilt plus a decider — 2026-11-28, AtheoryNexus_todo F)
 

@@ -1,0 +1,27 @@
+Snap:H
+  H:LandKinds,Run
+    A:LandKinds
+      w:LandKinds
+        req:wrangle,eternal,ok
+        req:stand_wait,finished
+        req:declare_wait,finished
+    A:Garden
+      w:Garden
+        Clock,beat:0,dontSnap,last:Infinity
+    A:Kinds_Garden
+      w:Kinds
+        Of:Garden,looks:1
+          Learnt:the code speaks of Clock,look:1
+          Learnt:the code speaks of Seed,look:1
+          Learnt:the code speaks of Petal,look:1
+          Learnt:Clock seen,look:1
+        Kind:Clock,n:1,most:1,since:1,top,as:flag
+          Key:beat,as:num,eg:0
+          Key:dontSnap,as:flag
+          Key:last,as:word,eg:Infinity
+          Made:Garden_clock
+        Kind:Seed
+          Made:Garden_grow
+          Made:Garden_bloom
+        Kind:Petal
+          Made:Garden_bloom

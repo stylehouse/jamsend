@@ -7,6 +7,7 @@
 //   watching (a Book has no cave), and a Story step must never ride a wall-clock (CLAUDE.md).  Beat 5 swears that too.
 
 IMPORT()
+    import { kinds_declared } from "$lib/L/land_kinds"
 
 WorkshopStaple(A,w):
     w oai %req:wrangle,eternal
@@ -51,8 +52,11 @@ WorkshopStaple_say(gw):
     }
     return bits.join(' ')
 
-WorkshopStaple_stand(w):
-    i %desc:'load the Workshop and the Garden — stand the garden on this run'
+// quiet: another Book's beat says its own desc (a step keeps the first it is told)
+WorkshopStaple_stand(w, quiet):
+    if (!quiet) {
+        i %desc:'load the Workshop and the Garden — stand the garden on this run'
+    }
     this.expecting(w, 'stand_wait', 20, async () => {
         let top = this.top_House()
         if (typeof top.verbs_Workshop !== 'function') {
@@ -137,4 +141,112 @@ WorkshopStaple_witness(w):
     }
     if (String(w.c.listed || '').split(' ').indexOf('Garden') >= 0 && this.WorkshopStaple_at(w, 6)) {
         this.story_swear(w, 'the Workshop lists its creations — the Garden among them')
+    }
+
+// ── Book: LandKinds — THE OBSERVER (LandPage.g THE OBSERVER, src/lib/L/land_kinds.ts; HackTe_todo §0 0b direction 1) ──────────────
+//  The garden again, stepped by hand as WorkshopStaple does, with an observer beside it: A:Kinds_Garden / w:Kinds on this run, looking
+//   after every step.  What it must come to know, by itself, from the world alone (and the code's word, off Atlas's map of Garden.g):
+//    the kinds as they first appear · Petal only ever inside a Flower · Sprout and Flower made under no name a line spells (`next[kind]`)
+//     · the most that stood at once surviving the wilt · nothing new learnt when the rows are read back from text (a reload).
+LandKinds(A,w):
+    w oai %req:wrangle,eternal
+        await &LandKinds_drive,w,req
+        req%ok = 1
+
+async LandKinds_drive(w, req):
+    let run = this.c.run
+    if (run && run.sc && run.sc.mode === 'new') run.sc.total = 5
+    let n = run?.c.step_n
+    if (n != null && n !== req.c.did_step) {
+        req.c.did_step = n
+        if (n === 2) this.LandKinds_stand(w)
+        if (n === 3) this.LandKinds_grow(w)
+        if (n === 4) this.LandKinds_cycle(w)
+        if (n === 5) this.LandKinds_reread(w)
+    }
+    this.LandKinds_witness(w)
+
+LandKinds_kw(w):
+    return this.o({ A: 'Kinds_Garden' })[0]?.o({ w: 'Kinds' })[0] ?? null
+
+// beat 2 — the garden stood (WorkshopStaple's way), the observer beside it, and the code's word read: Garden.g mapped by Atlas into a
+//  free C (reachable from nothing, so never snapped — ~100 map rows are not this Book's subject), its kinds kept on the observer's rows
+LandKinds_stand(w):
+    i %desc:'stand the garden and an observer beside it — the observer reads what Garden.g says it makes before anything is seen'
+    this.WorkshopStaple_stand(w, 1)
+    this.expecting(w, 'declare_wait', 20, async () => {
+        let top = this.top_House()
+        await this.TheA_until(w, 'garden_stood', 15, () => !!this.WorkshopStaple_gw(w))
+        if (typeof top.Atlas_map_one !== 'function') {
+            await top.Lies_ghost_set('Ghost/L/Atlas.g')
+            await this.TheA_until(w, 'atlas_loaded', 12, () => typeof top.Atlas_map_one === 'function')
+        }
+        let doc = new TheC({ c: {}, sc: { Doc: 'Ghost/Play/Garden.g' } })
+        let nav = top.Atlas_nav()
+        if (nav) await top.Atlas_map_one(null, nav, doc)
+        let map = doc.o({ Map: 1 })[0]
+        w.c.declared = map ? kinds_declared(map.o({}).map((r) => r.sc)) : undefined
+        let old = this.o({ A: 'Kinds_Garden' })[0]
+        if (old) this.drop(old)
+        let kw = this.Kinds_stand(this, 'Garden')
+        this.Kinds_look(kw, this.WorkshopStaple_gw(w), w.c.declared)
+        w.c.looked = 1
+    })
+
+// beat 3 — the garden's first thirteen steps, a look after each: planted, sprouted, flowered, five petals, a new seed
+LandKinds_grow(w):
+    i %desc:'step the garden thirteen times — the observer looks after every step and learns each kind as it first stands'
+    let gw = this.WorkshopStaple_gw(w)
+    let kw = this.LandKinds_kw(w)
+    if (!gw || !kw) return
+    let learnt = []
+    for (let k = 1; k <= 13; k++) {
+        this.WorkshopStaple_step(gw)
+        for (const s of this.Kinds_look(kw, gw, w.c.declared)) learnt.push(k + ': ' + s)
+    }
+    w.c.grow_learnt = learnt
+    w.i({ saw: 'learnt', steps: '13', at: learnt.join(' / ') })
+
+// beat 4 — on to step 24: the rose wilts, the tulip flowers — nothing NEW of its kind, but the count now moves and the most stays
+LandKinds_cycle(w):
+    i %desc:'keep stepping to 24 — the rose wilts and the tulip flowers — the count now moves and the most ever stays'
+    let gw = this.WorkshopStaple_gw(w)
+    let kw = this.LandKinds_kw(w)
+    if (!gw || !kw) return
+    let learnt = []
+    for (let k = 14; k <= 24; k++) {
+        this.WorkshopStaple_step(gw)
+        for (const s of this.Kinds_look(kw, gw, w.c.declared)) learnt.push(k + ': ' + s)
+    }
+    w.c.cycle_learnt = learnt
+    w.i({ saw: 'learnt', steps: '24', at: learnt.join(' / ') || '(nothing new)' })
+
+// beat 5 — forget the cache (as a reload does) and look again: the facts come back from the rows, and the same garden teaches nothing
+LandKinds_reread(w):
+    i %desc:'forget what the observer holds in memory and look again — the rows are the facts — nothing new is learnt'
+    let gw = this.WorkshopStaple_gw(w)
+    let kw = this.LandKinds_kw(w)
+    if (!gw || !kw) return
+    kw.c.facts = null
+    w.c.reread_learnt = this.Kinds_look(kw, gw, w.c.declared)
+    w.i({ saw: 'reread', learnt: '' + w.c.reread_learnt.length })
+
+LandKinds_witness(w):
+    let kw = this.LandKinds_kw(w)
+    if (!kw) return
+    let K = (name) => kw.o({ Kind: name })[0]
+    if (w.c.looked && this.WorkshopStaple_at(w, 2) && w.c.declared && K('Seed')?.o({ Made: 1 }).length && !K('Seed').sc.since) {
+        this.story_swear(w, 'the observer knows what the code makes before it is seen — Seed is made by name and not yet seen')
+    }
+    if (this.WorkshopStaple_at(w, 3) && K('Petal')?.sc.since && !K('Petal').sc.top && K('Petal').o({ Within: 'Flower' })[0]) {
+        this.story_swear(w, 'a Petal is only ever found inside a Flower')
+    }
+    if (this.WorkshopStaple_at(w, 3) && K('Sprout')?.sc.since && !K('Sprout').o({ Made: 1 }).length && !K('Sprout').o({ Asked: 1 }).length) {
+        this.story_swear(w, 'a Sprout is seen though no line of the code spells one — the observer catches what reading misses')
+    }
+    if (this.WorkshopStaple_at(w, 4) && w.c.cycle_learnt && K('Flower') && Number(K('Flower').sc.most) >= Number(K('Flower').sc.n || 0) && Number(K('Flower').sc.most) >= 1) {
+        this.story_swear(w, 'the count of a kind now moves and the most that ever stood stays')
+    }
+    if (this.WorkshopStaple_at(w, 5) && w.c.reread_learnt && w.c.reread_learnt.length === 0) {
+        this.story_swear(w, 'the rows are the facts — read back after a forgetting the same garden teaches nothing new')
     }

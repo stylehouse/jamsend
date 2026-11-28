@@ -1,0 +1,5 @@
+Snap:H
+  H:LandKinds,Run
+    A:LandKinds
+      w:LandKinds
+        req:wrangle,eternal,ok
