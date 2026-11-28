@@ -305,7 +305,9 @@
     let hl_slug = $state<string | null>(null)
     let hl_timer: ReturnType<typeof setTimeout> | undefined
     let _covered_seen: typeof covered = null
-    function clear_hl() { hl_slug = null; if (hl_timer) { clearTimeout(hl_timer); hl_timer = undefined } }
+    // a line no cap here owns — the built-in story_matching rules forgave it (in code, not editable here): said, not silent
+    let hl_builtin = $state(false)
+    function clear_hl() { hl_slug = null; hl_builtin = false; if (hl_timer) { clearTimeout(hl_timer); hl_timer = undefined } }
     $effect(() => {
         const c = covered
         if (c && c !== _covered_seen) { _covered_seen = c; on_covered(c) }
@@ -319,7 +321,11 @@
             const m = grp.caps.find(cp => cap_hits_line(cp, c.left, c.right))
             if (m) { cap = m; ref = grp.ref; break }
         }
-        if (!cap) return                       // owned only by a code default — nothing to reveal
+        if (!cap) {                            // owned only by a code default — say so (it used to reveal nothing: a dead click)
+            clear_hl(); expanded = true; hl_builtin = true
+            hl_timer = setTimeout(clear_hl, 4000)
+            return
+        }
         const slug = String(cap.sc.Entcase)
         if (hl_slug === slug) {                // second click → edit (local or shared, both inline)
             clear_hl(); expanded = true
@@ -458,7 +464,7 @@
     //#endregion
 </script>
 
-{#if active || caps.length || shared.length}
+{#if active || caps.length || shared.length || hl_builtin}
 <div class="ea">
     <div class="ea-hdr">
         <Vexpandy bind:expanded />
@@ -467,6 +473,7 @@
     </div>
 
     {#if expanded}
+    {#if hl_builtin}<div class="ea-builtin">forgiven by a built-in rule (story_matching, in code) — no Entcase here to edit</div>{/if}
     <!-- existing authored caps — CRUD list -->
     {#each caps as cap (cap.sc.Entcase)}
         {@const tally = cap_tally(cap)}
@@ -615,6 +622,7 @@
         border-radius: 3px;
         padding: 0.3rem 0.4rem;
         font-size: 0.78rem;
+    .ea-builtin { color: #9a8; font-size: 0.72rem; padding: 2px 6px; border-left: 2px solid #9a8; margin: 2px 0 }
     }
     .ea-hdr { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem }
     /* the Vexpandy V resting too dim (#484848) on the panel's dark bg — lift it to the

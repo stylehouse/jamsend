@@ -115,7 +115,7 @@ if (val('swap')) { await sleep(5000); await ready('after swap') }
 const fixtures = (b) => readdirSync(join(STORY, b)).filter(f => /^\d{3}\.snap$/.test(f)).length
 
 const once = (b) => {
-    const r = ask('run', b, '--watch', ...(flag('desk') ? ['--desk'] : []))
+    const r = ask('run', b, '--watch', ...(flag('old-story') ? ['--old-story'] : []))
     const polls = r.out.split('\n').filter(l => l.startsWith('… {')).map(l => { try { return JSON.parse(l.slice(2)) } catch { return null } }).filter(Boolean)
     const last = polls[polls.length - 1]
     const out = last?.outcome || {}
@@ -231,7 +231,7 @@ for (const b of books) {
     if (mark === '?' && hollow(b, r.total)) { mark = '∅'; note = 'HOLLOW — method never ran (its toc lacks Stands:<Ground>?)' }
     tally[mark]++
     // steps that ENDED ON A TIMEOUT (a ttlilt ran out — Story stamps Step%timeout): a green made of waiting is not a pass, said
-    const timeouts = mark === '∅' ? [] : (json_after(ask('steps').out, 'steps: ')?.steps || []).filter(s => s.timeout).map(s => s.n)
+    const timeouts = mark === '∅' ? [] : (json_after(ask('steps').out, 'steps: ')?.steps || []).filter(s => s.timeout).map(s => typeof s.timeout === 'string' ? `${s.n}(${s.timeout})` : s.n)   // a named timeout says which wait ran out
     const counts = mark === '∅' || mark === '?' ? '' : ` ${r.done}/${fx || r.total}${r.caveat ? ` caveat ${r.caveat}` : ''}`
         + (timeouts.length ? `  ⏱ timeout step ${timeouts.join(',')}` : '')
     say(`${mark} ${b}${counts}${note ? '  ' + note : ''}`, !quiet || mark === '✗' || mark === '∅')

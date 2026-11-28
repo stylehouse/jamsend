@@ -1164,9 +1164,14 @@
             if (!Li) return w.i({ see: '⏳ Library...' })
         }
 
-        const picks_a_book = (bname: string) => {
+        // EVERY STORY STARTS IN A DESK where the tab can stand one (owner 2026-11-28: "no Story.svelte left after this") — a tab
+        //  holding A:Runner takes the Book as a Desk job (LiesFunk Lies_desk_book).  old: the retiring page H:Story, asked for by
+        //   --old-story (resetStory,old_story) and taken by a tab with no Runner to give the job to.
+        const picks_a_book = (bname: string, old = false) => {
             if (Li) H.auto_spool_book_sample(Li)   // one %sample for the run being replaced (library only)
-            H.auto_reset_story(bname)
+            const deskable = !old && !!H.o({ A: 'Runner' })[0] && typeof (H as any).Runner_job === 'function' && typeof (H as any).Lies_desk_book === 'function'
+            if (deskable) void (H as any).Lies_desk_book(bname)
+            else H.auto_reset_story(bname)
             w.c.ave?.roai({ activeBook: 1 }, { Book: bname })
         }
 
@@ -1193,7 +1198,7 @@
                 ?? (Li ? (Li.o({ Book: 1, active: 1 }) as TheC[])[0]?.sc.Book : undefined)
                 ?? (H.c.book as string | undefined)
             H.diag(`resetStory elvis received bname=${bname}`)
-            if (bname) picks_a_book(bname)
+            if (bname) picks_a_book(bname, !!ev.sc.old_story)
         }
         // ── quitStory elvis ── a clean hang-up (Lies_engage_release): tear the Story world down to
         //   H:Mundo and stay IDLE — no rebuild (unlike resetStory).  The runner keeps its

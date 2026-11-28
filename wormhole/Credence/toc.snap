@@ -200,7 +200,7 @@ Waft:Credence
       Funkcion:Storying,of_Book:Understandity
       Funkcion:Storying,of_Book:Understandium
       Funkcion:Storying,of_Book:Engage
-      Funkcion:Storying,of_Book:Educarium,brand_new:1
+      Funkcion:Storying,of_Book:Educarium,brand_new:1,unusual:a room — BigWordland's editor recipe (Editron's sibling) — deliberate runs only
       Funkcion:Storying,of_Book:HohoSearch
       Funkcion:Storying,of_Book:HohoTtlilt
       Funkcion:Storying,of_Book:RehealSmoke
@@ -217,7 +217,7 @@ Waft:Credence
       Funkcion:Storying,of_Book:LagoonStaple
       Funkcion:Storying,of_Book:LagoonCave,born:2026-10-20,desc:the cave over the hole — what is typed stands as a spine of files with their stem families — pressing a file lays its methods in order — pressing a method lands its code
       Funkcion:Storying,of_Book:WorkshopStaple,born:2026-10-20,desc:a creation is a ghost with one world the Workshop stands — the Garden plants — sprouts — flowers and wilts by name — and a creation nobody watches gets no heart
-      Funkcion:Storying,of_Book:Hackarium
+      Funkcion:Storying,of_Book:Hackarium,unusual:a room — the hacker room recipe (Educarium and Editron's sibling) — deliberate runs only
       Funkcion:Storying,of_Book:Editron,unusual:destination — stands the editor app to use — not a regression test (and hangs a runner)
   What:Boot,desc:arrival machinery — the boot permission gate and its capability honesty — the phone-arc Books pile on here
     Funkcion:StoryTimes

@@ -111,8 +111,11 @@
 
     // story_w — the Story world (A:Story/w:Story), same lookup story_save uses.
     //   EntropyArrest reads its The/EntropyArrest bucket and elvistos commits back.
+    //   On a Desk the Story stands INSIDE A:Desk (Ground.g Desk) — missed, Storui had no Story world there: no EntropyArrest bar, and
+    //    a diff glow without the borrowed profiles, so their forgiven lines read as problems (owner 2026-11-28)
     let story_w = $derived.by((): TheC | undefined => {
-        const A = H.o({ A: 'Story' })[0] as TheC | undefined
+        void H.version
+        const A = (H.o({ A: 'Story' })[0] ?? (H.o({ A: 'Desk' })[0] as TheC | undefined)?.o({ A: 'Story' })[0]) as TheC | undefined
         return A?.o({ w: 'Story' })[0] as TheC | undefined
     })
 

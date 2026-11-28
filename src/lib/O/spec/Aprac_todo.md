@@ -7,6 +7,47 @@
 
 ## 0. START HERE (2026-10-22)
 
+**Newest (2026-11-28): STORICA TAKES OVER FROM STORUI — transcribe, don't borrow (owner: "we've just been borrowing a big chunk of the
+ UI code from Storui but it's time to mostly transcribe it into the new Storica").**  Standardise on the new Story: Desk + `StoryFu.g`.
+- **EVERY RUN IS A DESK RUN now (2026-11-28, owner: "no Story.svelte left after this").**  `Lies_become_book_drive` defaults
+   `desk = true` (LiesFunk.svelte), so the editor's become_book, `runner_ask run` and `runner_sweep` all stand StoryFu.g in a Desk.
+    `--old-story` (runner_ask, runner_sweep) is the one way back, kept only to compare until Story.svelte is deleted; `--desk` is a no-op.
+     (Why the old check never bit: the editor's path, `Lies_become_book_recv`, never passed `desk` and never asked `Lies_page_runs`.)
+   **First run after a reload redded step 1 — FIXED 2026-11-28 (4/4 green on fresh reloads), two causes:**
+    (a) LiesCurse sent its first-cursor cold `Lies_want` EVERY tick until the Spotlight landed; a slow tick (a profile Waft opening beside
+     the test) minted a second one → an extra `req:wants` line, a structural change nothing forgives.  Now one in flight (`w.c.cold_want_at`,
+      retry after 2s) — LiesCurse.svelte.  (b) On a tab's first run the borrowed profile opens only as the run ENDS, so steps are forgiven
+       by the post-run sweep — which took step 1 a moment before the profile landed and swept it red for good.  The sweep now opens any
+        missing profile and waits for it (8s cap, `⚠ EntropyProfile never opened`) — StoryFu.g sweeping block.  Opening it EARLIER
+         (before step 1) was tried and reverted: it reddened every step (via (a)).  Still true: a first run's steps are forgiven at the
+          sweep, not inline.  Storica says "✗ structure: … they part at line N" and why a reached line stayed red (out of band: ratio vs allowance).
+   **Story.svelte's footprint (measured 2026-11-28):** mounted ONCE, `Ghost.svelte:81` (the ghost list every tab mounts); StoryFu.g
+    defines all 67 of its methods, so dropping it loses no method.  What still routes to the page H:Story: Auto `resetStory` (24 callers —
+     the `?B=<Book>` boot, the editor's co-resident Run at LiesFunk ≈:4408, `--old-story`) and `Lies_story_w`'s non-desk branch.
+   **To retire Story.svelte:** sweep everything on the Desk default (sonnet agent), fix what reds only there, then delete Story.svelte,
+    Storui (once Storica has items 2–4) and the old page `H:Story` path (`resetStory`, `Lies_story_w`'s non-desk branch).
+- **STORICA IS STORUI NOW (2026-11-28, owner: "I want EXACTLY the same UI, down to every last detail, but ported to new reactivity").**
+   `Storica.svelte` = `Storui.svelte`'s markup and styles WHOLE, with only how it hears changed: after each settled flush (ave's version
+    — the one subscription kept) the screen walks two views through the door — `analysis` says `story_analysis%said` (StoryFu: run bar,
+     strip, notes, contract, Entcases as ONE scalar) and `live` says each Step's verdict + snaps — and every derive reads `tick` (their
+      commit counters) with the tree untracked.  No `void Step.version`, no `H.ave.ob` in a derive.  Kept: live_poll's lever, EntropyArrest
+       as a child.  Desk fixes riding along: the Story is found in A:Desk; asks go to that Story's w.  Story_plan mounts Storica ONLY;
+        Storui stays for the retiring page Story (Story.svelte).  Checked on HohoFlush by `runner_ask dom` (pips, diff + glow, modes,
+         EntropyArrest + covered click, note add/delete, trace).  The first Storica (arrested panel, focus/since lenses, leash, Stuffica
+          snap view) was dropped — not what was asked; its "why a reached line stayed red" explanation is worth re-adding INTO this UI.
+   Fixed the same day, found by reading the page: a reset left the dead run's `This` first in ave (Story_plan now drops it);
+    Storui's world lookup missed A:Desk (no EntropyArrest bar, profiles missing from the glow — the owner's "3 problems inside a caveat-ok");
+     a built-in-only forgiven line now says so in EntropyArrest instead of a dead click.
+   Next: delete Story.svelte + Storui + the page `H:Story` path (`resetStory`, `Lies_story_w`'s non-desk branch).
+- **Rules the transcription must keep** (Stuffica, not Storui's habits): views commit once per run and are read untracked
+   (`Stuffica_points`), a part redraws only on its own view's commit (`O/ui/screen.svelte.ts`), clicks are arrivals at the door
+    (`Stuffica_arrive`).  `spec/reactivity_docs.md` is PRE-Stuffica (its own warning) — read `Atheory_design.md §3` for the era.
+- **Beyond the transcription:** timesup-era directions for Storica (drops named apart, holds by kind, frontier C) are parked at
+   the END of this doc, "Parked — Story going Atheory-esque".
+- **Test Book: HohoFlush** (`EntropyProfile,Wref:Trope/Lies/NormalEntropy`; step 1 forgives `want=<ms>` by `wants_want-want`, every
+   step forgives `self,round`).  `node scripts/runner_ask.mjs run HohoFlush --desk --runner=e747cbed6a9ca919`; revert its
+    Credulate/Credulation churn after.  The panel is right when step 1 names `wants_want-want` and `self,round (built-in)`.
+
 **Newest (2026-11-04): Stuffica's In and Out are built, and Stuffmush is its first explorer.**  `O/ui/Stuffmush.svelte` (Stuffing on a
  view: open-gated deep walk, Stuffing's grouping, Matstyle hue per mainkey) replaces the C** dump on `?G=` pages.  Clicks arrive at
  `Stuffica_arrive` → one take on `%TheAIO:screen` → rows on the Seem (`%TheAOpen`/`TheAShut`/`TheAPin`/`TheAAt`, named by PATH so a re-walk keeps them) → walk + commit in UItime.  H|A|w open by
@@ -367,3 +408,29 @@ Because each .g has exactly one home Ground, the Grounds partition the code, so 
 *As built (2026-10-22), where it differs from the proposal:* the owner saw that sucking a sprinkle out of a larger pile IS a
  Seem — so a view is a Seem on the compartment it shows (not a separate compartment with a synapse), walked when the run's
   `%TheAWent` names that compartment; the "pure move" is the walk; the commit is plain equivalence on what the sheet says.
+
+## Parked — Story going Atheory-esque (from the Atheory agent, 2026-11-28; owner: "park some of these future directions")
+
+**Timesup, as Story sees it.**  `req/%timesup:<Method>,fire_in:<secs>` is a ttlilt with a decider: it holds Story's snap like a
+ ttlilt; when due the House sends it a letter (`e:timesup`) and `this.Method(req, row)` decides — finish|drop the req, re-arm
+  (`i_req_timesup` again, same method, replaces the row), or leave it.  A req that finishes first drops its timesup unrun.  Arm with
+   `H.i_req_timesup(req, secs, 'Method')` or `expecting()`'s fifth argument.  In Hovercraft: the ttlilt publish walker carries
+    timesups as Run copies `{ttlilt, of_w, until_ts, req, timesup:<Method>}` (`.c.row` back to the row); a timesup copy HOLDS while its
+     row is live and unhandled, even past its deadline — never "expired", never a `⏱ timeout`; `e_timesup` wakes with `ponder_now`
+      after a decision (a throttled wake let Story snap before the think that reads it).  Armed today by Book:AtheTimesup,
+       `TheA_until`/`TheA_watch` (Theory.g — WorkshopStaple_await, VytoStaple_await) and the Ghost/Play/Post.g dog.  Design:
+        `AtheoryNexus_todo.md` F; rules: `Coding_guide.md` "timesup".  **AtheTimesup ran green under the Desk** (sweep 2026-11-28).
+
+1. **Storica names encode-time drops apart from compare-time forgiveness.**  AtheTimesup's own `Entcase:Self_round` is `means,drop` (a
+    watch's round count follows the wall clock) — it strips the key AT ENCODE, so the line never reaches the diff and the arrested
+     panel (which reads spayers, compare-time) can't see it at all.  Wanted: a quiet "dropped at encode" row listing the Book's
+      `means,drop` Entcases by name, beside the built-in `self,round` forgiveness, so a reader sees both kinds of silencing.
+2. **Holds by kind.**  A step held by a timesup should say its method and its fuse (deadline `.c.row.c.at`), not just "held by w:X".
+    `:letters` (Theory.g `TheA_letters`) already reads sent letters, timesups and holds per House — Storica's trace lens or the
+     open-step line is where it would show.
+3. **Frontier C: a step ends on news; a deadline is an alarm.**  `expecting()` callers can opt into a timesup (fifth argument) so
+    running out is DECIDED by a method rather than becoming a caveated green.  Candidates: the `⏱ timeout step N` greens the
+     sweep reports.
+4. **VytoMemo step 4 race** (≈1 in 5): the memo holds before its 14s ttlilt runs out → red against a fixture that recorded the
+    timeout.  Wants the step to end on the memo's verdict (`VytoTesting.g` `VytoMemo_sleep_await`) — a timesup, per 3.
+5. **Parked hard: `Sounditron_await` → `TheA_until`** (the music boot waits).  Risky to boot timing; a quiet runner, if ever.

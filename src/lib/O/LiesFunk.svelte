@@ -2073,7 +2073,10 @@ await M.eatfunc({
         //  land here).  When the authority says this Book needAC (from Waft:Credence), SECURE the real
         //   voice FIRST — before the run begins — so the AC-wait is never inside a step's clock.  Then
         //    open the durable run-record, stash awaiting_verdict{book}, and resetStory onto it.
-        async Lies_become_book_drive(w: TheC, book: string, needAC = false, needsFSA = false, ledger_dige?: string, pins?: { name: string, dige: string }[], desk = false) {
+        //  EVERY RUN STANDS A DESK (owner 2026-11-28: "the non-Desk Story is still running when I run a Book from the editor … no
+        //   Story.svelte left after this") — the editor's become_book, runner_ask and sweeps all run StoryFu.g in a Desk.  desk=false
+        //    (runner_ask --old-story) is the one way back to the page's H:Story, kept only to compare against until Story.svelte goes.
+        async Lies_become_book_drive(w: TheC, book: string, needAC = false, needsFSA = false, ledger_dige?: string, pins?: { name: string, dige: string }[], desk = true) {
             const H = this as House
             // DUPLICATE-DISPATCH GUARD (the begun-wedge root cause, 2026-07-30 — see Vyto_todo THE PIN
             //  BUILD LOG): runner_ask.mjs retries the SAME `run` ask on a lost/delayed ack (its own
@@ -2145,7 +2148,7 @@ await M.eatfunc({
             if (desk) await H.Lies_desk_book(book)
             else {
                 H.top_House().c.desk_running = undefined
-                H.top_House().i_elvisto('Auto/Auto', 'resetStory', { Book: book })
+                H.top_House().i_elvisto('Auto/Auto', 'resetStory', { Book: book, old_story: 1 })   // --old-story: the page H:Story, by ask
             }
             H.Lies_runner_phase(w, 'story_begun', { book })   // blip: Run kicked (Book sweep / cell click)
             H.tlog(`🎬 become_book drive → ${book}`)
@@ -2714,7 +2717,44 @@ await M.eatfunc({
                 name: 'atime', where: 'any', writes: 0, args: '[--since=ms] [--k=N]',
                 desc: 'the Atime hold ring — who held the beliefs mutex, how long, how long they queued; per House and per holder',
                 run: (w: TheC, ask: any) => H.top_House().atime_reduce(Number(ask?.since) || 0, Number(ask?.k) || 12),
+            }, {
+                name: 'dom', where: 'any', writes: 0, args: '<css selector> [--html] [--click=N] [--value=text --at=N [--enter]] [--max=chars] [--win=hook]',
+                desc: 'what the page SHOWS — each element matching the selector, its text (or html); --click=N clicks match N first and reads 400ms later',
+                run: (w: TheC, ask: any) => H.Lies_dom_verb(ask),
             }]
+        },
+        // the dom verb's body (a verbs_* table stays sync): read the rendered page, so a UI claim is checked, not assumed
+        async Lies_dom_verb(ask: any) {
+            if (typeof document === 'undefined') return { error: 'no document here' }
+            // --win=<name>: a page's own debug hook (window.<name>, a function or a map of them) — what a component believes
+            if (ask?.win) {
+                const hook = (window as any)[String(ask.win)]
+                if (typeof hook === 'function') return { win: hook() }
+                if (hook && typeof hook === 'object') return { win: Object.fromEntries(Object.entries(hook).map(([k, f]: any) => [k, typeof f === 'function' ? f() : f])) }
+                return { error: `no window.${ask.win}` }
+            }
+            const sel = String(ask?.name ?? ask?.sel ?? 'body')
+            const max = Number(ask?.max) || 4000
+            let els = Array.from(document.querySelectorAll(sel)) as HTMLElement[]
+            // --value: type into match --at (an input bound by bind:value hears 'input'); --enter presses Enter on it after
+            if (ask?.value !== undefined) {
+                const el = els[Number(ask.at) || 0] as HTMLInputElement | undefined
+                if (!el) return { error: `no match #${ask.at ?? 0} for ${sel}`, count: els.length }
+                el.value = String(ask.value === 1 ? '' : ask.value)
+                el.dispatchEvent(new Event('input', { bubbles: true }))
+                if (ask.enter) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+                await new Promise((r) => setTimeout(r, 400))
+                els = Array.from(document.querySelectorAll(sel)) as HTMLElement[]
+            }
+            if (ask?.click !== undefined) {
+                const el = els[Number(ask.click) || 0]
+                if (!el) return { error: `no match #${ask.click} for ${sel}`, count: els.length }
+                el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+                await new Promise((r) => setTimeout(r, 400))
+                els = Array.from(document.querySelectorAll(sel)) as HTMLElement[]
+            }
+            return { count: els.length, els: els.slice(0, 40).map((el, i) => ({ i, tag: el.tagName.toLowerCase(), cls: String(el.className?.baseVal ?? el.className ?? '').slice(0, 80),
+                text: String(ask?.html ? el.outerHTML : (el.innerText ?? el.textContent ?? '')).slice(0, max) })) }
         },
         async Lies_runner_ask_recv(w: TheC, frame: any): Promise<boolean> {
             const H    = this as House
@@ -3116,7 +3156,7 @@ await M.eatfunc({
                             if (!chk.ok) { ok = false; result = { error: chk.reason, engagement: H.Lies_engagement(w) ?? null } }
                             else {
                                 H.Lies_engage(w, client, ask.book)
-                                H.Lies_become_book_drive(w, ask.book, !!ask.needAC, !!ask.needsFSA, undefined, undefined, !!ask.desk || H.Lies_page_runs('Runner'))   // CLI-carried caps → secure AC / gate FSA pre-run (it read Credence for us)
+                                H.Lies_become_book_drive(w, ask.book, !!ask.needAC, !!ask.needsFSA, undefined, undefined, !ask.old_story)   // CLI-carried caps → secure AC / gate FSA pre-run (it read Credence for us)
                                 result = { accepted: true, book: ask.book, uid: H.Lies_rungo_record(w)?.sc.uid ?? null, engaged: client, needAC: !!ask.needAC, needsFSA: !!ask.needsFSA }
                             }
                         })

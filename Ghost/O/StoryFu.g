@@ -123,7 +123,6 @@ IMPORT()
     import { tick } from "svelte"
     import { now_in_seconds, now_in_seconds_with_ms }     from "$lib/Common"
     import { ANSWER_CALLS_TICK_MS, House } from "$lib/O/Housing.svelte"
-    import Storui                       from "$lib/O/Storui.svelte"
     import Storica                      from "$lib/O/Storica.svelte"
     import { ground_include, ground_flavoured } from "$lib/A/ground"
     import { SoundSystem }              from "$lib/O/Audio.svelte"
@@ -816,6 +815,13 @@ story_analysis(w: TheC):
         // avg_step: averaged per-step time from The/TimeSpool (set on run completion by
         //  collect_time_sample) — null until the first run finishes.  Glanced in the run bar.
         an.sc.avg_step  = ((The?.o({ TimeSpool: 1 })[0] as TheC)?.o({ TimeTotal: 'step' })[0]?.sc.avg as number) ?? null
+        // said — all of the above as ONE scalar, so a screen's view (Storica: says ['said']) commits exactly when what it shows moved;
+        //  the objects above are new each call and would say nothing.  Plus the contract and the Entcases, which the panel also shows
+        const scalars = (sc: any) => Object.fromEntries(Object.entries(sc || {}).filter(([, v]) => v == null || typeof v !== 'object'))
+        an.sc.said = JSON.stringify([an.sc.run_sc && scalars(an.sc.run_sc), frontier, open_at, bad_count, the_steps, an.sc.avg_step,
+            Object.entries(notes).map(([n, N]) => [n, N.map(x => x.sc)]),
+            The?.o({ step: 1 }).map(s => s.o({ Assertion: 1 }).length),
+            The?.o({ EntropyArrest: 1 })[0]?.o({ Entcase: 1 }).map(x => x.sc.Entcase)])
         ;V.Story && console.log(`📊 story_analysis: the_steps=${the_steps.length} live=${(w.c.This)?.o({Step:1}).length ?? 0} frontier=${frontier}`)
         ave.bump_version()
 
@@ -1640,7 +1646,11 @@ Story_plan(A: TheC, w: TheC, book: string):
         w.c.This = w.i({ This: 1, Story: book })
 
         const ave   = H.oai_enroll(H, { watched: 'ave' })
-        // This appears in both w/* and ave
+        // This appears in both w/* and ave — the ONLY one there: a Desk's House outlives its Story (Desk_reset stands a new one in
+        //  it), so a reset left the dead run's This first in ave and every face reading ave's This sat on the old run (owner 2026-11-28)
+        for (const old of ave.o({ This: 1 })) {
+            ave.drop(old)
+        }
         ave.i(w.c.This)
         w.c.swatchC = ave.oai({ swatches: 1 })
         w.c.ave     = ave
@@ -1659,8 +1669,8 @@ Story_plan(A: TheC, w: TheC, book: string):
         // oai on the child is idempotent — subsequent Story_plan calls are no-ops.
         const uis = H.oai_enroll(H, { watched: 'UIs' })
         // .c.fu — runtime only (never snapped): Otro frames a UI StoryFu registered, so the new generation is told apart on sight
-        uis.oai({ UI: 'Story', component: Storui }).c.fu = 1
-        // Storica — Storui rebuilt on Stuffica views (spec/Aprac_todo.md §0 "Next" 2), mounted beside it until it can replace it
+        // Storica — Storui itself (markup and styles whole) on the screen's views: it replaces Storui here (owner 2026-11-28).
+        //  Storui stays only for the retiring page Story (Story.svelte, --old-story)
         uis.oai({ UI: 'Storica', component: Storica }).c.fu = 1
 
         const stylesC = this.The_Styles(w)
@@ -2179,6 +2189,25 @@ async Story(A: TheC, w: TheC):
             //     %swept and stays red, pulling ok_pct down honestly.  When the last bad step is
             //      resolved we fire storyFinished, so Cred_run_outcome reads the swept result —
             //       green, tagged.  Nothing is re-recorded; the snap on disk stays honest.
+            // the borrowed EntropyProfiles must be IN before anything is forgiven — on a tab's first run the profile can open only
+            //  as the run ends, and a sweep that took step 1 a moment before it landed swept it red for good while steps 2..7 went
+            //   green (HohoFlush, first run after every reload, 2026-11-28).  The run is over, so opening one now perturbs no snap.
+            //    Capped at 8s: a profile that never opens can't wedge the verdict (its lines then stay red, by name, as before).
+            {
+                const waiting = ((w.c.The as TheC | undefined)?.o({ EntropyProfile: 1 }) ?? [])
+                    .filter((p: TheC) => p.sc.Wref && !H.entropy_profile_waft(p.sc.Wref as string))
+                run.c.sweep_profiles_since ??= Date.now()
+                if (waiting.length && Date.now() - run.c.sweep_profiles_since < 8000) {
+                    for (const p of waiting) {
+                        if (p.c.opened) continue
+                        H.top_House().i_elvisto('Lies/Lies', 'Lies_open_Waft', { path: p.sc.Wref })
+                        p.c.opened = true
+                    }
+                    setTimeout(() => H.main(), 150)
+                    return w.i({ see: `⏳ profile ${waiting[0].sc.Wref} before forgiving...` })
+                }
+                if (waiting.length) console.warn(`⚠ Story: EntropyProfile never opened in 8s — ${waiting.map((p: TheC) => p.sc.Wref).join(' ')}`)
+            }
             const n        = run.sc.sweeping as number
             const snap_req = await wh.oai({ req: 'read_snap', wh_path: run_path, wh_op: 'read_snap', wh_step: n })
             if (!H.i_elvis_req(w, 'Wormhole', 'wh_op', { req: snap_req }))

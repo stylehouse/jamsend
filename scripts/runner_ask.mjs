@@ -584,7 +584,7 @@ const CLIENT = clientId()
 
 // once: the same logical ask across insisting re-sends — a tab still working on it joins rather than runs twice
 const ask = { op, client: CLIENT, once: `${stamp}-${op}` }
-if (op === 'run')  { ask.book = arg; if (bookNeedsAC(arg)) ask.needAC = 1; if (bookNeedsFSA(arg)) ask.needsFSA = 1; if (process.argv.includes('--desk')) ask.desk = 1 }   // --desk: the Book runs in a Desk (StoryFu, the new Story) — AtheoryNexus_todo §0 the Desk runner   // Credence-read → runner secures AC / routes to an FSA runner pre-run
+if (op === 'run')  { ask.book = arg; if (bookNeedsAC(arg)) ask.needAC = 1; if (bookNeedsFSA(arg)) ask.needsFSA = 1; if (process.argv.includes('--old-story')) ask.old_story = 1 }   // every run stands a Desk (StoryFu, the new Story) since 2026-11-28; --old-story runs the retiring page Story.svelte, to compare (--desk is now a no-op)   // Credence-read → runner secures AC / routes to an FSA runner pre-run
 if (op === 'snap' || op === 'trace') ask.n = Number(arg)
 if (op === 'declare') ask.sentence = arg   // the explorer button's CLI twin (e_story_declare)
 if (op === 'socklog') { ask.on = arg === 'off' ? 0 : 1; if (flags.has('--reload')) ask.reload = 1 }   // arm the tab's trace dump remotely (was: 🪪 hatch only)

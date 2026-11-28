@@ -56,7 +56,14 @@
         if (!examining) return   // Lies one-time setup hasn't run yet; retry next tick
 
         const spot = examining.o({ Spotlight: 1 })[0] as TheC | undefined
+        if (spot?.sc.src) w.c.cold_want_at = undefined
+        // ONE COLD WANT IN FLIGHT (2026-11-28): this fires every tick until the Spotlight lands, and a want rides an elvis, so a
+        //  slow tick (a borrowed EntropyProfile Waft opening beside the test) minted a SECOND cold want 17ms after the first —
+        //   an extra req:wants line that redded whichever Story step snapped then (Aprac_todo §0).  Ask once; ask again only if
+        //    the cursor still hasn't landed 2s later.  Runtime .c — never snapped.
+        if (!spot?.sc.src && w.c.cold_want_at && Date.now() - (w.c.cold_want_at as number) < 2000) return
         if (!spot?.sc.src) {
+            w.c.cold_want_at = Date.now()
             // Prefer the first leaf %What with direct Points — the target the per-tick
             //  Waft_cursor_first re-asserted every timemachine tick (Waft_cursor_candidates is
             //   its shared collector).  A Waft whose Points hang off the %What (siblings of its
