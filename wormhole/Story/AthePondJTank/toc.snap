@@ -1,0 +1,16 @@
+story:AthePondJTank
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:d204e56c21a205ae
+  {"step":2,"desc":"four tanks — turned by hand and by the runner — with the default frontier and with frontier:turn,gone:skip","dige":"dface8dda0e592cf"}
+  {"step":3,"desc":"twelve turns each way — eggs hatch, fish grow and lay","dige":"e3c0bdf8c1af3b13"}
+    Assertion:theory-runs-a-tank,sentence:Theory runs a tank turn for turn as its hand-written Sunpit does — with either frontier
+  step=4,desc:six fish put in every tank — thirty turns — the pond crowds and the heron comes and eats,dige:661fdeaeacbefefd
+    Assertion:a-pass-runs-on,sentence:a pass runs on what it reads — the heron reads Fish and comes the same both ways

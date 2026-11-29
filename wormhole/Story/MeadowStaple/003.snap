@@ -1,0 +1,214 @@
+Snap:H
+  H:MeadowStaple,Run
+    A:MeadowStaple
+      w:MeadowStaple
+        req:wrangle,eternal,ok
+        req:meadow_wait,finished
+        Look:30,said:606 chars
+    A:Meadow
+      TheAJ:Meadow
+      A:Sun
+        TheAJ:Sun
+        w:Meadow_Sun
+          TheAIO:outside,keep:400,heard=30,takes=30
+            TheAHeard:1,take,beat:1
+            TheAHeard:2,take=2,beat:2
+            TheAHeard:3,take=3,beat:3
+            TheAHeard:4,take=4,beat:4
+            TheAHeard:5,take=5,beat:5
+            TheAHeard:6,take=6,beat:6
+            TheAHeard:7,take=7,beat:7
+            TheAHeard:8,take=8,beat:8
+            TheAHeard:9,take=9,beat:9
+            TheAHeard:10,take=10,beat:10
+            TheAHeard:11,take=11,beat:11
+            TheAHeard:12,take=12,beat:12
+            TheAHeard:13,take=13,beat:13
+            TheAHeard:14,take=14,beat:14
+            TheAHeard:15,take=15,beat:15
+            TheAHeard:16,take=16,beat:16
+            TheAHeard:17,take=17,beat:17
+            TheAHeard:18,take=18,beat:18
+            TheAHeard:19,take=19,beat:19
+            TheAHeard:20,take=20,beat:20
+            TheAHeard:21,take=21,beat:21
+            TheAHeard:22,take=22,beat:22
+            TheAHeard:23,take=23,beat:23
+            TheAHeard:24,take=24,beat:24
+            TheAHeard:25,take=25,beat:25
+            TheAHeard:26,take=26,beat:26
+            TheAHeard:27,take=27,beat:27
+            TheAHeard:28,take=28,beat:28
+            TheAHeard:29,take=29,beat:29
+            TheAHeard:30,take=30,beat:30
+          TheASunpit:shine,turns=30
+            TheAPass:Ray,makes:Ray,ran=30
+          TheASynapse:outside,pit:shine,as:Ray
+            TheAWoke,count=30,pulses=30
+          TheAAxon:light
+      A:Snail_1
+        TheAJ:Snail
+        w:Meadow_Snail
+          Sign:0 leaves · full
+          Knob:regrow,to:4
+          TheASunpit:graze,turns=32
+            TheAPass:Light,makes:Light Lit Grown Leaf,ran=30
+            TheAPass:Leaf,makes:Leaf Eaten,ran=10
+            TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full,ran=3,slept=29
+            TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign,ran=3,slept=29
+          TheASunpit:fate
+            TheAPass:Peck,makes:Peck Gone
+          TheASynapse:graze,pit:graze,sum:count
+            TheAWoke,count=2,pulses=2
+          TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+          TheASynapse:light,from:J:Sun,pit:graze,as:Light
+            TheAWoke,count=30,pulses=30
+          TheASunpit:tune
+            TheAPass:Tune,makes:Tune Knob
+          TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+          TheAAxon:full
+          TheAAxon:sign
+          Lit,count=30
+          Eaten,count=7
+          Belly:full
+          Grown,count=10
+      A:Snail_2
+        TheAJ:Snail
+        w:Meadow_Snail
+          Sign:0 leaves · full
+          Knob:regrow,to:4
+          TheASunpit:graze,turns=30
+            TheAPass:Light,makes:Light Lit Grown Leaf,ran=30
+            TheAPass:Leaf,makes:Leaf Eaten,ran=10
+            TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full,ran=3,slept=27
+            TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign,ran=3,slept=27
+          TheASunpit:fate
+            TheAPass:Peck,makes:Peck Gone
+          TheASynapse:graze,pit:graze,sum:count
+          TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+          TheASynapse:light,from:J:Sun,pit:graze,as:Light
+            TheAWoke,count=30,pulses=30
+          TheASunpit:tune
+            TheAPass:Tune,makes:Tune Knob
+          TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+          TheAAxon:full
+          TheAAxon:sign
+          Lit,count=30
+          Eaten,count=7
+          Belly:full
+          Grown,count=10
+      A:Snail_3
+        TheAJ:Snail
+        w:Meadow_Snail
+          Sign:0 leaves · full
+          Knob:regrow,to:4
+          TheASunpit:graze,turns=31
+            TheAPass:Light,makes:Light Lit Grown Leaf,ran=30
+            TheAPass:Leaf,makes:Leaf Eaten,ran=10
+            TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full,ran=3,slept=28
+            TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign,ran=3,slept=28
+          TheASunpit:fate
+            TheAPass:Peck,makes:Peck Gone
+          TheASynapse:graze,pit:graze,sum:count
+            TheAWoke,count,pulses
+          TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+          TheASynapse:light,from:J:Sun,pit:graze,as:Light
+            TheAWoke,count=30,pulses=30
+          TheASunpit:tune
+            TheAPass:Tune,makes:Tune Knob
+          TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+          TheAAxon:full
+          TheAAxon:sign
+          Lit,count=30
+          Eaten,count=7
+          Belly:full
+          Grown,count=10
+      A:Thrush
+        TheAJ:Thrush
+        w:Meadow_Thrush
+          TheASunpit:listen,turns=2
+            TheAPass:Heard,makes:Heard Song,ran=2
+            TheAPass:Sign,watch:Song,makes:Sign,sends:sign,ran=2
+          Sign:sang of 3 full snails — last Snail_3
+          TheASynapse:full,from:J:Snail,pit:listen,as:Heard
+            TheAWoke,count=2,pulses=3
+          TheAAxon:sign
+          Song:3,last:Snail_3
+      A:Hawk
+        TheAJ:Hawk
+        w:Meadow_Hawk
+          TheASunpit:hunt,turns=2
+            TheAPass:Heard,makes:Heard Hunger,ran=2
+          TheASynapse:full,from:J:Snail,pit:hunt,as:Heard
+            TheAWoke,count=2,pulses=3
+          TheAAxon:peck
+          Hunger,count=3
+      w:Meadow
+        Paused
+        Clock,beat:30,dontSnap,last:Infinity
+        TheAKind:Snail
+          w:Meadow_Snail
+            Leaf:1
+            Leaf:2
+            Leaf:3
+            Belly:empty
+            Sign:quiet
+            Knob:regrow,to:4
+            TheASunpit:graze
+              TheAPass:Light,makes:Light Lit Grown Leaf
+              TheAPass:Leaf,makes:Leaf Eaten
+              TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full
+              TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign
+            TheASunpit:fate
+              TheAPass:Peck,makes:Peck Gone
+            TheASynapse:graze,pit:graze,sum:count
+            TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+            TheASynapse:light,from:J:Sun,pit:graze,as:Light
+            TheASunpit:tune
+              TheAPass:Tune,makes:Tune Knob
+            TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+            TheAAxon:full
+            TheAAxon:sign
+        TheAKind:Thrush
+          w:Meadow_Thrush
+            TheASunpit:listen
+              TheAPass:Heard,makes:Heard Song
+              TheAPass:Sign,watch:Song,makes:Sign,sends:sign
+            Sign:quiet
+            TheASynapse:full,from:J:Snail,pit:listen,as:Heard
+            TheAAxon:sign
+        TheAKind:Hawk
+          w:Meadow_Hawk
+            TheASunpit:hunt
+              TheAPass:Heard,makes:Heard Hunger
+            TheASynapse:full,from:J:Snail,pit:hunt,as:Heard
+            TheAAxon:peck
+        TheAKind:Sun
+          w:Meadow_Sun
+            TheAIO:outside,keep:400
+            TheASunpit:shine
+              TheAPass:Ray,makes:Ray
+            TheASynapse:outside,pit:shine,as:Ray
+            TheAAxon:light
+        Born,count=3
+        TheAIO:hand,keep:200,after:Sun/outside,heard=3
+          TheAHeard:1,who:Snail_1,door:graze,after:1
+          TheAHeard:2,who:Snail_1,door:graze,after:1
+          TheAHeard:3,who:Snail_3,door:graze,after:17
+        TheASunpit:board,turns=6
+          TheAPass:Sign,makes:Sign Says,ran=6
+        TheASynapse:sign,from:J:Snail,pit:board,as:Sign
+          TheAWoke,count=4,pulses=9
+        TheASynapse:sign,from:J:Thrush,pit:board,as:Sign
+          TheAWoke,count=2,pulses=2
+        Says:Snail_1,is:0 leaves · full
+        Says:Snail_2,is:0 leaves · full
+        Says:Snail_3,is:0 leaves · full
+        Says:Thrush,is:sang of 3 full snails — last Snail_3
+        TheARun,rounds=2,quiet
+          TheARound:1,landed=3
+            TheAWent:Sun
+          TheARound:2
+            TheAWent:Snail_1
+            TheAWent:Snail_2
+            TheAWent:Snail_3

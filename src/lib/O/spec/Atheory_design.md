@@ -659,6 +659,15 @@ A:Feeder
  with no try/finally; the Turn address is predicted (`made + 1`); with no `%TheAWas` the address degrades silently to the bare
   compartment; the switch is the whole House.  §3 has the better shapes.
 
+### 1.14b The Sunpit run by Theory, and J — `AthePondJ` (2026-11-29)
+
+`TheA_sunpit_turn(w, pit)` runs a `%TheASunpit`: each `%TheAPass:<Kind>` in order, its rows handed to `<w>_pass_<Kind>`, counting `ran`; a
+ pass with `watch:<Kinds>` sleeps (counting `slept`) while those rows say the same.  A synapse with `pit:<name>` runs that Sunpit when pulsed,
+  so an A wearing `%TheAJ:<what>` is reached only through its Sunpits — its API (`TheA_api`, `TheA_poke_pit`).  Two snails of one code in one
+   bed: poking one moves only it; past its last leaf its Belly pass sleeps.  4 oaths, green ×3.  The proposal it answers, and what playing
+    with it showed (watch = Stuffica's walk-when-moved; a pass never reads another compartment — a J publishes by axon), are AtheoryNexus_todo
+     §3.8b.
+
 ### 1.15 Still to design
 
 *From the todo's sketch, not yet built:* `%TheATurf` (a leased

@@ -1,0 +1,157 @@
+Snap:H
+  H:MeadowStaple,Run
+    A:MeadowStaple
+      w:MeadowStaple
+        req:wrangle,eternal,ok
+        req:meadow_wait,finished
+    A:Meadow
+      TheAJ:Meadow
+      A:Sun
+        TheAJ:Sun
+        w:Meadow_Sun
+          TheAIO:outside,keep:400
+          TheASunpit:shine
+            TheAPass:Ray,makes:Ray
+          TheASynapse:outside,pit:shine,as:Ray
+          TheAAxon:light
+      A:Snail_1
+        TheAJ:Snail
+        w:Meadow_Snail
+          Leaf:1
+          Leaf:2
+          Leaf:3
+          Belly:empty
+          Sign:quiet
+          Knob:regrow,to:4
+          TheASunpit:graze
+            TheAPass:Light,makes:Light Lit Grown Leaf
+            TheAPass:Leaf,makes:Leaf Eaten
+            TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full
+            TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign
+          TheASunpit:fate
+            TheAPass:Peck,makes:Peck Gone
+          TheASynapse:graze,pit:graze,sum:count
+          TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+          TheASynapse:light,from:J:Sun,pit:graze,as:Light
+          TheASunpit:tune
+            TheAPass:Tune,makes:Tune Knob
+          TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+          TheAAxon:full
+          TheAAxon:sign
+      A:Snail_2
+        TheAJ:Snail
+        w:Meadow_Snail
+          Leaf:1
+          Leaf:2
+          Leaf:3
+          Belly:empty
+          Sign:quiet
+          Knob:regrow,to:4
+          TheASunpit:graze
+            TheAPass:Light,makes:Light Lit Grown Leaf
+            TheAPass:Leaf,makes:Leaf Eaten
+            TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full
+            TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign
+          TheASunpit:fate
+            TheAPass:Peck,makes:Peck Gone
+          TheASynapse:graze,pit:graze,sum:count
+          TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+          TheASynapse:light,from:J:Sun,pit:graze,as:Light
+          TheASunpit:tune
+            TheAPass:Tune,makes:Tune Knob
+          TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+          TheAAxon:full
+          TheAAxon:sign
+      A:Snail_3
+        TheAJ:Snail
+        w:Meadow_Snail
+          Leaf:1
+          Leaf:2
+          Leaf:3
+          Belly:empty
+          Sign:quiet
+          Knob:regrow,to:4
+          TheASunpit:graze
+            TheAPass:Light,makes:Light Lit Grown Leaf
+            TheAPass:Leaf,makes:Leaf Eaten
+            TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full
+            TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign
+          TheASunpit:fate
+            TheAPass:Peck,makes:Peck Gone
+          TheASynapse:graze,pit:graze,sum:count
+          TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+          TheASynapse:light,from:J:Sun,pit:graze,as:Light
+          TheASunpit:tune
+            TheAPass:Tune,makes:Tune Knob
+          TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+          TheAAxon:full
+          TheAAxon:sign
+      A:Thrush
+        TheAJ:Thrush
+        w:Meadow_Thrush
+          TheASunpit:listen
+            TheAPass:Heard,makes:Heard Song
+            TheAPass:Sign,watch:Song,makes:Sign,sends:sign
+          Sign:quiet
+          TheASynapse:full,from:J:Snail,pit:listen,as:Heard
+          TheAAxon:sign
+      A:Hawk
+        TheAJ:Hawk
+        w:Meadow_Hawk
+          TheASunpit:hunt
+            TheAPass:Heard,makes:Heard Hunger
+          TheASynapse:full,from:J:Snail,pit:hunt,as:Heard
+          TheAAxon:peck
+      w:Meadow
+        Paused
+        Clock,beat:0,dontSnap,last:Infinity
+        TheAKind:Snail
+          w:Meadow_Snail
+            Leaf:1
+            Leaf:2
+            Leaf:3
+            Belly:empty
+            Sign:quiet
+            Knob:regrow,to:4
+            TheASunpit:graze
+              TheAPass:Light,makes:Light Lit Grown Leaf
+              TheAPass:Leaf,makes:Leaf Eaten
+              TheAPass:Belly,watch:Leaf,makes:Belly Eaten,sends:full,when:full
+              TheAPass:Sign,watch:Leaf Belly,makes:Sign,sends:sign
+            TheASunpit:fate
+              TheAPass:Peck,makes:Peck Gone
+            TheASynapse:graze,pit:graze,sum:count
+            TheASynapse:peck,from:J:Hawk,pit:fate,as:Peck
+            TheASynapse:light,from:J:Sun,pit:graze,as:Light
+            TheASunpit:tune
+              TheAPass:Tune,makes:Tune Knob
+            TheASynapse:tune,from:J:Meadow,pit:tune,as:Tune
+            TheAAxon:full
+            TheAAxon:sign
+        TheAKind:Thrush
+          w:Meadow_Thrush
+            TheASunpit:listen
+              TheAPass:Heard,makes:Heard Song
+              TheAPass:Sign,watch:Song,makes:Sign,sends:sign
+            Sign:quiet
+            TheASynapse:full,from:J:Snail,pit:listen,as:Heard
+            TheAAxon:sign
+        TheAKind:Hawk
+          w:Meadow_Hawk
+            TheASunpit:hunt
+              TheAPass:Heard,makes:Heard Hunger
+            TheASynapse:full,from:J:Snail,pit:hunt,as:Heard
+            TheAAxon:peck
+        TheAKind:Sun
+          w:Meadow_Sun
+            TheAIO:outside,keep:400
+            TheASunpit:shine
+              TheAPass:Ray,makes:Ray
+            TheASynapse:outside,pit:shine,as:Ray
+            TheAAxon:light
+        Born,count=3
+        TheAIO:hand,keep:200,after:Sun/outside
+        TheASunpit:board
+          TheAPass:Sign,makes:Sign Says
+        TheASynapse:sign,from:J:Snail,pit:board,as:Sign
+        TheASynapse:sign,from:J:Thrush,pit:board,as:Sign

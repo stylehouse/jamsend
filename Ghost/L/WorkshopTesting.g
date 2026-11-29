@@ -250,3 +250,137 @@ LandKinds_witness(w):
     if (this.WorkshopStaple_at(w, 5) && w.c.reread_learnt && w.c.reread_learnt.length === 0) {
         this.story_swear(w, 'the rows are the facts — read back after a forgetting the same garden teaches nothing new')
     }
+
+// ── Book: MeadowStaple — a creation made of Js, stepped by hand (Ghost/Play/Meadow.g; AtheoryNexus_todo §3.8f) ─────────────────────────
+//  The meadow stood on this run with no heart: each beat is the Book's.  Thirty beats with three knocks on the hand tape; then THE TAPES ARE
+//   THE PRESENT — rewound to thirty from nothing, the world comes back the same, row for row (:look); and rewound to ten and played on
+//    without the knocks, it is a different world: a branch
+MeadowStaple(A,w):
+    w oai %req:wrangle,eternal
+        await &MeadowStaple_drive,w,req
+        req%ok = 1
+
+async MeadowStaple_drive(w, req):
+    let run = this.c.run
+    if (run && run.sc && run.sc.mode === 'new') run.sc.total = 6
+    let n = run?.c.step_n
+    if (n != null && n !== req.c.did_step) {
+        req.c.did_step = n
+        if (n === 2) this.MeadowStaple_stand(w)
+        if (n === 6) this.MeadowStaple_tune(w)
+        if (n === 3) this.MeadowStaple_play(w)
+        if (n === 4) this.MeadowStaple_rewind(w)
+        if (n === 5) this.MeadowStaple_branch(w)
+    }
+    this.MeadowStaple_witness(w)
+
+MeadowStaple_mw():
+    return this.o({ A: 'Meadow' })[0]?.o({ w: 'Meadow' })[0] ?? null
+
+MeadowStaple_stand(w):
+    i %desc:'load the Meadow and stand it on this run — no heart — the Book steps it — its kinds hosted into creatures'
+    this.expecting(w, 'meadow_wait', 20, async () => {
+        let top = this.top_House()
+        if (typeof top.Meadow_stand !== 'function') {
+            await top.Lies_ghost_set('Ghost/Play/Meadow.g')
+            await this.TheA_until(w, 'meadow_loaded', 12, () => typeof top.Meadow_stand === 'function')
+        }
+        let old = this.o({ A: 'Meadow' })[0]
+        if (old) this.drop(old)
+        let MA = this.i({ A: 'Meadow' })
+        let mw = MA.i({ w: 'Meadow' })
+        mw.i({ Paused: 1 })
+        this.Meadow_clock(mw).sc.last = 'Infinity'
+        this.Meadow_stand(MA, mw)
+        w.c.stood = MA.o({ A: 1 }).map((x) => x.sc.A).join(' ')
+    })
+
+// thirty beats, by hand, with a hand knocking three times (Theory tapes each on the meadow's hand tape)
+MeadowStaple_play(w):
+    i %desc:'thirty beats by hand — a hand knocks on Snail_1 twice after beat 1 while it still has leaves and on Snail_3 after beat 17 — what the meadow is now said'
+    let MA = this.o({ A: 'Meadow' })[0]
+    let mw = this.MeadowStaple_mw()
+    if (!mw) return
+    for (let b = 1; b <= 30; b++) {
+        this.Meadow_beat(MA, mw)
+        if (b === 1) {
+            this.TheA_poke_verb({ verb: 'Snail_1', args: ['Snail_1', 'graze'] })
+            this.TheA_poke_verb({ verb: 'Snail_1', args: ['Snail_1', 'graze'] })
+            this.Meadow_run(MA, mw)
+        }
+        if (b === 2) w.c.at2 = JSON.stringify(this.Meadow_look())
+        if (b === 17) {
+            this.TheA_poke_verb({ verb: 'Snail_3', args: ['Snail_3', 'graze'] })
+            this.Meadow_run(MA, mw)
+        }
+    }
+    w.c.at30 = JSON.stringify(this.Meadow_look())
+    w.i({ Look: '30', said: String(w.c.at30).length + ' chars' })
+
+MeadowStaple_rewind(w):
+    i %desc:'rewind to thirty from nothing — the sun tape and the hand tape played back interleaved — the same world'
+    let r = this.Meadow_rewind({ verb: '30' })
+    w.c.again30 = JSON.stringify(this.Meadow_look())
+    w.i({ Rewound: String(r.rewound), beats: String(r.beats), knocks: String(r.knocks) })
+
+MeadowStaple_branch(w):
+    i %desc:'rewind to one — a hand knocks on Snail_2 three times while it still has leaves — on to beat two — not the beat two it was — a branch — and by thirty the same'
+    let MA = this.o({ A: 'Meadow' })[0]
+    let mw = this.MeadowStaple_mw()
+    this.Meadow_rewind({ verb: '1' })
+    for (let k = 0; k < 3; k++) this.TheA_poke_verb({ verb: 'Snail_2', args: ['Snail_2', 'graze'] })
+    this.Meadow_run(MA, mw)
+    this.Meadow_beat(MA, mw)
+    w.c.branch2 = JSON.stringify(this.Meadow_look())
+    // and played on to thirty, the meadow comes back to where it was — knocks change WHEN a snail eats, never how many leaves there are
+    for (let b = 3; b <= 30; b++) this.Meadow_beat(MA, mw)
+    w.c.branch30 = JSON.stringify(this.Meadow_look())
+
+// step 6: from the thirty the branch reached, tune the sun kinder (regrow 1 — a leaf every light) — a hand's tuning, taped — knock on Snail_2
+//  once leaves are back, play on to forty; then rewind to forty from nothing: the tuning and the knock replay where they were made
+MeadowStaple_tune(w):
+    i %desc:'tune regrow to one at thirty — the snails feed again and a knock matters — forty — rewound from nothing the same'
+    let MA = this.o({ A: 'Meadow' })[0]
+    let mw = this.MeadowStaple_mw()
+    let leaf_ran = () => MA.o({ A: 1 }).filter((x) => x.o({ TheAJ: 'Snail' }).length).map((x) => x.o({ w: 1 })[0]?.o({ TheASunpit: 'graze' })[0]?.o({ TheAPass: 'Leaf' })[0]?.sc.ran || 0).reduce((p, q) => p + q, 0)
+    let before = leaf_ran()
+    this.Meadow_tune({ verb: 'regrow', args: ['regrow', '1'] })
+    for (let b = 31; b <= 40; b++) {
+        this.Meadow_beat(MA, mw)
+        if (b === 33) {
+            this.TheA_poke_verb({ verb: 'Snail_2', args: ['Snail_2', 'graze'] })
+            this.Meadow_run(MA, mw)
+        }
+    }
+    w.c.fed = leaf_ran() - before
+    w.c.knob = MA.o({ A: 'Snail_1' })[0]?.o({ w: 1 })[0]?.o({ Knob: 'regrow' })[0]?.sc.to
+    w.c.at40 = JSON.stringify(this.Meadow_look())
+    this.Meadow_rewind({ verb: '40' })
+    w.c.again40 = JSON.stringify(this.Meadow_look())
+    w.i({ Tuned: 'regrow', knob: String(w.c.knob), fed: String(w.c.fed) })
+
+MeadowStaple_witness(w):
+    let mw = this.MeadowStaple_mw()
+    if (!mw) return
+    if (this.WorkshopStaple_at(w, 2) && String(w.c.stood || '').indexOf('Snail_1') >= 0 && String(w.c.stood).indexOf('Hawk') >= 0) {
+        this.story_swear(w, 'a creation made of Js stands its creatures from its kinds — the sun — three snails — a thrush and a hawk')
+    }
+    let at = w.c.at30 ? JSON.parse(w.c.at30) : null
+    if (this.WorkshopStaple_at(w, 3) && at && at.beat === '30' && String(at.board || '').indexOf('Says=Thrush') >= 0) {
+        this.story_swear(w, 'the sun shines and the snails graze — and the thrush sings on the board of the snails it heard')
+    }
+    if (this.WorkshopStaple_at(w, 4) && w.c.again30 && w.c.again30 === w.c.at30) {
+        this.story_swear(w, 'the tapes are the present — rewound from nothing to the same beat the meadow is the same row for row')
+    }
+    if (this.WorkshopStaple_at(w, 5) && w.c.branch2 && w.c.at2 && w.c.branch2 !== w.c.at2) {
+        this.story_swear(w, 'a rewind that plays on differently is a branch — the same past and another present')
+    }
+    if (this.WorkshopStaple_at(w, 6) && w.c.knob === '1' && Number(w.c.fed) >= 20) {
+        this.story_swear(w, 'a tuning is news — each snail sets its own knob — and a kinder sun feeds every snail every beat')
+    }
+    if (this.WorkshopStaple_at(w, 6) && w.c.again40 && w.c.again40 === w.c.at40) {
+        this.story_swear(w, 'a hand tuning the meadow is on its tape too — rewound from nothing to forty the same row for row')
+    }
+    if (this.WorkshopStaple_at(w, 5) && w.c.branch30 && w.c.branch30 === w.c.at30) {
+        this.story_swear(w, 'in this meadow a knock changes when a snail eats and never how much — the branch comes back to the same thirty')
+    }

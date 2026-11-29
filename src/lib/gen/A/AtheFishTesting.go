@@ -17,7 +17,7 @@ const NAMES = ['minnow', 'perch', 'carp', 'trout', 'roach', 'bream', 'tench', 'd
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_A_AtheFishTesting(): string { return '5705124b38d1e89d~g1' },
+    Ghostmeta_Ghost_A_AtheFishTesting(): string { return '6387d57ef34d85e8~g1' },
 
 // AtheFishTesting.g — the TOY that Atheory's Books test: Athe_Tank, a small pond with its own turn clock (and its own code digest, which moves on every edit — EntropyArrest §11 mutes that).
 //
@@ -318,6 +318,184 @@ Athe_Feeder_woken(w, synapse, pulse) {
     } else {
         w.oai({ log: 'a synapse wakes something this feeder has no handler for: ' + synapse.sc.wake })
     }
+},
+//#endregion
+
+//#region the snail — a J (Theory.g "The Sunpit, run by Theory — and J"; Book AthePondJ)
+// a snail grazes: its world holds %Leaf rows and a %Belly; its one Sunpit, graze, passes over Leaf (eats one) and then Belly (how full —
+//  watching Leaf, so a turn with no leaf eaten never re-says the belly).  It has no wake of its own: only its Sunpit is reachable
+Athe_Snail(A, w) {
+    return
+
+},
+Athe_Snail_woken(w, synapse, pulse) {
+    w.oai({ log: 'a snail is reached only through its Sunpits — this synapse names none: ' + synapse.sc.TheASynapse })
+
+},
+Athe_Snail_pass_Leaf(w, rows, pass) {
+    w.drop(rows[0])
+    let n = (w.o({ Eaten: 1 })[0]?.sc.count || 0) + 1
+    w.oai({ Eaten: 1 }, { count: n })
+
+},
+Athe_Snail_pass_Belly(w, rows, pass) {
+    let eaten = w.o({ Eaten: 1 })[0]?.sc.count || 0
+    let said = eaten >= 3 ? 'full' : eaten ? 'peckish' : 'empty'
+    if (rows[0].sc.Belly !== said) {
+        w.drop(rows[0])
+        w.i({ Belly: said })
+        // a J publishes by axon (it is reached only through its API — what it wants known, it SENDS): a snail that has just got full says so
+        if (said === 'full' && w.o({ TheAAxon: 'full' }).length) this.TheA_send(w, 'full', { eaten })
+    }
+
+},
+// stand a snail (a J) in holder: its code, its mark, a few leaves, and the Sunpit that is its API
+Athe_Snail_stand(holder, name, leaves) {
+    let A = this.TheA_stand(holder, name, ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Snail')
+    A.oai({ TheAJ: 'Snail' })
+    let w = A.i({ w: 'Athe_Snail' })
+    for (let k = 1; k <= leaves; k++) w.i({ Leaf: String(k) })
+    w.i({ Belly: 'empty' })
+    let pit = w.i({ TheASunpit: 'graze' })
+    pit.i({ TheAPass: 'Leaf' })
+    pit.i({ TheAPass: 'Belly', watch: 'Leaf' })
+    w.i({ TheASynapse: 'graze', pit: 'graze', sum: 'count' })
+    return A
+
+},
+// a thrush — a J that LISTENS for a kind of J: its synapse hears any %TheAJ:Snail (from:J:Snail), each pulse landing as a %Heard row
+//  (as:Heard) that its one Sunpit, listen, eats — and sings how many full snails it has heard
+Athe_Thrush(A, w) {
+    return
+
+},
+Athe_Thrush_woken(w, synapse, pulse) {
+    w.oai({ log: 'a thrush is reached only through its Sunpits — this synapse names none: ' + synapse.sc.TheASynapse })
+
+},
+Athe_Thrush_pass_Heard(w, rows, pass) {
+    let heard = w.o({ Song: 1 })[0]
+    let names = new Set(String(heard?.sc.of || '').split(' ').filter((x) => x))
+    for (const r of rows) {
+        names.add(String(r.sc.Heard))
+        w.drop(r)
+    }
+    if (heard) w.drop(heard)
+    w.i({ Song: names.size + ' full', of: [...names].sort().join(' ') })
+
+},
+Athe_Thrush_stand(holder, name) {
+    let A = this.TheA_stand(holder, name, ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Thrush')
+    A.oai({ TheAJ: 'Thrush' })
+    let w = A.i({ w: 'Athe_Thrush' })
+    w.i({ TheASunpit: 'listen' }).i({ TheAPass: 'Heard' })
+    w.i({ TheASynapse: 'full', from: 'J:Snail', pit: 'listen', as: 'Heard' })
+    return A
+
+},
+// the Postbox again, as a J (Theory.g TheA_Postbox is the same job written as one hand handler).  Two inboxes land as rows — letters
+//  (as:Letter, from whoever posts) and ticks (as:Tick, from its clock) — and one Sunpit, mail, does the rest in two passes: Letter (a revoke
+//   takes back the letter it names; a new letter waits, its `left` set from `in`) then Tick (each tick counts every waiting letter down;
+//    one that reaches nought goes back on the due axon, timesup:1).  No dispatch by wake: the rows say what happened, the passes say what to do
+Athe_PostJ(A, w) {
+    return
+
+},
+Athe_PostJ_woken(w, synapse, pulse) {
+    return
+
+},
+Athe_PostJ_pass_Letter(w, rows, pass) {
+    for (const r of rows) {
+        if (r.sc.revoke) {
+            for (const x of w.o({ Letter: 1 })) if (x.sc.wait === r.sc.revoke) w.drop(x)
+            w.drop(r)
+        } else if (r.sc.left == null) {
+            r.sc.left = Number(r.sc.in || 1)
+        }
+    }
+
+},
+Athe_PostJ_pass_Tick(w, rows, pass) {
+    let n = rows.length
+    for (const r of rows) w.drop(r)
+    let ticks = (w.o({ Ticks: 1 })[0]?.sc.count || 0) + n
+    w.oai({ Ticks: 1 }, { count: ticks })
+    for (const x of w.o({ Letter: 1 })) {
+        if (x.sc.left == null) continue
+        x.sc.left = Number(x.sc.left) - n
+        if (x.sc.left > 0) continue
+        let { Letter: _l, left: _f, in: _i, from: _r, wait, ...rest } = x.sc
+        this.TheA_send(w, 'due', { wait, timesup: 1, ...rest })
+        w.drop(x)
+    }
+
+},
+// the tank's turn as passes Theory runs (TheA_sunpit_turn) — the same handlers as Athe_Tank_turn's, one per kind, so a tank can be turned
+//  either way and the two compared (Book AthePondJTank).  Turns is the prologue (the clock, and the first two eggs); Heron runs ALWAYS — it
+//   is the pass that brings the first heron
+Athe_Tank_pass_Turns(w, rows, pass) {
+    let turn = (w.o({ Turns: 1 })[0]?.sc.count || 0) + 1
+    w.oai({ Turns: 1 }, { count: turn })
+    if (!w.o({ Egg: 1 }).length && !w.o({ Fish: 1 }).length) {
+        w.i({ Egg: this.Athe_Tank_name(w), born: turn })
+        w.i({ Egg: this.Athe_Tank_name(w), born: turn })
+    }
+
+},
+Athe_Tank_pass_Egg(w, rows, pass) {
+    let turn = w.o({ Turns: 1 })[0]?.sc.count || 0
+    for (const egg of rows) this.Athe_Tank_egg(w, egg, turn)
+
+},
+Athe_Tank_pass_Fish(w, rows, pass) {
+    let turn = w.o({ Turns: 1 })[0]?.sc.count || 0
+    for (const fish of rows) this.Athe_Tank_fish(w, fish, turn)
+
+},
+Athe_Tank_pass_Heron(w, rows, pass) {
+    this.Athe_Tank_heron(w)
+
+},
+// a hawk — a J that hears any full snail (from:J:Snail, as:Heard) and pecks it: an ADDRESSED pulse (to:<the snail>) on its peck axon.  It
+//  never reaches into a snail; whether a peck ends it is the snail's own pass (Athe_Snail_pass_Peck)
+Athe_Hawk(A, w) {
+    return
+
+},
+Athe_Hawk_woken(w, synapse, pulse) {
+    return
+
+},
+Athe_Hawk_pass_Heard(w, rows, pass) {
+    for (const r of rows) {
+        this.TheA_send(w, 'peck', {}, String(r.sc.Heard))
+        let n = (w.o({ Pecked: 1 })[0]?.sc.count || 0) + 1
+        w.oai({ Pecked: 1 }, { count: n })
+        w.drop(r)
+    }
+
+},
+// a snail pecked: it says it is gone — a row in its own world.  Its holder reaps it (Theory.g TheA_reap), at its edge
+Athe_Snail_pass_Peck(w, rows, pass) {
+    for (const r of rows) w.drop(r)
+    if (!w.o({ Gone: 1 }).length) w.i({ Gone: 'pecked' })
+
+},
+// a sun — a J whose only way in is a tape (%TheAIO:outside, Theory.g TheA_io): each beat the outside says lands as a %Ray its pass counts.
+//  Its door is the outside's: Theory never offers it to a hand (TheA_api)
+Athe_Sun(A, w) {
+    return
+
+},
+Athe_Sun_woken(w, synapse, pulse) {
+    return
+
+},
+Athe_Sun_pass_Ray(w, rows, pass) {
+    for (const r of rows) w.drop(r)
+    let n = (w.o({ Beats: 1 })[0]?.sc.count || 0) + rows.length
+    w.oai({ Beats: 1 }, { count: n })
 },
 //#endregion
 

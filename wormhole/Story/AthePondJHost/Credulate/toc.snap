@@ -1,0 +1,20 @@
+Credulate,of_Book:AthePondJHost
+  TheACode:Ground/Core,dige:b496215b996f4b56
+  TheACode:Ground/Story,dige:bc4aa051895d3d3b
+  TheACode:Ground/CoreTesting,dige:72c0629655dd6a8f
+  GhostInclude:Ghost_A_Theory,dige:b3daeb2f74cd2873~g1
+  GhostInclude:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
+  GhostInclude:Ghost_A_Ground,dige:a62c724528ac05e1~g1
+  GhostInclude:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
+  GhostInclude:Ghost_A_AtheTesting,dige:f7cb9a2e683b2a49~g1
+  GhostInclude:Ghost_A_AtheFishTesting,dige:52b8e2d81f85532c~g1
+  last_ok,at=1795908237.898,ok_pct
+    TheACode:Ground/Core,dige:b496215b996f4b56
+    TheACode:Ground/Story,dige:bc4aa051895d3d3b
+    TheACode:Ground/CoreTesting,dige:72c0629655dd6a8f
+    uses:Ghost_A_Theory,dige:b3daeb2f74cd2873~g1
+    uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
+    uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
+    uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
+    uses:Ghost_A_AtheTesting,dige:f7cb9a2e683b2a49~g1
+    uses:Ghost_A_AtheFishTesting,dige:52b8e2d81f85532c~g1

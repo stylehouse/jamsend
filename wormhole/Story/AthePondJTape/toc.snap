@@ -1,0 +1,17 @@
+story:AthePondJTape
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:cb85eaae021b453a
+  step=2,desc:a bed with a hand tape naming the sun tape — a sun reached only by its tape — two snails hosted from a kind,dige:95e251809b53b7dc
+    Assertion:a-door-fed-by,sentence:a door fed by a tape is the outside's — it is not offered to a hand
+  step=3,desc:the outside says two beats on the sun tape — then a hand pokes Snail_1,dige:d8c2d076ca2d8956
+    Assertion:every-knock-a-hand,sentence:every knock a hand makes is written on the nearest hand tape — who and which door and how far the outside had got
+  step=4,desc:a hand tries the sun — it has no door a hand may knock,dige:c07344ef313e4a0a
+    Assertion:a-hand-cannot-knock,sentence:a hand cannot knock on the outside's door

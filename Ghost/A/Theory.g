@@ -383,10 +383,26 @@ TheA_move(w, wake):
         for (const pulse of pulses) if (pulse.sc.wait) pulse.c.owed = w.o({ TheAWait: pulse.sc.wait }).length > 0
         let fn = typeof wake === 'string' ? me?.[wake]?.bind(me) : wake
         let wake_name = typeof wake === 'string' ? wake : (wake?.name || 'fn')
+        // A SYNAPSE THAT NAMES A SUNPIT (pit:<name>) runs that Sunpit's turn (once per pulse, or once for the lot under sum:latest) instead of the w's wake — a J's API (§3.8b Y3)
+        if (synapse.sc.pit) {
+            let pit = w.o({ TheASunpit: synapse.sc.pit })[0]
+            fn = pit ? (ww) => this.TheA_sunpit_turn(ww, pit) : null
+            wake_name = 'pit:' + synapse.sc.pit
+            // AN INBOX IS A KIND (as:<Kind>): each pulse lands as a row of that kind — what it carried, and who sent it — and the pit
+            //  runs ONCE, its pass over that kind eating them (dropping them as it goes, as Pile's %Press pass does).  A gesture and a
+            //   pulse become one thing: a row a pass eats
+            if (pit && synapse.sc.as) {
+                for (const pulse of pulses) {
+                    let { TheAPulse: _p, synapse: _s, ...carried } = pulse.sc
+                    w.i({ [synapse.sc.as]: String(carried.sender || carried.from || synapse.sc.from || synapse.sc.TheASynapse), ...carried })
+                }
+                runs = pulses.length ? [pulses[pulses.length - 1]] : []
+            }
+        }
         for (const pulse of runs) {
             if (!fn) {
                 this.TheA_fault(w, 'no_wake', wake_name)
-            } else if (fn.constructor?.name === 'AsyncFunction' || (typeof wake === 'string' && me[wake]?.constructor?.name === 'AsyncFunction')) {
+            } else if (fn.constructor?.name === 'AsyncFunction' || (!synapse.sc.pit && typeof wake === 'string' && me[wake]?.constructor?.name === 'AsyncFunction')) {
                 this.TheA_fault(w, 'async_wake', wake_name)
             } else {
                 try {
@@ -423,9 +439,19 @@ TheA_fault(w, why, wake, err):
 // TheA_send — a compartment sends on one of its synapses: into its own outbox, carrying whatever it says (a fish's name and age).
 //  Nobody hears it until the boundary.  In a House with tendrils it also carries from: — the move it was sent in — which the
 //   boundary copies to every landing, after whatever the sender said, so a pulse can't pass on the from: it was woken by
-TheA_send(w, synapse, sc):
+// TheA_send(w, axon, sc, to) — `to` (an A's name or Aip) ADDRESSES the pulse: only that A hears it (the boundary).  The address is its own
+//  argument, never a payload key: Theory's delivery keys — to, from, sender — share the pulse's sc with what it carries, so a payload
+//   carrying one would be read as delivery (Meadow's tune sent `to:1` as a VALUE, and the boundary looked for an A called 1).  A payload that
+//    tries is stripped of the key and counted (%TheAFault:reserved_key) — by construction, not by remembering
+TheA_send(w, synapse, sc, to):
     let from = w.c.sending_from
-    let pulse = w.oai({ TheAOutbox: 1 }).i({ TheAPulse: 1, synapse, ...sc, ...(from ? { from } : {}) })
+    let carried = { ...(sc || {}) }
+    let bad = ['to', 'from', 'sender'].filter((k) => carried[k] != null)
+    if (bad.length) {
+        for (const k of bad) delete carried[k]
+        this.TheA_fault(w, 'reserved_key', synapse, 'a payload may not carry ' + bad.join(' ') + ' — address with TheA_send(w, axon, sc, to)')
+    }
+    let pulse = w.oai({ TheAOutbox: 1 }).i({ TheAPulse: 1, synapse, ...carried, ...(to ? { to: String(to) } : {}), ...(from ? { from } : {}) })
     pulse.c.sent_at = performance.now()
 
 // TENDRILS — consistent eventing (Atheory_todo "Tendrils").  The unit of event is the Turn; a tendril is a pulse's from: (the Turn
@@ -560,16 +586,21 @@ TheA_boundary(names, ready):
                 if (rest.to && B !== to) continue
                 for (const v of B.o({ w: 1 })) {
                     for (const synapse of v.o({ TheASynapse: name })) {
-                        let hears = synapse.sc.from ? this.TheA_from(synapse, B, tree) === A : v === w
+                        // from:J:<what> hears ANY sender wearing %TheAJ:<what> — a kind of J, not one name (§3.8b: a J has said what it is)
+                        let fromJ = synapse.sc.from && String(synapse.sc.from).indexOf('J:') === 0
+                        let hears = fromJ ? A.o({ TheAJ: String(synapse.sc.from).slice(2) }).length > 0
+                            : synapse.sc.from ? this.TheA_from(synapse, B, tree) === A : v === w
                         if (!hears) continue
-                        synapse.i({ TheAPulse: 1, ...rest }).c.sent_at = pulse.c.sent_at
+                        // a synapse hearing a kind says WHICH one spoke (sender:), since its from: names no one
+                        synapse.i({ TheAPulse: 1, ...rest, ...(fromJ ? { sender: A.sc.A } : {}) }).c.sent_at = pulse.c.sent_at
                         landed++
                         heard++
                         if (ready) ready.add(B)
                     }
                 }
             }
-            if (!heard) this.TheA_spill(w, name, pulse.c.turn)
+            // an address that named nobody says so — a payload key called to: (a value, not an address) lands here (Meadow's tune, 2026-11-29)
+            if (!heard) this.TheA_spill(w, name, pulse.c.turn, rest.to && !to ? 'no A called ' + rest.to : null)
         }
         w.drop(box)
     }
@@ -649,9 +680,9 @@ TheA_from(synapse, B, tree):
 // SPILL (IOexpr_todo §5) — a pulse no synapse heard.  A synapse nobody hears is a plug-hole, fine to leave open; a pulse sent INTO
 //  one is news nobody took, so it is counted, not dropped silently: %TheASpilled:<synapse>,n: on the sender, and on the Turn that
 //   sent it when the sender keeps Turns.  Unconditional — a fact about delivery, not tracing
-TheA_spill(w, name, turn):
+TheA_spill(w, name, turn, why):
     let had = w.o({ TheASpilled: name })[0]
-    w.oai({ TheASpilled: name }, { n: (had?.sc.n || 0) + 1 })
+    w.oai({ TheASpilled: name }, { n: (had?.sc.n || 0) + 1, ...(why ? { why } : {}) })
     if (turn) {
         let on = turn.o({ TheASpilled: name })[0]
         turn.oai({ TheASpilled: name }, { n: (on?.sc.n || 0) + 1 })
@@ -892,7 +923,7 @@ TheA_ask(w, axon, sc, within):
 // TheA_answer — answer an ask: its wait id goes back, and ADDRESSED to its asker (to:<by>) so only the asker is visited.  An answer sent
 //  plainly (TheA_send with wait:) reaches every hearer of the axon and ends only the asker's wait — the others are visited for nothing
 TheA_answer(w, axon, ask, sc):
-    this.TheA_send(w, axon, { ...sc, wait: ask.wait, ...(ask.by ? { to: ask.by } : {}) })
+    this.TheA_send(w, axon, { ...sc, wait: ask.wait }, ask.by)
 
 // the end of a move's waits: each pulse carrying wait:<id> ends that wait if it still stands.  An answer ending a wait that was
 //  postdated REVOKES its letter (a pulse on post — nobody reaches into the Postbox), so a deadline that can no longer matter never
@@ -1444,6 +1475,232 @@ async TheA_seem_merge(ours, theirs, name, label):
     return merge
 //#endregion
 
+//#region The Sunpit, run by Theory — and J (AtheoryNexus_todo §3.8b; owner 2026-11-29 "yes to Y1-3 … experimenting and playing with it
+//  is required to discover what it wants to be")
+//  A Sunpit is rows: %TheASunpit:<name> holding %TheAPass:<Kind> in order — "this handler over all of these, before the next".  Until now
+//   every compartment ran its own by hand (the tank's turn, Pile_turn).  Theory runs it:
+//    Y1  TheA_sunpit_turn(w, pit) — each pass, its rows found where `in:` says (a row of w's, by its value), handed to <w>_pass_<Kind>(w, rows,
+//         pass), sync (a move is one batch).  Each pass counts `ran`; the pit counts `turns`; it returns how many passes CHANGED their kind
+//    Y2  a pass with `watch:<Kinds>` runs only when one of those kinds moved since it last ran (coarse: their rows said as text) — else it
+//         counts `slept`.  A derived row stops being re-made when nothing it derives from moved.  ("standing": woken by change)
+//    +   a pass with `sends:<axon>` is said out loud by Theory when it changed its rows (the creature speaks on change, unprompted)
+//    Y3  a synapse with `pit:<name>` runs that Sunpit when pulsed (TheA_move); an A wearing %TheAJ:<what> is a J, and its pits are its API
+//         (TheA_api) — reached by poking one (TheA_poke_pit).  Hosted twice = two As, one code.
+
+// a Sunpit's turn, sync; returns how many passes changed the rows of their own kind
+TheA_sunpit_turn(w, pit):
+    let me = this.TheA_as(this.TheA_A(w)) || this
+    let prefix = String(w.sc.w)
+    let changed = 0
+    // CULTURE (Atheory_design §1.4, keys on the %TheASunpit line): frontier:turn takes every pass's rows ONCE, as they stood when the turn
+    //  began (default: as each pass starts); gone:skip then passes over any of those that have left since (an egg hatched, a fish eaten)
+    let at_start = pit.sc.frontier === 'turn' ? new Map() : null
+    if (at_start) for (const pass of pit.o({ TheAPass: 1 })) {
+        let at0 = pass.sc.in ? this.TheA_sunpit_in(w, String(pass.sc.in)) : w
+        if (at0) at_start.set(pass, at0.o({ [String(pass.sc.TheAPass)]: 1 }))
+    }
+    for (const pass of pit.o({ TheAPass: 1 })) {
+        let kind = String(pass.sc.TheAPass)
+        let at = pass.sc.in ? this.TheA_sunpit_in(w, String(pass.sc.in)) : w
+        if (!at) continue
+        if (pass.sc.watch) {
+            let saw = this.TheA_kinds_said(at, String(pass.sc.watch).split(' '))
+            if (pass.c.saw === saw) {
+                pass.sc.slept = (pass.sc.slept || 0) + 1
+                continue
+            }
+        }
+        let rows = at_start ? (at_start.get(pass) || []) : at.o({ [kind]: 1 })
+        if (at_start && pit.sc.gone === 'skip') rows = rows.filter((r) => !r.c.drop && at.o({ [kind]: 1 }).includes(r))
+        // ITS QUERY: a pass runs when its rows are there — its own kind, or any of READS:<Kinds> (the heron reads Fish and Heron: it comes when
+        //  there are fish, and leaves when there are none).  ALWAYS: a pass that reads nothing at all (a clock's tick) runs every turn
+        let query = pass.sc.reads ? String(pass.sc.reads).split(' ').some((k) => at.o({ [k]: 1 }).length) : rows.length > 0
+        if (!query && !pass.sc.always) continue
+        let name = prefix + '_pass_' + kind
+        let fn = me[name]
+        if (!fn) {
+            this.TheA_fault(w, 'no_pass', name)
+            continue
+        }
+        let before = this.TheA_kinds_said(at, [kind])
+        // MAKES (opt-in): a pass that says what it makes is held to it — every kind it changed beyond those is caught, as a row
+        let all_before = pass.sc.makes ? this.TheA_kinds_each(at) : null
+        let back = fn.call(me, w, rows, pass)
+        if (back && typeof back.then === 'function') this.TheA_fault(w, 'async_pass', name)
+        if (all_before) {
+            let said = new Set(String(pass.sc.makes).split(' '))
+            let after = this.TheA_kinds_each(at)
+            for (const k of new Set([...all_before.keys(), ...after.keys()])) {
+                if (said.has(k) || all_before.get(k) === after.get(k)) continue
+                let had = pit.o({ TheAUndeclared: k, pass: kind })[0]
+                pit.oai({ TheAUndeclared: k, pass: kind }, { n: (had?.sc.n || 0) + 1 })
+            }
+        }
+        pass.sc.ran = (pass.sc.ran || 0) + 1
+        if (this.TheA_kinds_said(at, [kind]) !== before) {
+            changed++
+            // SENDS (§3.8e "a creature speaks when what it shows CHANGED"): a pass that says `sends:<axon>` has its rows said out loud by
+            //  Theory whenever the pass changed them — each row's value as `says`, its other keys beside — so no handler remembers to
+            //  WHEN:<value> says only rows that changed TO that value (a snail's belly turning full — not every change of belly)
+            for (const r of pass.sc.sends ? at.o({ [kind]: 1 }) : []) {
+                let { [kind]: v, ...rest } = r.sc
+                if (pass.sc.when != null && String(v) !== String(pass.sc.when)) continue
+                this.TheA_send(w, String(pass.sc.sends), { says: v, ...rest })
+            }
+        }
+        if (pass.sc.watch) pass.c.saw = this.TheA_kinds_said(at, String(pass.sc.watch).split(' '))
+    }
+    pit.sc.turns = (pit.sc.turns || 0) + 1
+    return changed
+
+// every kind in a compartment, each said as text — what a MAKES check compares around one pass (Atheory's own rows left out)
+TheA_kinds_each(at):
+    let by = new Map()
+    for (const r of at.o()) {
+        let k = Object.keys(r.sc)[0]
+        if (!k || k.startsWith('TheA')) continue
+        by.set(k, (by.get(k) || '') + JSON.stringify(r.sc) + '\n')
+    }
+    return by
+
+// THE PIT AS DATAFLOW (§3.8d): each pass READS its kind and what it watches, and MAKES what it says.  A pass that reads what a LATER pass
+//  makes sees last turn's rows — a LAG, written on the pit as %TheALag:<kind>,reader,maker (sometimes wanted; now always visible).  The order
+//   that has no lag is derived (reads after makes), or a %TheAFault:cycle when there is none.  Returns that order as pass kinds
+TheA_pit_check(pit):
+    let passes = pit.o({ TheAPass: 1 })
+    let reads = (p) => [String(p.sc.TheAPass), ...String(p.sc.watch || '').split(' ').filter((x) => x), ...String(p.sc.reads || '').split(' ').filter((x) => x)]
+    let makes = (p) => String(p.sc.makes || '').split(' ').filter((x) => x)
+    for (const old of pit.o({ TheALag: 1 })) pit.drop(old)
+    passes.forEach((p, i) => {
+        for (const k of reads(p)) {
+            for (const q of passes.slice(i + 1)) {
+                if (q !== p && makes(q).includes(k)) pit.i({ TheALag: k, reader: p.sc.TheAPass, maker: q.sc.TheAPass })
+            }
+        }
+    })
+    // derive: a pass goes after every OTHER pass that makes what it reads (Kahn's, keeping declared order among equals)
+    let left = [...passes]
+    let order = []
+    while (left.length) {
+        let next = left.find((p) => !left.some((q) => q !== p && makes(q).some((k) => reads(p).includes(k))))
+        if (!next) {
+            pit.oai({ TheAFault: 'cycle' }, { among: left.map((x) => x.sc.TheAPass).join(' ') })
+            return null
+        }
+        order.push(String(next.sc.TheAPass))
+        left = left.filter((x) => x !== next)
+    }
+    return order
+
+// some kinds' rows, said as text (coarse — enough to tell "moved"; .c only, never snapped)
+TheA_kinds_said(at, kinds):
+    let out = []
+    for (const k of kinds) for (const r of at.o({ [k]: 1 })) out.push(JSON.stringify(r.sc))
+    return out.join('\n')
+
+// where a pass's rows live when it says `in:`: the row under w (two deep) whose first value is that name — a Mag:Taste, a Bag:seeds
+TheA_sunpit_in(w, name):
+    for (const r of w.o()) {
+        if (r.sc[Object.keys(r.sc)[0]] === name) return r
+        for (const q of r.o()) if (q.sc[Object.keys(q.sc)[0]] === name) return q
+    }
+    return null
+
+// the As wearing %TheAJ:<what> (every one, if no what), in tree order
+TheA_js(what):
+    return this.TheA_all(this).filter((A) => A.o({ TheAJ: what || 1 }).length)
+
+// HOSTING (§3.8, the owner 2026-11-01: "register that whole thing as some named hostable computation"): a J's KIND is declared once, as rows —
+//  %TheAKind:<what> holding the world each one starts with (its rows, its Sunpits, its doors, ears and voice) — and TheA_host stands an
+//   instance from it: an A wearing %TheAJ:<what>, its world a COPY of the kind's (never shared: rows are an instance's own).  The kind is found
+//    nearest the holder, walking out (TheA_seek_out — a pond's kind serves the As in it).  A kind changed later changes only what is hosted after.
+//
+//      %TheAKind:Snail
+//        w:Athe_Snail
+//          Leaf:1  Leaf:2  Belly:empty
+//          TheASunpit:graze › TheAPass:Leaf · TheAPass:Belly,watch:Leaf
+//          TheASynapse:graze,pit:graze
+TheA_kind(holder, what):
+    return this.TheA_seek_out(holder, { TheAKind: what }) || holder.o({ TheAKind: what })[0] || null
+
+TheA_host(holder, what, name):
+    let kind = this.TheA_kind(holder, what)
+    if (!kind) return null
+    let A = holder.oai({ A: name })
+    if (!A.o({ TheAJ: what }).length) A.i({ TheAJ: what })
+    let copy = (from, to) => {
+        for (const r of from.o()) copy(r, to.i({ ...r.sc }))
+    }
+    for (const kw of kind.o({ w: 1 })) {
+        if (A.o({ w: kw.sc.w }).length) continue
+        copy(kw, A.i({ ...kw.sc }))
+    }
+    // ITS CODE: a kind that says code:<name> and holds %TheALayer:<path>[,dige] stands each host on it — the version the kind names, pinned
+    //  (a layer with a dige), else whatever is loaded.  So the kind is a species twice over: what one IS (its rows) and how it BEHAVES (its code)
+    if (kind.sc.code) {
+        let layers = kind.o({ TheALayer: 1 })
+        let pinned = {}
+        for (const l of layers) if (l.sc.dige) pinned[l.sc.TheALayer] = l.sc.dige
+        this.TheA_code_stand(A, String(kind.sc.code), layers.map((l) => String(l.sc.TheALayer)), kind.sc.variant, pinned)
+    }
+    return A
+
+// AN END (§3.8, lifecycle as rows): a J ends ITSELF — one of its own passes writes %Gone:<why> in its world — and its holder REAPS it at its
+//  edge (after a run, as Meadow moves its board): every A held here whose world says Gone is dropped, and named in what this returns, with its
+//   kind, so the holder may host another in its place.  Nobody reaches in to end anybody; a pulse addressed to one already reaped spills
+TheA_reap(holder):
+    let out = []
+    for (const A of holder.o({ A: 1 })) {
+        let gone = A.o({ w: 1 }).map((x) => x.o({ Gone: 1 })[0]).find((x) => x)
+        if (!gone) continue
+        out.push({ name: String(A.sc.A), why: String(gone.sc.Gone), kind: A.o({ TheAJ: 1 })[0]?.sc.TheAJ })
+        holder.drop(A)
+    }
+    return out
+
+// A SPECIES UPGRADED: a kind takes a new version of one of its files (its layer row now names that dige), and every J hosted from it under
+//  this holder is pushed it (TheA_code_push_to — in a Story run it waits for the seam, as any push does).  One hosted after is born on it.
+//   A J of another kind, or of none, is untouched.  Returns how many were pushed
+TheA_kind_push(holder, what, path, dige, variant):
+    let kind = this.TheA_kind(holder, what)
+    if (!kind) return 0
+    kind.oai({ TheALayer: path }, { dige })
+    if (variant) kind.sc.variant = variant
+    let n = 0
+    for (const A of holder.o({ A: 1 })) {
+        if (!A.o({ TheAJ: what }).length) continue
+        this.TheA_code_push_to(this, A, path, dige, variant)
+        n++
+    }
+    return n
+
+// a J's API: its DOORS — the Sunpits a synapse with no from: reaches, by name (a pulse on one runs it).  A pit synapse WITH from: is an EAR:
+//  it hears whoever it names (or a kind, J:<what>); nobody knocks on an ear (Meadow, 2026-11-29: `:poke Thrush listen` handed it an empty letter)
+TheA_api(A):
+    let out = []
+    // …and not the OUTSIDE's door: a synapse fed by a taped IO (%TheAIO of its name) takes only what the tape says — a hand knocking there
+    //  would slip in input no replay could know (Meadow's sun)
+    for (const w of A.o({ w: 1 })) for (const s of w.o({ TheASynapse: 1 })) if (s.sc.pit && !s.sc.from && !w.o({ TheAIO: s.sc.TheASynapse }).length && w.o({ TheASunpit: s.sc.pit }).length) out.push(String(s.sc.pit))
+    return out
+
+// a J's ears: what it listens for — the sender (a name, or J:<what> for a kind) and the Sunpit it lands in
+TheA_ears(A):
+    let out = []
+    for (const w of A.o({ w: 1 })) for (const s of w.o({ TheASynapse: 1 })) if (s.sc.pit && s.sc.from) out.push(String(s.sc.from) + '→' + String(s.sc.pit))
+    return out
+
+// poke a J through its API: a pulse on the synapse that reaches that Sunpit.  The caller runs (TheA_run with this A ready)
+TheA_poke_pit(A, pit, sc):
+    for (const w of A.o({ w: 1 })) {
+        let s = w.o({ TheASynapse: 1 }).find((x) => x.sc.pit === pit && !x.sc.from)
+        if (s) {
+            s.i({ TheAPulse: 1, ...(sc || {}) })
+            return A
+        }
+    }
+    return null
+//#endregion
+
 //#region Persist — what of an A outlives a reload
 //  A reload keeps what is particles and loses .c.  TheA_persist says an A as text, and TheA_thaw stands it again from that
 //   text; between them, everything on .c is gone (a Seem's Selection, every D's Travel).  A particle marked dontSnap says it
@@ -1486,7 +1743,47 @@ verbs_Theory():
         { name: 'letters', where: 'terminal', writes: 0, args: '[--grep=<House or path>]',
           desc: 'the post office — every House on this tab: letters sent and not yet read · timesups posted to the future · the holds Story waits on',
           run: (w, a) => H.TheA_letters(a) },
+        { name: 'poke', where: 'terminal', writes: 0, args: '<A> [pit]',
+          desc: 'poke a J through its API — a pulse on the synapse that reaches that Sunpit (its first, if no pit) — and say what doors it has',
+          run: (w, a) => H.TheA_poke_verb(a) },
     ]
+
+// :poke <A> [pit] — reach a J the only way it can be reached: through one of its Sunpits.  The A is the one of that name nearest the top
+//  House (any depth — a creation's creatures stand in its A); its holder's think runs it (a creation's step, a House's run loop)
+TheA_poke_verb(a):
+    let name = String(a.verb || a.name || '').trim()
+    if (!name) return { js: (this.TheA_js().length ? this.TheA_js() : this.top_House().TheA_js()).map((A) => A.sc.A + ' (' + A.o({ TheAJ: 1 })[0].sc.TheAJ + ') doors: ' + (this.TheA_api(A).join(' ') || '—') + (this.TheA_ears(A).length ? ' · ears: ' + this.TheA_ears(A).join(' ') : '')) }
+    // the J of that name on THIS House first (a Book's Run House stands its own), then anywhere on the tab from the top
+    let A = this.TheA_all(this).find((x) => x.sc.A === name) || this.TheA_all(this.top_House()).find((x) => x.sc.A === name)
+    if (!A) return { error: 'no A called ' + name + ' on this tab — :poke with no name lists the Js' }
+    let api = this.TheA_api(A)
+    let outside = A.o({ w: 1 }).some((x) => x.o({ TheASynapse: 1 }).some((y) => y.sc.pit && x.o({ TheAIO: y.sc.TheASynapse }).length))
+    if (!api.length) return { error: name + ' has no doors' + (outside ? ' a hand may knock — its way in is the outside\'s — fed by a tape' : this.TheA_ears(A).length ? ' — only ears (' + this.TheA_ears(A).join(' ') + '): it hears, nobody knocks' : ' — no synapse names a Sunpit (pit:)') }
+    let pit = String((a.args && a.args[1]) || api[0])
+    if (!api.includes(pit)) return { error: name + ' has no door called ' + pit + ' — its doors: ' + api.join(' ') }
+    this.TheA_poke_pit(A, pit)
+    let taped = this.TheA_hand_note(A, pit)
+    this.top_House().main?.()
+    return { poked: name, door: pit, doors: api, ...(taped ? { taped } : {}) }
+
+// A HAND IS OUTSIDE TOO (Meadow, 2026-11-29: a poke not on any tape made a rewind replay differently).  A world may keep a HAND TAPE —
+//  %TheAIO:hand,after:<A>/<io> — and every knock a hand makes on a J standing in it (or deeper) is written there: who, which door, and how far
+//   the named tape had got (its heard count) when the knock came.  So the world's present is a function of its tapes, and a replay can knock
+//    again exactly where the hand did.  Returns the note's number, or nothing when no hand tape is near
+TheA_hand_note(A, pit):
+    let tape = this.TheA_seek_out(A, { TheAIO: 'hand' })
+    if (!tape) return null
+    let after = 0
+    if (tape.sc.after) {
+        let [an, io] = String(tape.sc.after).split('/')
+        after = Number(this.TheA_by(an)?.o({ w: 1 }).map((x) => x.o({ TheAIO: io })[0]).find((x) => x)?.sc.heard || 0)
+    }
+    let n = Number(tape.sc.heard || 0) + 1
+    tape.sc.heard = n
+    tape.i({ TheAHeard: String(n), who: String(A.sc.A), door: pit, after: String(after) })
+    let all = tape.o({ TheAHeard: 1 })
+    while (tape.sc.keep && all.length > Number(tape.sc.keep)) tape.drop(all.shift())
+    return n
 
 // TheA_watch — wait for a truth, by letters (AtheoryNexus_todo F, stage 2).  The poll loops (Sounditron_await, VytoStaple_await …)
 //  sleep 300ms at a time off the House: a wait nobody can see.  This is the same wait as rows: a held-open %req:<name> carrying two

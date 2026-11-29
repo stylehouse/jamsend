@@ -167,7 +167,10 @@ The pane's own bar says so in one line — **"● \<Name\> running here, in this
     `%Play` row any more, stands a `%Paused` if there wasn't one already, and stops its own interval.
 
 **Runs in THIS tab, never a runner.**  A played creation has nothing to do with the relay or a Book — its world and its heart
- live on this page's own top House, so reloading the tab ends it, and no other tab (runner or otherwise) ever sees it.
+ live on this page's own top House, and no other tab (runner or otherwise) ever sees it.  **It outlives a reload** (2026-11-29): every
+  few seconds, when it changed, its whole A is kept in this browser's stash as text (Theory's `TheA_persist`), and playing it again thaws
+   it where it was — Meadow's surviving snails come back by name and the next one born carries on the count.  `:pane play <Name> --fresh`
+    starts it over.  Only what is ROWS comes back: anything a creation kept on `.c` (a timer handle, a cache) is gone, as the bet says.
 
 Every creation keeps its clock on rows now: Garden's is `%Clock,beat,last,born` (`Garden_clock`, re-checked 2026-11-29 — its Book
  WorkshopStaple freezes it with `last:Infinity` and steps it by hand), Pond's `%Clock,beat` — so `%Paused` is the only thing
@@ -259,6 +262,14 @@ While a pane shows a world (a creation playing, `:pane world`, `:pane data` or `
     after it; tap **×n / most** to open the card onto the rows of that kind standing now, each with where it sits ("Letter from:Ada
      to:Bo — in Office:sorting").
 
+**A creation made of Js** (`:pane play Meadow`): its creatures are As standing in its A, each saying what it is (`%TheAJ:Snail`); the observer looks
+ inside them, so a snail's Leaf is "only inside Snail".  You reach one only through its doors: **`:poke`** lists every J and its doors, **`:poke Snail_2
+ graze`** knocks on one — or press its 🚪 button on the Snail card in `:pane tour Meadow` (AtheoryNexus_todo §3.8b–f, the one-screen table §3.8e).
+ The same card draws the kind's Sunpits as flows of passes with their gauges (`Light ×126 → Leaf ×39 → Belly ×9 💤118 …`) — how often each
+  ran, how often it slept because nothing it watches moved, and 📣 where it speaks (§3.8g).
+ And a creation that offers `:tune` shows its creatures' knobs there (🎛 regrow − 4 +): a press tunes every one of that kind, as news on its
+  hand tape, so a `:rewind` replays it.
+
 Where the "made by / asked by" comes from: Atlas's map of `Ghost/Play/<Name>.g`.  ⚠ It counts `oa` and the `i|oai %X` sugar, not a plain
  `.o({X` read — so most askers are missing (IOexpr_todo §0's one-word `%ioing` would fix it).
 
@@ -300,6 +311,7 @@ Where the "made by / asked by" comes from: Atlas's map of `Ghost/Play/<Name>.g`.
 | `:pane calls <Name\|doc> [--every=ms]` | §2h — the call graph |
 | `:pane world [Name]` · `:pane data [Name]` | a creation's world as rows (Stuffmush) · as the data graph (Cytoss) |
 | `:kinds [Name]` · `:pane tour [Name]` | §2j — what the world has shown of itself, kept by the observer |
+| `:poke [A] [door]` | §2j — knock on a J through one of its Sunpits; alone, list every J and its doors |
 | `:slice cut\|merge\|split\|go` | §4 |
 | `:electrode arm\|disarm\|reset\|top` | §2d — the tap |
 | `:catch <method> --when=<query> [--k=N]` · `:catch` · `:catch --off` | §2e — keep, list, or end a catch |

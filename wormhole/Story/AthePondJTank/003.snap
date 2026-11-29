@@ -1,0 +1,65 @@
+Snap:H
+  H:AthePondJTank,Run
+    A:AthePondJTank
+      w:AthePondJTank
+        req:wrangle,eternal,ok
+        Same:default,turns:12,differ:0,fish:2,ate:0
+        Same:frontier,turns:12,differ:0,fish:2,ate:0
+    A:T_hand
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn
+          TheAPass:Egg
+          TheAPass:Fish
+          TheAPass:Heron
+        Turns,count=12
+        EggsNamed,count=4
+        Fish:minnow 1,born=4
+        Fish:perch 2,born=4
+        Egg:carp 3,born=10
+        Egg:trout 4,born=10
+    A:T_pit
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn,turns=12
+          TheAPass:Turns,always,ran=12
+          TheAPass:Egg,ran=6
+          TheAPass:Fish,ran=9
+          TheAPass:Heron,reads:Fish Heron,ran=9
+        Turns,count=12
+        EggsNamed,count=4
+        Fish:minnow 1,born=4
+        Fish:perch 2,born=4
+        Egg:carp 3,born=10
+        Egg:trout 4,born=10
+    A:F_hand
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn,frontier:turn,gone:skip
+          TheAPass:Egg
+          TheAPass:Fish
+          TheAPass:Heron
+        Turns,count=12
+        EggsNamed,count=4
+        Fish:minnow 1,born=4
+        Fish:perch 2,born=4
+        Egg:carp 3,born=10
+        Egg:trout 4,born=10
+    A:F_pit
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn,frontier:turn,gone:skip,turns=12
+          TheAPass:Turns,always,ran=12
+          TheAPass:Egg,ran=5
+          TheAPass:Fish,ran=8
+          TheAPass:Heron,reads:Fish Heron,ran=9
+        Turns,count=12
+        EggsNamed,count=4
+        Fish:minnow 1,born=4
+        Fish:perch 2,born=4
+        Egg:carp 3,born=10
+        Egg:trout 4,born=10

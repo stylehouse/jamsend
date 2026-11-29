@@ -109,7 +109,10 @@ Rounding out, not new toys (owner 2026-11-23).  In order:
                speaks of and the world never showed (dashed), and ✦ "no line of the code spells it" on a seen kind with no maker.  Learnt sentences
                 run along the top, newest first.  Seen headless on Post (26 looks: Rain moved from never-seen to seen at look 24 while filming).
                  ✓ A card's ×n/most opens it (the DIVE): the rows of that kind standing now, each with where it sits ("Letter from:Ada to:Bo
-                  sent:29 re:11 — in Office:sorting"), up to 12 and a count of the rest — read off the live world.  Next: the tour reading every
+                  sent:29 re:11 — in Office:sorting"), up to 12 and a count of the rest — read off the live world.
+                   ✓ (2026-11-29) A card whose kind is a J (a creature saying what it is — Meadow's snails) carries its creatures' DOORS as buttons
+                    (🚪 Snail_1 · graze …) — the knock is `:poke` (Theory.g); a kind with only ears (the thrush) shows none.  Seen headless: a click
+                     knocked Snail_1.  Next: the tour reading every
                    world, not one; a row in the dive opening as a pane of its own (its history, once the observer keeps one).
            (2) **a tour of the datatypes** — the kinds as a directory of the world's memory to dive into, indexed by (1);
             (3) **the data graph saying it comes from the running simulation** — liveness: the beat, what just changed, where a number came from;

@@ -1,0 +1,35 @@
+Snap:H
+  H:AthePondJMakes,Run
+    A:AthePondJMakes
+      w:AthePondJMakes
+        req:wrangle,eternal,ok
+        Order:Snail_1,would:Leaf Belly
+        Order:Snail_2,would:Leaf Belly
+    A:Bed
+      A:Snail_1
+        TheACode:Athe_Snail,variant:plain
+          TheALayer:Ghost/A/AtheFishTesting.g,dige:b303edd6ea330170~g1
+        TheAJ:Snail
+        w:Athe_Snail
+          Leaf:1
+          Leaf:2
+          Leaf:3
+          Belly:empty
+          TheASunpit:graze
+            TheAPass:Leaf,makes:Leaf Eaten
+            TheAPass:Belly,watch:Leaf,makes:Belly
+          TheASynapse:graze,pit:graze,sum:count
+      A:Snail_2
+        TheACode:Athe_Snail,variant:plain
+          TheALayer:Ghost/A/AtheFishTesting.g,dige:b303edd6ea330170~g1
+        TheAJ:Snail
+        w:Athe_Snail
+          Leaf:1
+          Leaf:2
+          Leaf:3
+          Belly:empty
+          TheASunpit:graze
+            TheAPass:Belly,watch:Leaf,makes:Belly
+            TheAPass:Leaf,makes:Leaf
+            TheALag:Leaf,reader:Belly,maker:Leaf
+          TheASynapse:graze,pit:graze,sum:count

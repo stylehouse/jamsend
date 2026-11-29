@@ -1,20 +1,20 @@
 Credulate,of_Book:AthePondTendril
-  TheACode:Ground/Core,dige:52ffa762652236ea
+  TheACode:Ground/Core,dige:db47bedf1d9780de
   TheACode:Ground/Story,dige:bc4aa051895d3d3b
-  TheACode:Ground/CoreTesting,dige:49514731e816dece
-  GhostInclude:Ghost_A_Theory,dige:003bc386af0bdc0e~g1
+  TheACode:Ground/CoreTesting,dige:9e442ad693044a8b
+  GhostInclude:Ghost_A_Theory,dige:bcc545dfd0116b13~g1
   GhostInclude:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
   GhostInclude:Ghost_A_Ground,dige:a62c724528ac05e1~g1
   GhostInclude:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
-  GhostInclude:Ghost_A_AtheTesting,dige:05f8af83819f0c6a~g1
-  GhostInclude:Ghost_A_AtheFishTesting,dige:f95ae0a012bd7466~g1
-  last_ok,at=1795863471.405,ok_pct
-    TheACode:Ground/Core,dige:52ffa762652236ea
+  GhostInclude:Ghost_A_AtheTesting,dige:3dc3062ad97f3312~g1
+  GhostInclude:Ghost_A_AtheFishTesting,dige:6387d57ef34d85e8~g1
+  last_ok,at=1795910039.639,ok_pct
+    TheACode:Ground/Core,dige:db47bedf1d9780de
     TheACode:Ground/Story,dige:bc4aa051895d3d3b
-    TheACode:Ground/CoreTesting,dige:49514731e816dece
-    uses:Ghost_A_Theory,dige:003bc386af0bdc0e~g1
+    TheACode:Ground/CoreTesting,dige:9e442ad693044a8b
+    uses:Ghost_A_Theory,dige:bcc545dfd0116b13~g1
     uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
     uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
     uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
-    uses:Ghost_A_AtheTesting,dige:05f8af83819f0c6a~g1
-    uses:Ghost_A_AtheFishTesting,dige:f95ae0a012bd7466~g1
+    uses:Ghost_A_AtheTesting,dige:3dc3062ad97f3312~g1
+    uses:Ghost_A_AtheFishTesting,dige:6387d57ef34d85e8~g1

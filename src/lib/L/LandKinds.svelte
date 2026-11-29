@@ -5,8 +5,9 @@
     //    showed, and the kinds it showed that no line of the code spells.  A card's makers and askers are doors into the code (open the
     //     method); a kind tapped lights every line naming it in a playing creation's pane.  Reads the observer's rows (A:Land/A:Kinds_<Name>/
     //      w:Kinds) once a second, as LandWorld reads its census; the rows are written by the page's think, never here.
-    let { n, name, M, onkind, onmethod, onclose }: {
-        n: string, name: string, M: any, onkind?: (k: string) => void, onmethod?: (m: string) => void, onclose?: () => void
+    let { n, name, M, onkind, onmethod, onpoke, ontune, onclose }: {
+        n: string, name: string, M: any, onkind?: (k: string) => void, onmethod?: (m: string) => void, onpoke?: (who: string, door: string) => void,
+        ontune?: (knob: string, to: string) => void, onclose?: () => void
     } = $props()
 
     type Key = { key: string, as: string, eg: string }
@@ -40,6 +41,56 @@
         const t = setInterval(() => { tour = read() }, 1000)
         return () => clearInterval(t)
     })
+    // KNOCK: a kind that is a J (a creature that says what it is, %TheAJ — Meadow's snails) shows each creature's DOORS as buttons — the
+    //  only way in (Theory.g TheA_api; :poke).  Read off the world's own A, live, with the tour's refresh
+    function doors_of(kind: string): { who: string, doors: string[] }[] {
+        const A = M?.o?.({ A: name })[0]
+        if (!A || typeof M?.TheA_api !== 'function') return []
+        return A.o({ A: 1 }).filter((S: any) => S.o({ TheAJ: kind }).length).map((S: any) => ({ who: String(S.sc.A), doors: M.TheA_api(S) }))
+    }
+    // THE SUNPIT, DRAWN (AtheoryNexus_todo §3.8e — "the physical algebra of how the simulation is trying to progress", owner 2026-11-28): a J
+    //  kind's Sunpits as flows of passes, in order, each pass's gauges summed over every creature of the kind standing now — how many times it
+    //   ran, how many it slept (it watches and nothing it watches moved), whether it speaks (sends:) — so the little machine shows itself working
+    type Pass = { kind: string, ran: number, slept: number, watch: string, sends: string, reads: string }
+    function pits_of(kind: string): { pit: string, door: boolean, passes: Pass[] }[] {
+        const A = M?.o?.({ A: name })[0]
+        if (!A) return []
+        const out = new Map<string, { pit: string, door: boolean, passes: Map<string, Pass> }>()
+        for (const S of A.o({ A: 1 }).filter((x: any) => x.o({ TheAJ: kind }).length)) {
+            for (const sw of S.o({ w: 1 })) {
+                for (const pit of sw.o({ TheASunpit: 1 })) {
+                    const pn = String(pit.sc.TheASunpit)
+                    const door = sw.o({ TheASynapse: 1 }).some((y: any) => y.sc.pit === pn && !y.sc.from && !sw.o({ TheAIO: y.sc.TheASynapse }).length)
+                    let e = out.get(pn)
+                    if (!e) out.set(pn, e = { pit: pn, door, passes: new Map() })
+                    for (const pass of pit.o({ TheAPass: 1 })) {
+                        const k = String(pass.sc.TheAPass)
+                        let q = e.passes.get(k)
+                        if (!q) e.passes.set(k, q = { kind: k, ran: 0, slept: 0, watch: String(pass.sc.watch ?? ''), sends: String(pass.sc.sends ?? ''), reads: String(pass.sc.reads ?? '') })
+                        q.ran += Number(pass.sc.ran || 0)
+                        q.slept += Number(pass.sc.slept || 0)
+                    }
+                }
+            }
+        }
+        return [...out.values()].map((e) => ({ pit: e.pit, door: e.door, passes: [...e.passes.values()] }))
+    }
+    // KNOBS: a J kind whose creatures carry %Knob:<name>,to rows (Meadow's snails: regrow) can be tuned live — but only where the creation
+    //  offers a `tune` verb (verbs_<Name>), because a tuning is NEWS the creation sends and tapes; the card never writes a knob itself
+    function knobs_of(kind: string): { knob: string, to: string }[] {
+        const vf = M?.['verbs_' + name]
+        if (typeof vf !== 'function' || !vf.call(M).some((v: any) => v.name === 'tune')) return []
+        const A = M?.o?.({ A: name })[0]
+        const seen = new Map<string, Set<string>>()
+        for (const S of A ? A.o({ A: 1 }).filter((x: any) => x.o({ TheAJ: kind }).length) : []) {
+            for (const sw of S.o({ w: 1 })) for (const k of sw.o({ Knob: 1 })) {
+                const set = seen.get(String(k.sc.Knob)) ?? new Set<string>()
+                set.add(String(k.sc.to))
+                seen.set(String(k.sc.Knob), set)
+            }
+        }
+        return [...seen.entries()].map(([knob, tos]) => ({ knob, to: [...tos].join('|') }))
+    }
     // a value's kind said for a kid: num → a number, word → a word, text → some words, flag → yes (or nothing)
     const AS: Record<string, string> = { num: 'a number', word: 'a word', text: 'some words', flag: 'yes', empty: 'nothing' }
     const said = (as: string) => as.split('|').map((t) => AS[t] ?? t).join(' or ')
@@ -111,6 +162,33 @@
                                 {#each c.keys as k (k.key)}<span title="{k.key} holds {said(k.as)}{k.eg ? ' — like ' + k.eg : ''}">{k.key}<small> {k.as}</small></span>{/each}
                             </div>
                         {/if}
+                        {#if tour && pits_of(c.kind).length}
+                            <div class="pits">
+                                {#each pits_of(c.kind) as pt}
+                                    <div class="pit" title="the Sunpit {pt.pit}: its passes in order, each one job over one kind — {pt.door ? 'a door you can knock' : 'reached only by what it hears'}">
+                                        <b>{pt.door ? '🚪' : '👂'} {pt.pit}</b>
+                                        {#each pt.passes as q, i}{#if i}<span class="arrow">→</span>{/if}<span class="pass" class:sleepy={q.slept > q.ran} title="{q.kind}: ran {q.ran}× {q.slept ? '· slept ' + q.slept + '× (it watches ' + q.watch + ' and that had not moved)' : ''}{q.sends ? ' · says it out loud on ' + q.sends : ''}{q.reads ? ' · reads ' + q.reads : ''}">{q.kind}<small> ×{q.ran}</small>{#if q.slept}<small class="z"> 💤{q.slept}</small>{/if}{#if q.sends}<small> 📣</small>{/if}</span>{/each}
+                                    </div>
+                                {/each}
+                            </div>
+                        {/if}
+                        {#if tour && knobs_of(c.kind).length}
+                            <div class="knobs">
+                                {#each knobs_of(c.kind) as k}
+                                    <span class="knob" title="every {c.kind}'s {k.knob} — tuning sends it as news and keeps it on the hand tape (a rewind replays it)">
+                                        🎛 {k.knob}
+                                        <button type="button" disabled={Number(k.to) <= 1} onclick={() => ontune?.(k.knob, String(Math.max(1, Number(k.to) - 1)))}>−</button>
+                                        <b>{k.to}</b>
+                                        <button type="button" onclick={() => ontune?.(k.knob, String(Number(k.to) + 1))}>+</button>
+                                    </span>
+                                {/each}
+                            </div>
+                        {/if}
+                        {#if tour && doors_of(c.kind).length}
+                            <div class="knock" title="a {c.kind} is reached only through its doors — knock on one">
+                                {#each doors_of(c.kind) as d}{#each d.doors as door}<button type="button" onclick={() => onpoke?.(d.who, door)}>🚪 {d.who} · {door}</button>{/each}{/each}
+                            </div>
+                        {/if}
                         {#if open === c.kind && dive}
                             <div class="dive">
                                 {#each dive.rows as r}<div><b>{c.kind}</b> {r.says}{#if r.at}<small> — in {r.at}</small>{:else}<small> — on its own</small>{/if}</div>{/each}
@@ -175,6 +253,19 @@
     .code button { color: #a8f0b8; padding: 0 }
     .code.loose { color: #ffc08a; opacity: .9 }
     .sub { margin: 10px 0 4px; opacity: .7 }
+    .knock { display: flex; flex-wrap: wrap; gap: 3px }
+    .knobs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px }
+    .knob button { border: 1px solid #4a5a2a; border-radius: 6px; padding: 0 5px; color: #d8f0a0 }
+    .knob button:disabled { opacity: .3 }
+    .knob b { color: #e8ffc0; font-weight: normal; padding: 0 2px }
+    .pits { display: flex; flex-direction: column; gap: 2px; font-size: 11px; border-top: 1px dotted #24404e; padding-top: 2px }
+    .pit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px }
+    .pit b { color: #ffd890; font-weight: normal }
+    .pass { border: 1px solid #2f4a58; border-radius: 6px; padding: 0 4px }
+    .pass.sleepy { opacity: .55 }
+    .arrow { opacity: .5 }
+    .z { color: #9ab0ff }
+    .knock button { font-size: 11px; border: 1px solid #5a4a2a; border-radius: 8px; padding: 0 5px; color: #ffd890 }
     .count.open { color: #8ad4ff }
     .dive { border-top: 1px dashed #24404e; margin-top: 2px; padding-top: 2px; font-size: 11px; display: flex; flex-direction: column; gap: 1px; max-height: 160px; overflow: auto }
     .dive b { color: #8ad4ff; font-weight: normal }

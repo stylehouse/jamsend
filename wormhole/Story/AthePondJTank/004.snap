@@ -1,0 +1,107 @@
+Snap:H
+  H:AthePondJTank,Run
+    A:AthePondJTank
+      w:AthePondJTank
+        req:wrangle,eternal,ok
+        Same:default,turns:12,differ:0,fish:2,ate:0
+        Same:frontier,turns:12,differ:0,fish:2,ate:0
+        Same:default,turns:30,differ:0,fish:6,ate:5
+        Same:frontier,turns:30,differ:0,fish:6,ate:5
+    A:T_hand
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn
+          TheAPass:Egg
+          TheAPass:Fish
+          TheAPass:Heron
+        Turns,count=42
+        EggsNamed,count=38
+        Heron:grey
+          Ate:bream 26
+          Ate:tench 27
+          Ate:dace 28
+          Ate:chub 29
+          Ate:rudd 30
+        Fish:minnow 31,born=37
+        Fish:perch 32,born=37
+        Fish:carp 33,born=40
+        Fish:trout 34,born=40
+        Fish:roach 35,born=40
+        Fish:bream 36,born=40
+        Egg:tench 37,born=40
+        Egg:dace 38,born=40
+    A:T_pit
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn,turns=42
+          TheAPass:Turns,always,ran=42
+          TheAPass:Egg,ran=33
+          TheAPass:Fish,ran=39
+          TheAPass:Heron,reads:Fish Heron,ran=39
+        Turns,count=42
+        EggsNamed,count=38
+        Heron:grey
+          Ate:bream 26
+          Ate:tench 27
+          Ate:dace 28
+          Ate:chub 29
+          Ate:rudd 30
+        Fish:minnow 31,born=37
+        Fish:perch 32,born=37
+        Fish:carp 33,born=40
+        Fish:trout 34,born=40
+        Fish:roach 35,born=40
+        Fish:bream 36,born=40
+        Egg:tench 37,born=40
+        Egg:dace 38,born=40
+    A:F_hand
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn,frontier:turn,gone:skip
+          TheAPass:Egg
+          TheAPass:Fish
+          TheAPass:Heron
+        Turns,count=42
+        EggsNamed,count=38
+        Heron:grey
+          Ate:bream 26
+          Ate:tench 27
+          Ate:dace 28
+          Ate:chub 29
+          Ate:rudd 30
+        Fish:minnow 31,born=37
+        Fish:perch 32,born=37
+        Fish:carp 33,born=40
+        Fish:trout 34,born=40
+        Fish:roach 35,born=40
+        Fish:bream 36,born=40
+        Egg:tench 37,born=40
+        Egg:dace 38,born=40
+    A:F_pit
+      TheACode:Athe_Tank,variant:plain,dige:161bf1ff82245f21
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:28cdad6bfb25e7ee~g1
+      w:Athe_Tank
+        TheASunpit:turn,frontier:turn,gone:skip,turns=42
+          TheAPass:Turns,always,ran=42
+          TheAPass:Egg,ran=32
+          TheAPass:Fish,ran=38
+          TheAPass:Heron,reads:Fish Heron,ran=39
+        Turns,count=42
+        EggsNamed,count=38
+        Heron:grey
+          Ate:bream 26
+          Ate:tench 27
+          Ate:dace 28
+          Ate:chub 29
+          Ate:rudd 30
+        Fish:minnow 31,born=37
+        Fish:perch 32,born=37
+        Fish:carp 33,born=40
+        Fish:trout 34,born=40
+        Fish:roach 35,born=40
+        Fish:bream 36,born=40
+        Egg:tench 37,born=40
+        Egg:dace 38,born=40

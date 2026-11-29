@@ -1,10 +1,10 @@
 Credulate,of_Book:LandKinds
-  TheACode:Ground/Core,dige:096b6f646d4e5023
+  TheACode:Ground/Core,dige:8f00312d3bc519ab
   TheACode:Ground/Story,dige:bc4aa051895d3d3b
   TheACode:Ground/Glass,dige:e323f92d62cd7e52
-  TheACode:Ground/Land,dige:5d401c31436fc7f1
-  TheACode:Ground/LandTesting,dige:cd41ee5433f0b91d
-  GhostInclude:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
+  TheACode:Ground/Land,dige:5805f02b35fee67f
+  TheACode:Ground/LandTesting,dige:1e54267c839ea8b7
+  GhostInclude:Ghost_A_Theory,dige:6005307c63b7b1fd~g1
   GhostInclude:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
   GhostInclude:Ghost_A_Ground,dige:a62c724528ac05e1~g1
   GhostInclude:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
@@ -17,19 +17,19 @@ Credulate,of_Book:LandKinds
   GhostInclude:Ghost_Play_Garden,dige:be85f160f65ee014~g1
   GhostInclude:Ghost_Play_Pond,dige:b0871e5bce8eba15~g1
   GhostInclude:Ghost_L_Gardener,dige:a3a74ea4ac6340c7~g1
-  GhostInclude:Ghost_L_LandPage,dige:6811122b602db3c8~g1
-  GhostInclude:Ghost_L_WorkshopTesting,dige:9a36ce46f0565800~g1
+  GhostInclude:Ghost_L_LandPage,dige:f57c60d9ef32abef~g1
+  GhostInclude:Ghost_L_WorkshopTesting,dige:541692e11e6c805e~g1
   GhostInclude:Ghost_L_GardenerTesting,dige:24a570ee482aef6f~g1
   GhostInclude:Ghost_L_AtlasTesting,dige:2f30ba8a5aa3e285~g1
   GhostInclude:Ghost_L_ElectrodeTesting,dige:bc3653d38188ea3d~g1
   GhostInclude:Ghost_L_LagoonTesting,dige:a558b162fb0e04ac~g1
-  last_ok,at=1795864191.539,ok_pct
-    TheACode:Ground/Core,dige:096b6f646d4e5023
+  last_ok,at=1795908975.297,ok_pct
+    TheACode:Ground/Core,dige:8f00312d3bc519ab
     TheACode:Ground/Story,dige:bc4aa051895d3d3b
     TheACode:Ground/Glass,dige:e323f92d62cd7e52
-    TheACode:Ground/Land,dige:5d401c31436fc7f1
-    TheACode:Ground/LandTesting,dige:cd41ee5433f0b91d
-    uses:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
+    TheACode:Ground/Land,dige:5805f02b35fee67f
+    TheACode:Ground/LandTesting,dige:1e54267c839ea8b7
+    uses:Ghost_A_Theory,dige:6005307c63b7b1fd~g1
     uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
     uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
     uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
@@ -42,8 +42,8 @@ Credulate,of_Book:LandKinds
     uses:Ghost_Play_Garden,dige:be85f160f65ee014~g1
     uses:Ghost_Play_Pond,dige:b0871e5bce8eba15~g1
     uses:Ghost_L_Gardener,dige:a3a74ea4ac6340c7~g1
-    uses:Ghost_L_LandPage,dige:6811122b602db3c8~g1
-    uses:Ghost_L_WorkshopTesting,dige:9a36ce46f0565800~g1
+    uses:Ghost_L_LandPage,dige:f57c60d9ef32abef~g1
+    uses:Ghost_L_WorkshopTesting,dige:541692e11e6c805e~g1
     uses:Ghost_L_GardenerTesting,dige:24a570ee482aef6f~g1
     uses:Ghost_L_AtlasTesting,dige:2f30ba8a5aa3e285~g1
     uses:Ghost_L_ElectrodeTesting,dige:bc3653d38188ea3d~g1

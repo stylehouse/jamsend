@@ -1,0 +1,17 @@
+story:AthePondJHost
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:9a91dbbd2283d4c5
+  step=2,desc:a Snail kind declared once as rows in the bed — two snails hosted from it,dige:fbac5e435ce39f6b
+    Assertion:a-j-kind-is,sentence:a J kind is declared once as rows — hosting stands a J with its own copy of them
+  step=3,desc:poke Snail_1 — it eats from its own leaves — the kind and Snail_2 keep theirs,dige:52cd4ccca0cf5c77
+    Assertion:a-hosted-j-shares,sentence:a hosted J shares no rows — not with its kind and not with its kin
+  step=4,desc:the kind gains a leaf — Snail_3 hosted after has three — Snail_1 and Snail_2 keep what they had,dige:86c1bd3a815e15b7
+    Assertion:a-kind-changed-later,sentence:a kind changed later changes only what is hosted after

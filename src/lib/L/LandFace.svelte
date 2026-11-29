@@ -534,7 +534,7 @@
                 {:else if p.data}
                     <CytossWorld H={M} n={p.n} name={p.data} world={() => M?.o?.({ A: p.data })[0]?.o?.({ w: p.data })[0] ?? null} onclose={() => run(`:pane close ${p.n}`)} />
                 {:else if p.tour}
-                    <LandKinds n={p.n} name={p.tour} {M} onkind={(k) => run(`:pane kind ${k}`)} onmethod={(m) => run(`:pane open ${m} --reuse --code`)} onclose={() => run(`:pane close ${p.n}`)} />
+                    <LandKinds n={p.n} name={p.tour} {M} ontune={(knob, to) => run(`:tune ${knob} ${to}`)} onpoke={(who, door) => run(`:poke ${who} ${door}`)} onkind={(k) => run(`:pane kind ${k}`)} onmethod={(m) => run(`:pane open ${m} --reuse --code`)} onclose={() => run(`:pane close ${p.n}`)} />
                 {:else if p.world}
                     <LandWorld n={p.n} name={p.world} {M} census={() => world_of(p.world)} kinds={view.panes.find((x) => x.play?.name === p.world)?.kinds ?? []}
                         onkind={(k) => run(`:pane kind ${k}`)} onclose={() => run(`:pane close ${p.n}`)} />

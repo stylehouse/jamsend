@@ -9,9 +9,9 @@ story:AthePondAddressed
       lematch,self,round
         means,drop
   step,dige:d2cddf64f3f81a2e
-  step=2,desc:two tanks hear one fast Feeder — K_P asks and the answer goes to every hearer — K_Q is visited for nothing,dige:26aa238d5d336c4c
+  step=2,desc:two tanks hear one fast Feeder — K_P asks and the answer goes to every hearer — K_Q is visited for nothing,dige:a465a46daf360355
     Assertion:an-answer-sent-plainly,sentence:an answer sent plainly visits every hearer — the tank that never asked is visited too
-  step=3,desc:the Feeder keeps who asked — K_Q asks — only K_Q is visited by its answer,dige:ee174d019b9f760b
+  step=3,desc:the Feeder keeps who asked — K_Q asks — only K_Q is visited by its answer,dige:a310124848b51465
     Assertion:an-addressed-answer-visits,sentence:an addressed answer visits only its asker — the other tank is never woken
-  step=4,desc:an answer addressed to a name nobody wears is heard by no one — it spills,dige:034d3c4d5f2d6d82
+  step=4,desc:an answer addressed to a name nobody wears is heard by no one — it spills,dige:762f45512c114c4f
     Assertion:an-answer-addressed-to,sentence:an answer addressed to nobody standing is heard by no one — it spills

@@ -49,6 +49,7 @@ IMPORT()
     const LAND_ASK_MS = 20000
     const LAND_KINDS_MS = 1000        // how often the observer looks at a world a pane shows
     const LAND_KINDS_LEARNT = 16      // the newest facts kept as %Learnt sentences
+    const LAND_PLAY_KEEP_MS = 5000    // how often a played creation is kept in the stash (when it changed)
     const PLAY_DIR_LAND = 'Ghost/Play'
 
 // Land — the page's think: the face once, the land's Ground once (with what it stands on — the cave wants the glass), then the rows
@@ -74,6 +75,7 @@ Land(A, w):
     }
     this.Land_journey_code(w)
     this.Land_kinds_watch(w)
+    this.Land_play_keep(w)
     if (this.Land_tell(w)) w.c.ui?.commit?.()
     this.Land_session_keep(w)
     // the censuses move on their own passes and tell nobody, so the page looks again in a while
@@ -441,6 +443,8 @@ async Land_verb(w, line):
         ask.args = pos
     } else if (pos[0]) {
         ask.name = pos[0]
+        // …and every positional word, so a verb of two args gets its second (`:tune regrow 2`, `:poke Snail_2 graze` — the second was dropped)
+        ask.args = pos
     }
     let r = await this.Verb_run(w, name, ask, { hand: 1 })
     // every verb a hand applies is a step on the journey — not a replay (resume, going back), not the journey's own controls
@@ -730,6 +734,16 @@ Land_pane_land(a, got):
         // stand the creation's world on the top House, open its doc seeing (reusing a pane already on it), arm the tap, give it a heart
         if (got.error) return { error: got.error }
         let top = this.top_House()
+        // A CREATION OUTLIVES A RELOAD (2026-11-29): everything a creation is lives in rows — so its A, kept in the House's stash (Land_play_keep),
+        //  is thawed here (Theory.g TheA_thaw) before it stands, and it carries on where it was.  `--fresh` starts it over
+        let kept = top.stashed?.land_play?.[got.name]
+        if (a.fresh && kept) {
+            let rest = { ...top.stashed.land_play }
+            delete rest[got.name]
+            top.stashed.land_play = rest
+            kept = null
+        }
+        if (kept && !top.o({ A: got.name })[0] && this.TheA_thaw) this.TheA_thaw(top, String(kept))
         // the creation's A stands WITH its code (Theory TheA_stand: %TheACode › %TheALayer:<its .g>,dige) — so a rebuilt .g arrives as a
         //  %TheACodePush and is taken in (%TheACodeTaken, a new dige), which the play bar shows: code moving into place, live
         let cA = this.TheA_stand ? this.TheA_stand(top, got.name, [got.doc]) : top.oai({ A: got.name })
@@ -1647,6 +1661,16 @@ Land_reach(method, own):
 //   facts are cached on kw.c and rebuilt from the rows when the cache is gone (a reload, a thaw) — the rows are the truth.  They are kept
 //    in the House's stash when they learn something and thawed on resume (Land_kinds_keep / Land_kinds_thaw), so a reload loses nothing.
 
+// what the observer looks at for a world: its rows — and, for a creation made of Js (As standing in its A, each wearing %TheAJ:<what>),
+//  each creature as a row of its kind holding its own world's rows, so a snail's Leaf is "found inside Snail" (Meadow.g).  A plain
+//   stand-in, read only: { sc, o() }
+Kinds_world(name, gw):
+    let A = this.top_House().o({ A: name })[0]
+    let js = A ? A.o({ A: 1 }).filter((S) => S.o({ TheAJ: 1 }).length) : []
+    if (!js.length) return gw
+    let as_row = (S) => ({ sc: { [String(S.o({ TheAJ: 1 })[0].sc.TheAJ)]: String(S.sc.A) }, o: () => S.o({ w: 1 })[0]?.o({}) ?? [] })
+    return { sc: gw.sc, o: () => [...gw.o({}), ...js.map(as_row)] }
+
 // stand the observer of world `of` in holder (an A): find-or-create, its %Of said once
 Kinds_stand(holder, of):
     let kw = holder.oai({ A: 'Kinds_' + of }).oai({ w: 'Kinds' })
@@ -1777,12 +1801,34 @@ Land_kinds_watch(w):
         at.set(name, now)
         let kw = this.Kinds_stand(LA, name)
         let decl = this.Kinds_declared_of(PLAY_DIR_LAND + '/' + name + '.g')
-        let learnt = this.Kinds_look(kw, gw, decl)
+        let learnt = this.Kinds_look(kw, this.Kinds_world(name, gw), decl)
         if (learnt.length) {
             kw.bump_version?.()
             this.Land_kinds_keep(LA.o({ A: 'Kinds_' + name })[0], name)
         }
     }
+
+// every played creation's A, said as text (TheA_persist) into the House's stash at most every LAND_PLAY_KEEP_MS and only when it changed —
+//  so a reload thaws it where it was (the play verb).  Fire and forget: the persist is async and this runs inside the think
+Land_play_keep(w):
+    let top = this.top_House()
+    if (!top.stashed || !this.TheA_persist) return
+    let now = performance.now()
+    if (now - (w.c.play_kept_at || 0) < LAND_PLAY_KEEP_MS) return
+    w.c.play_kept_at = now
+    for (const p of w.o({ Pane: 1 })) {
+        let play = p.o({ Play: 1 })[0]
+        if (!play) continue
+        let name = String(play.sc.Play)
+        let cA = top.o({ A: name })[0]
+        if (cA) this.Land_play_keep_one(cA, name)
+    }
+
+async Land_play_keep_one(cA, name):
+    let top = this.top_House()
+    let text = await this.TheA_persist(cA)
+    if (!text || top.stashed?.land_play?.[name] === text) return
+    top.stashed.land_play = { ...(top.stashed.land_play || {}), [name]: text }
 
 // KEPT ACROSS A RELOAD: an observer that learnt something is said as text (Theory.g TheA_persist — its rows, never its .c) into the House's
 //  stash (top.stashed.land_kinds, Dexie), and thawed back onto A:Land when the page resumes (Land_kinds_thaw).  Fire and forget: the
@@ -1822,7 +1868,7 @@ Land_kinds(a):
     if (!gw) return { error: 'no ' + name + ' world stands — :pane play ' + name }
     if (!LA) return { error: 'no A:Land on this page' }
     let kw = this.Kinds_stand(LA, name)
-    this.Kinds_look(kw, gw, this.Kinds_declared_of(PLAY_DIR_LAND + '/' + name + '.g'))
+    this.Kinds_look(kw, this.Kinds_world(name, gw), this.Kinds_declared_of(PLAY_DIR_LAND + '/' + name + '.g'))
     let f = this.Kinds_facts(kw)
     let say = (k, K) => {
         let keys = [...K.keys.entries()].map(([key, kk]) => key + ':' + as_said(kk.as)).join(' ')

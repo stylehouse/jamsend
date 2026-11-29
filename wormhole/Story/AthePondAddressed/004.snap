@@ -15,16 +15,16 @@ Snap:H
             TheAWent:K_Q
         Ran:4,rounds:Clock_A +1 / Feeder +1 / K_Q
     A:Clock_A
-      TheACode:Athe_Clock,variant:plain,dige:05a8101ca4ce277e
-        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      TheACode:Athe_Clock,variant:plain,dige:a415dd7192f78b1c
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:52b8e2d81f85532c~g1
       w:Athe_Clock
         TheASynapse:poke,wake:tick,sum:count
           TheAWoke,count=2,pulses=2
         TheAAxon:clock
         Ticks,count=2
     A:Feeder
-      TheACode:Athe_Feeder,variant:plain,dige:05a8101ca4ce277e
-        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      TheACode:Athe_Feeder,variant:plain,dige:a415dd7192f78b1c
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:52b8e2d81f85532c~g1
       w:Athe_Feeder
         TheASynapse:ask,from:K_P,wake:order,sum:count
           TheAWoke,count,pulses
@@ -36,10 +36,10 @@ Snap:H
         Slow,ticks
         Ticks,count=2
         Addressed
-        TheASpilled:fed,n
+        TheASpilled:fed,n,why:no A called K_R
     A:K_P
-      TheACode:Athe_Tank,variant:plain,dige:05a8101ca4ce277e
-        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      TheACode:Athe_Tank,variant:plain,dige:a415dd7192f78b1c
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:52b8e2d81f85532c~g1
       w:Athe_Tank
         TheASynapse:hunger,wake:ask,sum:count
           TheAWoke,count,pulses
@@ -49,8 +49,8 @@ Snap:H
         TheAAsked,count
         Fed:worms,count
     A:K_Q
-      TheACode:Athe_Tank,variant:plain,dige:05a8101ca4ce277e
-        TheALayer:Ghost/A/AtheFishTesting.g,dige:5705124b38d1e89d~g1
+      TheACode:Athe_Tank,variant:plain,dige:a415dd7192f78b1c
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:52b8e2d81f85532c~g1
       w:Athe_Tank
         TheASynapse:hunger,wake:ask,sum:count
           TheAWoke,count,pulses

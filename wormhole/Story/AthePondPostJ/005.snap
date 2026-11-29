@@ -1,0 +1,71 @@
+Snap:H
+  H:AthePondPostJ,Run
+    A:AthePondPostJ
+      w:AthePondPostJ
+        req:wrangle,eternal,ok
+        Ran:1,rounds:K_P +2 / Feeder Postbox
+        Ran:2,rounds:Clock_A +2 / Feeder Postbox
+        Ran:3,rounds:Clock_A +2 / Feeder Postbox +1 / K_P
+        Ran:4,rounds:Clock_A +2 / Feeder Postbox
+        Ran:5,rounds:Clock_A +2 / Feeder Postbox +1 / K_P
+        Ran:6,rounds:K_P +2 / Feeder Postbox
+        Ran:7,rounds:Clock_A +2 / Feeder Postbox +1 / K_P +1 / Postbox
+        Ran:8,rounds:Clock_A +2 / Feeder Postbox
+        Ran:9,rounds:Clock_A +2 / Feeder Postbox
+        TheARun,rounds=2,quiet
+          TheARound:1,landed=2
+            TheAWent:Clock_A
+          TheARound:2
+            TheAWent:Feeder
+            TheAWent:Postbox
+        Ran:10,rounds:Clock_A +2 / Feeder Postbox
+    A:Clock_A
+      TheACode:Athe_Clock,variant:plain,dige:d19ac6a7cbce2fd3
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:3bfe808fd9929fcc~g1
+      w:Athe_Clock
+        TheASynapse:poke,wake:tick,sum:count
+          TheAWoke,count=8,pulses=8
+        TheAAxon:clock
+        Ticks,count=8
+    A:Feeder
+      TheACode:Athe_Feeder,variant:plain,dige:d19ac6a7cbce2fd3
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:3bfe808fd9929fcc~g1
+      w:Athe_Feeder
+        TheASynapse:ask,from:K_P,wake:order,sum:count
+          TheAWoke,count=2,pulses=2
+        TheASynapse:clock,from:Clock_A,wake:serve,sum:count
+          TheAWoke,count=8,pulses=8
+        TheAAxon:fed
+        Slow,ticks
+        Ticks,count=8
+    A:Postbox
+      TheACode:Athe_PostJ,variant:plain,dige:d19ac6a7cbce2fd3
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:3bfe808fd9929fcc~g1
+      TheAJ:Postbox
+      w:Athe_PostJ
+        TheASunpit:mail,turns=11
+          TheAPass:Letter,makes:Letter,ran=6
+          TheAPass:Tick,makes:Tick Ticks Letter,ran=8
+        TheASynapse:post,from:K_P,pit:mail,as:Letter,sum:count
+          TheAWoke,count=3,pulses=3
+        TheASynapse:clock,from:Clock_A,pit:mail,as:Tick,sum:count
+          TheAWoke,count=8,pulses=8
+        TheAAxon:due
+        Ticks,count=8
+    A:K_P
+      TheACode:Athe_Tank,variant:plain,dige:d19ac6a7cbce2fd3
+        TheALayer:Ghost/A/AtheFishTesting.g,dige:3bfe808fd9929fcc~g1
+      w:Athe_Tank
+        TheASynapse:hunger,wake:ask,sum:count
+          TheAWoke,count=2,pulses=2
+        TheASynapse:fed,from:Feeder,wake:eat,sum:count
+          TheAWoke,count=2,pulses=2
+        TheASynapse:due,from:Postbox,wake:timesup,sum:count
+          TheAWoke,count,pulses
+        TheAAxon:ask
+        TheAAxon:post
+        TheAAsked,count=2
+        GaveUp:worms,count
+        Fed:worms,count
+        TheALate:K_P#1,n,what:answer
+        Fed:snails,count
