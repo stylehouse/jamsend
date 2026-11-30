@@ -1,0 +1,18 @@
+story:JayaHear
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:17992744d6fdc7b7
+  step=2,desc:a bed — two snails that say when they get full — a thrush whose synapse hears any snail,dige:fa4b035217504a3f
+  step=3,desc:Snail_1 grazes three times and gets full — it says so — the thrush hears a snail,dige:f6227e6a6c18f1eb
+    Assertion:a-synapse-can-hear,sentence:a synapse can hear a kind of J — the thrush hears any snail and knows which one spoke
+  step=4,desc:Snail_2 gets full too — the thrush hears the second snail on the same synapse,dige:49809f7b1fc07d38
+    Assertion:a-pulse-into-a,sentence:a pulse into a Sunpit lands as a row its pass eats — two snails heard and no Heard row left
+  step=5,desc:poke the full Snail_1 again — nothing new to say — the thrush is not visited,dige:14088d02feca8cdb
+    Assertion:a-j-says-what,sentence:a J says what it learnt only when it changes — a full snail poked again sends nothing and the thrush is not visited

@@ -17,7 +17,7 @@ const NAMES = ['minnow', 'perch', 'carp', 'trout', 'roach', 'bream', 'tench', 'd
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_A_AtheFishTesting(): string { return '6387d57ef34d85e8~g1' },
+    Ghostmeta_Ghost_A_AtheFishTesting(): string { return '254b92e140cf2515~g1' },
 
 // AtheFishTesting.g — the TOY that Atheory's Books test: Athe_Tank, a small pond with its own turn clock (and its own code digest, which moves on every edit — EntropyArrest §11 mutes that).
 //
@@ -321,7 +321,7 @@ Athe_Feeder_woken(w, synapse, pulse) {
 },
 //#endregion
 
-//#region the snail — a J (Theory.g "The Sunpit, run by Theory — and J"; Book AthePondJ)
+//#region the snail — a J (Theory.g "The Sunpit, run by Theory — and J"; Book JayaDoors)
 // a snail grazes: its world holds %Leaf rows and a %Belly; its one Sunpit, graze, passes over Leaf (eats one) and then Belly (how full —
 //  watching Leaf, so a turn with no leaf eaten never re-says the belly).  It has no wake of its own: only its Sunpit is reachable
 Athe_Snail(A, w) {
@@ -432,7 +432,7 @@ Athe_PostJ_pass_Tick(w, rows, pass) {
 
 },
 // the tank's turn as passes Theory runs (TheA_sunpit_turn) — the same handlers as Athe_Tank_turn's, one per kind, so a tank can be turned
-//  either way and the two compared (Book AthePondJTank).  Turns is the prologue (the clock, and the first two eggs); Heron runs ALWAYS — it
+//  either way and the two compared (Book JayaTank).  Turns is the prologue (the clock, and the first two eggs); Heron runs ALWAYS — it
 //   is the pass that brings the first heron
 Athe_Tank_pass_Turns(w, rows, pass) {
     let turn = (w.o({ Turns: 1 })[0]?.sc.count || 0) + 1

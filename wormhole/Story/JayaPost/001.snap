@@ -1,0 +1,5 @@
+Snap:H
+  H:JayaPost,Run
+    A:JayaPost
+      w:JayaPost
+        req:wrangle,eternal,ok

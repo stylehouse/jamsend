@@ -27,6 +27,7 @@ Ground:Land,desc:the land — the bet turned on the code itself — what the cod
   Beside:src/lib/L/Lagui.svelte
   Beside:src/lib/L/testing.ts
   Advice:src/lib/O/spec/Wordland_todo.md
+  Advice:src/lib/O/spec/HackTe_todo.md
   Advice:src/lib/O/spec/Lagoon_todo.md
   Advice:src/lib/O/spec/Electrode_todo.md
   Advice:src/lib/O/spec/Stemdex_todo.md

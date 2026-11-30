@@ -1,0 +1,45 @@
+Snap:H
+  H:JayaMakes,Run
+    A:JayaMakes
+      w:JayaMakes
+        req:wrangle,eternal,ok
+        Order:Snail_1,would:Leaf Belly
+        Order:Snail_2,would:Leaf Belly
+        Ran:1,rounds:Snail_1 Snail_2
+        Bellies:1,of:Snail_1 peckish / Snail_2 empty
+        TheARun,rounds,quiet
+          TheARound:1
+            TheAWent:Snail_1
+            TheAWent:Snail_2
+        Ran:2,rounds:Snail_1 Snail_2
+        Bellies:2,of:Snail_1 peckish / Snail_2 peckish
+    A:Bed
+      A:Snail_1
+        TheACode:Athe_Snail,variant:plain
+          TheALayer:Ghost/A/AtheFishTesting.g,dige:254b92e140cf2515~g1
+        TheAJ:Snail
+        w:Athe_Snail
+          Leaf:3
+          TheASunpit:graze,turns=2
+            TheAPass:Leaf,makes:Leaf Eaten,ran=2
+            TheAPass:Belly,watch:Leaf,makes:Belly,ran=2
+          TheASynapse:graze,pit:graze,sum:count
+            TheAWoke,count=2,pulses=2
+          Eaten,count=2
+          Belly:peckish
+      A:Snail_2
+        TheACode:Athe_Snail,variant:plain
+          TheALayer:Ghost/A/AtheFishTesting.g,dige:254b92e140cf2515~g1
+        TheAJ:Snail
+        w:Athe_Snail
+          Leaf:3
+          TheASunpit:graze,turns=2
+            TheAPass:Belly,watch:Leaf,makes:Belly,ran=2
+            TheAPass:Leaf,makes:Leaf,ran=2
+            TheALag:Leaf,reader:Belly,maker:Leaf
+            TheAUndeclared:Eaten,pass:Leaf,n=2
+          TheASynapse:graze,pit:graze,sum:count
+            TheAWoke,count=2,pulses=2
+          Eaten,count=2
+          Belly:peckish
+      w:Bed

@@ -1,0 +1,5 @@
+Snap:H
+  H:JayaHear,Run
+    A:JayaHear
+      w:JayaHear
+        req:wrangle,eternal,ok

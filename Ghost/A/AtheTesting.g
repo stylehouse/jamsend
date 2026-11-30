@@ -2314,29 +2314,29 @@ AthePondAddressed_witness(w):
         this.story_swear(w, 'an answer addressed to nobody standing is heard by no one — it spills')
     }
 //#endregion
-//#region the test routine — Book AthePondJ
+//#region the test routine — Book JayaDoors
 // J and the Sunpit (Theory.g "The Sunpit, run by Theory — and J"; AtheoryNexus_todo §3.8b).  A bed (an A) holds two snails — two As wearing
 //  %TheAJ:Snail, one code — each grazing through its one Sunpit, graze (Leaf, then Belly watching Leaf).  Poke one: only it moves.  Poke it
 //   past its last leaf: the Belly pass sleeps.  Poke the other: its life is its own
-AthePondJ(A,w):
+JayaDoors(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJ_drive,w,req
+        await &JayaDoors_drive,w,req
         req%ok = 1
 
-async AthePondJ_drive(w, req):
+async JayaDoors_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 5
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJ_stand(w)
-        if (n === 3) this.AthePondJ_poke(w, 'Snail_1', 1, 'poke Snail_1 through its API — graze once — only Snail_1 moves')
-        if (n === 4) this.AthePondJ_poke(w, 'Snail_1', 3, 'poke Snail_1 three times in one run — two leaves left — the third turn finds none and the Belly sleeps')
-        if (n === 5) this.AthePondJ_poke(w, 'Snail_2', 1, 'poke Snail_2 once — the same code hosted twice keeps two lives')
+        if (n === 2) this.JayaDoors_stand(w)
+        if (n === 3) this.JayaDoors_poke(w, 'Snail_1', 1, 'poke Snail_1 through its API — graze once — only Snail_1 moves')
+        if (n === 4) this.JayaDoors_poke(w, 'Snail_1', 3, 'poke Snail_1 three times in one run — two leaves left — the third turn finds none and the Belly sleeps')
+        if (n === 5) this.JayaDoors_poke(w, 'Snail_2', 1, 'poke Snail_2 once — the same code hosted twice keeps two lives')
     }
-    this.AthePondJ_witness(w)
+    this.JayaDoors_witness(w)
 
-AthePondJ_stand(w):
+JayaDoors_stand(w):
     w.i({ desc: 'a bed holding two snails — two As wearing %TheAJ:Snail — each with three leaves and one Sunpit as its API' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
@@ -2345,13 +2345,13 @@ AthePondJ_stand(w):
     this.Athe_Snail_stand(bed, 'Snail_2', 3)
     w.i({ Api: this.TheA_js('Snail').map((A) => A.sc.A + ':' + this.TheA_api(A).join('|')).join(' ') })
 
-AthePondJ_poke(w, name, k, desc):
+JayaDoors_poke(w, name, k, desc):
     w.i({ desc })
     let A = this.TheA_js('Snail').find((x) => x.sc.A === name)
     for (let i = 0; i < k; i++) this.TheA_poke_pit(A, 'graze')
     this.AthePondAsk_run(w, [name])
 
-AthePondJ_snail(name):
+JayaDoors_snail(name):
     let A = this.TheA_js('Snail').find((x) => x.sc.A === name)
     let sw = A?.o({ w: 'Athe_Snail' })[0]
     if (!sw) return null
@@ -2361,10 +2361,10 @@ AthePondJ_snail(name):
         turns: pit?.sc.turns || 0, belly_ran: pit?.o({ TheAPass: 'Belly' })[0]?.sc.ran || 0, belly_slept: pit?.o({ TheAPass: 'Belly' })[0]?.sc.slept || 0,
     }
 
-AthePondJ_witness(w):
+JayaDoors_witness(w):
     let n = this.c.run?.c.step_n ?? 0
-    let a = this.AthePondJ_snail('Snail_1')
-    let b = this.AthePondJ_snail('Snail_2')
+    let a = this.JayaDoors_snail('Snail_1')
+    let b = this.JayaDoors_snail('Snail_2')
     if (!a || !b) return
     let ran = (k) => w.o({ Ran: String(k) })[0]?.sc.rounds
     if (n === 2 && w.o({ Api: 'Snail_1:graze Snail_2:graze' }).length && !a.turns && !b.turns) {
@@ -2380,28 +2380,28 @@ AthePondJ_witness(w):
         this.story_swear(w, 'the same code hosted twice keeps two separate lives')
     }
 //#endregion
-//#region the test routine — Book AthePondJHear
+//#region the test routine — Book JayaHear
 // a J that publishes, and a J that hears a KIND (Theory.g: from:J:<what>, as:<Kind>).  Two snails now say when they get full (an axon);
 //  a thrush's one synapse hears any %TheAJ:Snail and lands each pulse as a %Heard row its Sunpit eats, singing how many full snails it knows
-AthePondJHear(A,w):
+JayaHear(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJHear_drive,w,req
+        await &JayaHear_drive,w,req
         req%ok = 1
 
-async AthePondJHear_drive(w, req):
+async JayaHear_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 5
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJHear_stand(w)
-        if (n === 3) this.AthePondJ_poke(w, 'Snail_1', 3, 'Snail_1 grazes three times and gets full — it says so — the thrush hears a snail')
-        if (n === 4) this.AthePondJ_poke(w, 'Snail_2', 3, 'Snail_2 gets full too — the thrush hears the second snail on the same synapse')
-        if (n === 5) this.AthePondJ_poke(w, 'Snail_1', 1, 'poke the full Snail_1 again — nothing new to say — the thrush is not visited')
+        if (n === 2) this.JayaHear_stand(w)
+        if (n === 3) this.JayaDoors_poke(w, 'Snail_1', 3, 'Snail_1 grazes three times and gets full — it says so — the thrush hears a snail')
+        if (n === 4) this.JayaDoors_poke(w, 'Snail_2', 3, 'Snail_2 gets full too — the thrush hears the second snail on the same synapse')
+        if (n === 5) this.JayaDoors_poke(w, 'Snail_1', 1, 'poke the full Snail_1 again — nothing new to say — the thrush is not visited')
     }
-    this.AthePondJHear_witness(w)
+    this.JayaHear_witness(w)
 
-AthePondJHear_stand(w):
+JayaHear_stand(w):
     w.i({ desc: 'a bed — two snails that say when they get full — a thrush whose synapse hears any snail' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
@@ -2409,7 +2409,7 @@ AthePondJHear_stand(w):
     for (const name of ['Snail_1', 'Snail_2']) this.Athe_Snail_stand(bed, name, 3).o({ w: 'Athe_Snail' })[0].i({ TheAAxon: 'full' })
     this.Athe_Thrush_stand(bed, 'Thrush')
 
-AthePondJHear_witness(w):
+JayaHear_witness(w):
     let n = this.c.run?.c.step_n ?? 0
     let T = this.TheA_js('Thrush')[0]?.o({ w: 'Athe_Thrush' })[0]
     if (!T) return
@@ -2426,60 +2426,60 @@ AthePondJHear_witness(w):
         this.story_swear(w, 'a J says what it learnt only when it changes — a full snail poked again sends nothing and the thrush is not visited')
     }
 //#endregion
-//#region the test routine — Book AthePondJMakes
+//#region the test routine — Book JayaMakes
 // a pit as dataflow (Theory.g TheA_pit_check, makes:).  Snail_1's passes say what they make, in an order that works.  Snail_2's pit was
 //  written Belly-first, and its Leaf pass forgot it makes Eaten: the check names the lag before anything runs, derives the order that has none,
 //   and the run catches the undeclared make in the act — and shows what a lag DOES: Snail_2's belly is a turn behind
-AthePondJMakes(A,w):
+JayaMakes(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJMakes_drive,w,req
+        await &JayaMakes_drive,w,req
         req%ok = 1
 
-async AthePondJMakes_drive(w, req):
+async JayaMakes_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 4
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJMakes_stand(w)
-        if (n === 3) this.AthePondJMakes_poke(w, 'both snails graze once — Snail_2 feels it a turn late — and its Leaf pass is caught making Eaten')
-        if (n === 4) this.AthePondJMakes_poke(w, 'both graze again — Snail_2 catches up to where Snail_1 was a turn ago')
+        if (n === 2) this.JayaMakes_stand(w)
+        if (n === 3) this.JayaMakes_poke(w, 'both snails graze once — Snail_2 feels it a turn late — and its Leaf pass is caught making Eaten')
+        if (n === 4) this.JayaMakes_poke(w, 'both graze again — Snail_2 catches up to where Snail_1 was a turn ago')
     }
-    this.AthePondJMakes_witness(w)
+    this.JayaMakes_witness(w)
 
-AthePondJMakes_pit(name):
+JayaMakes_pit(name):
     return this.TheA_js('Snail').find((x) => x.sc.A === name)?.o({ w: 'Athe_Snail' })[0]?.o({ TheASunpit: 'graze' })[0]
 
-AthePondJMakes_stand(w):
+JayaMakes_stand(w):
     w.i({ desc: 'two snails whose passes say what they make — Snail_2 written Belly-first and forgetting Eaten — the pits checked before they run' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
     let bed = this.i({ A: 'Bed' })
     this.Athe_Snail_stand(bed, 'Snail_1', 3)
     this.Athe_Snail_stand(bed, 'Snail_2', 3)
-    let p1 = this.AthePondJMakes_pit('Snail_1')
+    let p1 = this.JayaMakes_pit('Snail_1')
     p1.o({ TheAPass: 'Leaf' })[0].sc.makes = 'Leaf Eaten'
     p1.o({ TheAPass: 'Belly' })[0].sc.makes = 'Belly'
-    let p2 = this.AthePondJMakes_pit('Snail_2')
+    let p2 = this.JayaMakes_pit('Snail_2')
     for (const pass of p2.o({ TheAPass: 1 })) p2.drop(pass)
     p2.i({ TheAPass: 'Belly', watch: 'Leaf', makes: 'Belly' })
     p2.i({ TheAPass: 'Leaf', makes: 'Leaf' })
     for (const name of ['Snail_1', 'Snail_2']) {
-        let order = this.TheA_pit_check(this.AthePondJMakes_pit(name))
+        let order = this.TheA_pit_check(this.JayaMakes_pit(name))
         w.i({ Order: name, would: (order || []).join(' ') })
     }
 
-AthePondJMakes_poke(w, desc):
+JayaMakes_poke(w, desc):
     w.i({ desc })
     for (const name of ['Snail_1', 'Snail_2']) this.TheA_poke_pit(this.TheA_js('Snail').find((x) => x.sc.A === name), 'graze')
     this.AthePondAsk_run(w, ['Snail_1', 'Snail_2'])
     let belly = (name) => this.TheA_js('Snail').find((x) => x.sc.A === name)?.o({ w: 'Athe_Snail' })[0]?.o({ Belly: 1 })[0]?.sc.Belly
     w.i({ Bellies: (w.o({ Bellies: 1 }).length + 1) + '', of: 'Snail_1 ' + belly('Snail_1') + ' / Snail_2 ' + belly('Snail_2') })
 
-AthePondJMakes_witness(w):
+JayaMakes_witness(w):
     let n = this.c.run?.c.step_n ?? 0
-    let p1 = this.AthePondJMakes_pit('Snail_1')
-    let p2 = this.AthePondJMakes_pit('Snail_2')
+    let p1 = this.JayaMakes_pit('Snail_1')
+    let p2 = this.JayaMakes_pit('Snail_2')
     if (!p1 || !p2) return
     let order = (name) => w.o({ Order: name })[0]?.sc.would
     let lag = p2.o({ TheALag: 'Leaf' })[0]?.sc
@@ -2494,29 +2494,29 @@ AthePondJMakes_witness(w):
         this.story_swear(w, 'a lag is a turn late, not wrong — the lagging snail catches up to where the other was')
     }
 //#endregion
-//#region the test routine — Book AthePondPostJ
+//#region the test routine — Book JayaPost
 // AthePondDeadline again, with the Postbox written as a J (AtheFishTesting.g Athe_PostJ: two inboxes, one Sunpit, two passes) — the same four
 //  outcomes must come out: the deadline first and K_P gives up; the late worms kept as late; a fast answer revoking the letter.  If they do, a
 //   postdated letter is nothing special — it is rows in a J that a clock pulses (AtheoryNexus_todo §3.8d "what a req is")
-AthePondPostJ(A,w):
+JayaPost(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondPostJ_drive,w,req
+        await &JayaPost_drive,w,req
         req%ok = 1
 
-async AthePondPostJ_drive(w, req):
+async JayaPost_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 5
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondPostJ_stand(w)
+        if (n === 2) this.JayaPost_stand(w)
         if (n === 3) this.AthePondDeadline_ticks(w, 2, 'tick twice — the J postbox sends the deadline before the worms')
         if (n === 4) this.AthePondDeadline_ticks(w, 2, 'tick twice more — the slow feeder serves the worms after K_P gave up')
         if (n === 5) this.AthePondDeadline_fast(w)
     }
-    this.AthePondPostJ_witness(w)
+    this.JayaPost_witness(w)
 
-AthePondPostJ_stand(w):
+JayaPost_stand(w):
     w.i({ desc: 'the deadline pond — its Postbox a J — letters and ticks land as rows its Sunpit mail eats' })
     for (const name of ['Clock_A', 'Feeder', 'Postbox', 'K_P']) {
         let old = this.o({ A: name })[0]
@@ -2548,7 +2548,7 @@ AthePondPostJ_stand(w):
     t.o({ TheASynapse: 'hunger' })[0].i({ TheAPulse: 1, food: 'worms', within: 2 })
     this.AthePondAsk_run(w, ['K_P'])
 
-AthePondPostJ_witness(w):
+JayaPost_witness(w):
     let n = this.c.run?.c.step_n ?? 0
     let P = this.Athe_Tank_of('K_P')
     let box = this.o({ A: 'Postbox' })[0]?.o({ w: 'Athe_PostJ' })[0]
@@ -2571,33 +2571,33 @@ AthePondPostJ_witness(w):
         this.story_swear(w, 'an answer first revokes the letter by a row the postbox eats — the deadline never visits the asker')
     }
 //#endregion
-//#region the test routine — Book AthePondJTank
+//#region the test routine — Book JayaTank
 // the toy tank turned two ways, side by side: by its own hand turn (Athe_Tank_turn — the first Sunpit, written by hand) and by Theory's runner
 //  (TheA_sunpit_turn over a pit of passes: Turns, Egg, Fish, Heron always).  Each way twice — the default frontier, and frontier:turn,gone:skip.
 //   If every pond comes out row for row the same, the runner IS the hand Sunpit, culture included
-AthePondJTank(A,w):
+JayaTank(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJTank_drive,w,req
+        await &JayaTank_drive,w,req
         req%ok = 1
 
-async AthePondJTank_drive(w, req):
+async JayaTank_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 4
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJTank_stand(w)
-        if (n === 3) this.AthePondJTank_turns(w, 12, 'twelve turns each way — eggs hatch, fish grow and lay')
-        if (n === 4) this.AthePondJTank_stock(w)
+        if (n === 2) this.JayaTank_stand(w)
+        if (n === 3) this.JayaTank_turns(w, 12, 'twelve turns each way — eggs hatch, fish grow and lay')
+        if (n === 4) this.JayaTank_stock(w)
     }
-    this.AthePondJTank_witness(w)
+    this.JayaTank_witness(w)
 
-AthePondJTank_names():
+JayaTank_names():
     return ['T_hand', 'T_pit', 'F_hand', 'F_pit']
 
-AthePondJTank_stand(w):
+JayaTank_stand(w):
     w.i({ desc: 'four tanks — turned by hand and by the runner — with the default frontier and with frontier:turn,gone:skip' })
-    for (const name of this.AthePondJTank_names()) {
+    for (const name of this.JayaTank_names()) {
         let old = this.o({ A: name })[0]
         if (old) this.drop(old)
         let t = this.TheA_stand(this, name, ['Ghost/A/AtheFishTesting.g'], null, 'Athe_Tank').i({ w: 'Athe_Tank' })
@@ -2608,22 +2608,22 @@ AthePondJTank_stand(w):
     }
 
 // step 4: the same six fish put in every tank by hand (this pond settles below the heron's nine), then thirty turns each way
-AthePondJTank_stock(w):
-    for (const name of this.AthePondJTank_names()) {
+JayaTank_stock(w):
+    for (const name of this.JayaTank_names()) {
         let t = this.Athe_Tank_of(name)
         let turn = t.o({ Turns: 1 })[0]?.sc.count || 0
         for (let k = 1; k <= 6; k++) t.i({ Fish: 'stock ' + k, born: turn - 5 })
     }
-    this.AthePondJTank_turns(w, 30, 'six fish put in every tank — thirty turns — the pond crowds and the heron comes and eats')
+    this.JayaTank_turns(w, 30, 'six fish put in every tank — thirty turns — the pond crowds and the heron comes and eats')
 
 // a tank's matter as one string — what the two ways must agree on
-AthePondJTank_said(name):
+JayaTank_said(name):
     let t = this.Athe_Tank_of(name)
     if (!t) return ''
     let say = (r) => JSON.stringify(r.sc) + r.o().map(say).join('')
     return ['Turns', 'Egg', 'Fish', 'Heron'].map((k) => t.o({ [k]: 1 }).map(say).join(' ')).join(' | ')
 
-AthePondJTank_turns(w, k, desc):
+JayaTank_turns(w, k, desc):
     w.i({ desc })
     let differ = { T: 0, F: 0 }
     for (let i = 0; i < k; i++) {
@@ -2632,7 +2632,7 @@ AthePondJTank_turns(w, k, desc):
             let pt = this.Athe_Tank_of(v + '_pit')
             this.Athe_Tank_turn(hand)
             this.TheA_sunpit_turn(pt, pt.o({ TheASunpit: 'turn' })[0])
-            if (this.AthePondJTank_said(v + '_hand') !== this.AthePondJTank_said(v + '_pit')) differ[v]++
+            if (this.JayaTank_said(v + '_hand') !== this.JayaTank_said(v + '_pit')) differ[v]++
         }
     }
     for (const v of ['T', 'F']) {
@@ -2640,7 +2640,7 @@ AthePondJTank_turns(w, k, desc):
         w.i({ Same: v === 'T' ? 'default' : 'frontier', turns: '' + k, differ: '' + differ[v], fish: '' + t.o({ Fish: 1 }).length, ate: '' + t.o({ Heron: 1 }).map((h) => h.o({ Ate: 1 }).length).reduce((a, b) => a + b, 0) })
     }
 
-AthePondJTank_witness(w):
+JayaTank_witness(w):
     let n = this.c.run?.c.step_n ?? 0
     let same = (v, turns) => w.o({ Same: v }).find((x) => x.sc.turns === turns)?.sc
     let a = same('default', '12')
@@ -2655,27 +2655,27 @@ AthePondJTank_witness(w):
         this.story_swear(w, 'a pass runs on what it reads — the heron reads Fish and comes the same both ways')
     }
 //#endregion
-//#region the test routine — Book AthePondJHost
+//#region the test routine — Book JayaHost
 // a J's kind declared once, as rows, and hosted (Theory.g TheA_host): a Snail kind in the bed's world; two snails hosted from it, each with
 //  its own copy; one poked; the kind changed, and a third hosted from the new kind — the first two untouched
-AthePondJHost(A,w):
+JayaHost(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJHost_drive,w,req
+        await &JayaHost_drive,w,req
         req%ok = 1
 
-async AthePondJHost_drive(w, req):
+async JayaHost_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 4
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJHost_stand(w)
-        if (n === 3) this.AthePondJ_poke(w, 'Snail_1', 1, 'poke Snail_1 — it eats from its own leaves — the kind and Snail_2 keep theirs')
-        if (n === 4) this.AthePondJHost_change(w)
+        if (n === 2) this.JayaHost_stand(w)
+        if (n === 3) this.JayaDoors_poke(w, 'Snail_1', 1, 'poke Snail_1 — it eats from its own leaves — the kind and Snail_2 keep theirs')
+        if (n === 4) this.JayaHost_change(w)
     }
-    this.AthePondJHost_witness(w)
+    this.JayaHost_witness(w)
 
-AthePondJHost_stand(w):
+JayaHost_stand(w):
     w.i({ desc: 'a Snail kind declared once as rows in the bed — two snails hosted from it' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
@@ -2692,20 +2692,20 @@ AthePondJHost_stand(w):
     this.TheA_host(bed, 'Snail', 'Snail_1')
     this.TheA_host(bed, 'Snail', 'Snail_2')
 
-AthePondJHost_change(w):
+JayaHost_change(w):
     w.i({ desc: 'the kind gains a leaf — Snail_3 hosted after has three — Snail_1 and Snail_2 keep what they had' })
     let bed = this.o({ A: 'Bed' })[0]
     this.TheA_kind(bed, 'Snail')?.o({ w: 'Athe_Snail' })[0]?.i({ Leaf: '3' })
     this.TheA_host(bed, 'Snail', 'Snail_3')
 
-AthePondJHost_leaves(name):
+JayaHost_leaves(name):
     let bed = this.o({ A: 'Bed' })[0]
     if (name === 'kind') return this.TheA_kind(bed, 'Snail')?.o({ w: 'Athe_Snail' })[0]?.o({ Leaf: 1 }).length ?? -1
     return bed?.o({ A: name })[0]?.o({ w: 'Athe_Snail' })[0]?.o({ Leaf: 1 }).length ?? -1
 
-AthePondJHost_witness(w):
+JayaHost_witness(w):
     let n = this.c.run?.c.step_n ?? 0
-    let L = (x) => this.AthePondJHost_leaves(x)
+    let L = (x) => this.JayaHost_leaves(x)
     let js = this.TheA_js('Snail').map((A) => A.sc.A).join(' ')
     if (n === 2 && js === 'Snail_1 Snail_2' && L('Snail_1') === 2 && L('Snail_2') === 2 && L('kind') === 2) {
         this.story_swear(w, 'a J kind is declared once as rows — hosting stands a J with its own copy of them')
@@ -2717,28 +2717,28 @@ AthePondJHost_witness(w):
         this.story_swear(w, 'a kind changed later changes only what is hosted after')
     }
 //#endregion
-//#region the test routine — Book AthePondJBreed
+//#region the test routine — Book JayaBreed
 // a species upgraded (Theory.g TheA_kind_push): the Snail kind names its code; two snails hosted from it, and a wild snail of no kind.  A
 //  greedy version of the snail's code (its Leaf pass eats two) is given to the KIND: it reaches the two hosted at the seam, a third hosted
 //   after is born greedy, and the wild one keeps eating one leaf at a time
-AthePondJBreed(A,w):
+JayaBreed(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJBreed_drive,w,req
+        await &JayaBreed_drive,w,req
         req%ok = 1
 
-async AthePondJBreed_drive(w, req):
+async JayaBreed_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 4
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJBreed_stand(w)
-        if (n === 3) this.AthePondJBreed_breed(w)
-        if (n === 4) this.AthePondJBreed_graze(w, 'every snail grazes once — the kind ones greedy now, the wild one not')
+        if (n === 2) this.JayaBreed_stand(w)
+        if (n === 3) this.JayaBreed_breed(w)
+        if (n === 4) this.JayaBreed_graze(w, 'every snail grazes once — the kind ones greedy now, the wild one not')
     }
-    this.AthePondJBreed_witness(w)
+    this.JayaBreed_witness(w)
 
-AthePondJBreed_stand(w):
+JayaBreed_stand(w):
     w.i({ desc: 'a Snail kind that names its code — two snails hosted from it — a wild snail of no kind — each grazes once' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
@@ -2758,28 +2758,28 @@ AthePondJBreed_stand(w):
     let wild = this.Athe_Snail_stand(bed, 'Wild', 6)
     for (const j of wild.o({ TheAJ: 1 })) wild.drop(j)
     wild.i({ TheAJ: 'Wildsnail' })
-    this.AthePondJBreed_graze(w)
+    this.JayaBreed_graze(w)
 
 // the greedy version: the toy's code with a Leaf pass that eats two (kept by its dige, never merged flat — A**, §1.11)
-AthePondJBreed_version():
+JayaBreed_version():
     let path = 'Ghost/A/AtheFishTesting.g'
     let live = this.Lies_ghost_get(path)
     let v1 = live ? this.TheA_version_of(path, live) : null
     if (!v1) return null
     let dige = this.TheA_digest(live + ' greedy') + '~greedy'
-    let v2 = { ...v1, Athe_Snail_pass_Leaf: this.AthePondJBreed_greedy_leaf }
+    let v2 = { ...v1, Athe_Snail_pass_Leaf: this.JayaBreed_greedy_leaf }
     v2[this.Lang_ghostmeta_name(path)] = () => dige
     return this.TheA_version_keep(path, dige, v2)
 
-AthePondJBreed_greedy_leaf(w, rows, pass):
+JayaBreed_greedy_leaf(w, rows, pass):
     for (const r of rows.slice(0, 2)) w.drop(r)
     let n = (w.o({ Eaten: 1 })[0]?.sc.count || 0) + Math.min(2, rows.length)
     w.oai({ Eaten: 1 }, { count: n })
 
-AthePondJBreed_breed(w):
+JayaBreed_breed(w):
     w.i({ desc: 'the KIND takes a greedy version — pushed to every snail hosted from it (it waits for the seam) — and Snail_3 is hosted after' })
     let bed = this.o({ A: 'Bed' })[0]
-    let dige = this.AthePondJBreed_version()
+    let dige = this.JayaBreed_version()
     if (!bed || !dige) {
         w.i({ log: 'no loaded version of the toy to breed from' })
         return
@@ -2787,18 +2787,18 @@ AthePondJBreed_breed(w):
     w.i({ Bred: 'Snail', pushed: '' + this.TheA_kind_push(bed, 'Snail', 'Ghost/A/AtheFishTesting.g', dige, 'greedy') })
     this.TheA_host(bed, 'Snail', 'Snail_3')
 
-AthePondJBreed_graze(w, desc):
+JayaBreed_graze(w, desc):
     if (desc) w.i({ desc })
     let names = this.o({ A: 'Bed' })[0]?.o({ A: 1 }).map((x) => x.sc.A) || []
     for (const name of names) this.TheA_poke_pit(this.o({ A: 'Bed' })[0].o({ A: name })[0], 'graze')
     this.AthePondAsk_run(w, names)
 
-AthePondJBreed_leaves(name):
+JayaBreed_leaves(name):
     return this.o({ A: 'Bed' })[0]?.o({ A: name })[0]?.o({ w: 'Athe_Snail' })[0]?.o({ Leaf: 1 }).length ?? -1
 
-AthePondJBreed_witness(w):
+JayaBreed_witness(w):
     let n = this.c.run?.c.step_n ?? 0
-    let L = (x) => this.AthePondJBreed_leaves(x)
+    let L = (x) => this.JayaBreed_leaves(x)
     let bed = this.o({ A: 'Bed' })[0]
     let variant = (x) => bed?.o({ A: x })[0]?.o({ TheACode: 1 })[0]?.sc.variant
     if (n === 2 && L('Snail_1') === 5 && L('Snail_2') === 5 && L('Wild') === 5 && variant('Snail_1') === 'plain') {
@@ -2814,27 +2814,27 @@ AthePondJBreed_witness(w):
         this.story_swear(w, 'a J of no kind keeps its own code — the upgrade does not leak')
     }
 //#endregion
-//#region the test routine — Book AthePondJLife
+//#region the test routine — Book JayaLife
 // a life, as rows (Theory.g TheA_reap).  Snails hosted from a kind; a hawk hears any full snail and pecks it (an addressed pulse); the snail's
 //  own pass says it is gone; the bed reaps it at its edge and hosts a newborn from the kind.  Then a peck sent to the reaped snail spills
-AthePondJLife(A,w):
+JayaLife(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJLife_drive,w,req
+        await &JayaLife_drive,w,req
         req%ok = 1
 
-async AthePondJLife_drive(w, req):
+async JayaLife_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 4
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJLife_stand(w)
-        if (n === 3) this.AthePondJLife_feast(w)
-        if (n === 4) this.AthePondJLife_late(w)
+        if (n === 2) this.JayaLife_stand(w)
+        if (n === 3) this.JayaLife_feast(w)
+        if (n === 4) this.JayaLife_late(w)
     }
-    this.AthePondJLife_witness(w)
+    this.JayaLife_witness(w)
 
-AthePondJLife_stand(w):
+JayaLife_stand(w):
     w.i({ desc: 'a Snail kind with a fate door — two snails hosted — a hawk that hears any full snail' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
@@ -2859,7 +2859,7 @@ AthePondJLife_stand(w):
     hw.i({ TheAAxon: 'peck' })
 
 // Snail_1 grazes three times, gets full, says so — the hawk pecks it — it says it is gone — the bed reaps and hosts a newborn
-AthePondJLife_feast(w):
+JayaLife_feast(w):
     w.i({ desc: 'Snail_1 grazes until full — the hawk hears and pecks it — it ends itself — the bed reaps it and hosts Snail_3 from the kind' })
     let bed = this.o({ A: 'Bed' })[0]
     for (let k = 0; k < 3; k++) this.TheA_poke_pit(bed.o({ A: 'Snail_1' })[0], 'graze')
@@ -2869,14 +2869,14 @@ AthePondJLife_feast(w):
         this.TheA_host(bed, r.kind, 'Snail_3')
     }
 
-AthePondJLife_late(w):
+JayaLife_late(w):
     w.i({ desc: 'a peck sent to the reaped Snail_1 — nobody wears that name now — it spills' })
     let hw = this.o({ A: 'Bed' })[0]?.o({ A: 'Hawk' })[0]?.o({ w: 'Athe_Hawk' })[0]
     if (!hw) return
     this.TheA_send(hw, 'peck', {}, 'Snail_1')
     this.TheA_boundary(['Hawk'])
 
-AthePondJLife_witness(w):
+JayaLife_witness(w):
     let n = this.c.run?.c.step_n ?? 0
     let bed = this.o({ A: 'Bed' })[0]
     if (!bed) return
@@ -2895,28 +2895,28 @@ AthePondJLife_witness(w):
         this.story_swear(w, 'a pulse addressed to a J that is gone is heard by no one — it spills')
     }
 //#endregion
-//#region the test routine — Book AthePondJTape
+//#region the test routine — Book JayaTape
 // a hand is outside too (Theory.g TheA_hand_note; TheA_api).  A bed keeps a hand tape that names the sun's tape; the sun is reached only by its
 //  tape; snails hosted from a kind.  The outside says two beats; a hand pokes Snail_1 — written on the bed's hand tape with how far the sun had
 //   got.  A hand trying the sun's door is told it has none
-AthePondJTape(A,w):
+JayaTape(A,w):
     w oai %req:wrangle,eternal
-        await &AthePondJTape_drive,w,req
+        await &JayaTape_drive,w,req
         req%ok = 1
 
-async AthePondJTape_drive(w, req):
+async JayaTape_drive(w, req):
     let run = this.c.run
     if (run && run.sc && run.sc.mode === 'new') run.sc.total = 4
     let n = run?.c.step_n
     if (n != null && n !== req.c.did_step) {
         req.c.did_step = n
-        if (n === 2) this.AthePondJTape_stand(w)
-        if (n === 3) this.AthePondJTape_beats(w)
-        if (n === 4) this.AthePondJTape_sun_door(w)
+        if (n === 2) this.JayaTape_stand(w)
+        if (n === 3) this.JayaTape_beats(w)
+        if (n === 4) this.JayaTape_sun_door(w)
     }
-    this.AthePondJTape_witness(w)
+    this.JayaTape_witness(w)
 
-AthePondJTape_stand(w):
+JayaTape_stand(w):
     w.i({ desc: 'a bed with a hand tape naming the sun tape — a sun reached only by its tape — two snails hosted from a kind' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
@@ -2941,7 +2941,7 @@ AthePondJTape_stand(w):
     let api = (x) => this.TheA_api(bed.o({ A: x })[0]).join(' ') || '—'
     w.i({ Doors: 'Sun ' + api('Sun') + ' / Snail_1 ' + api('Snail_1') })
 
-AthePondJTape_beats(w):
+JayaTape_beats(w):
     w.i({ desc: 'the outside says two beats on the sun tape — then a hand pokes Snail_1' })
     for (let b = 1; b <= 2; b++) {
         this.TheA_io('Sun', 'outside', { beat: String(b) })
@@ -2950,11 +2950,11 @@ AthePondJTape_beats(w):
     w.i({ Poked: JSON.stringify(this.TheA_poke_verb({ verb: 'Snail_1', args: ['Snail_1', 'graze'] })).replace(/[",{}]/g, ' ').trim() })
     this.AthePondAsk_run(w, ['Snail_1'])
 
-AthePondJTape_sun_door(w):
+JayaTape_sun_door(w):
     w.i({ desc: 'a hand tries the sun — it has no door a hand may knock' })
     w.i({ Refused: String(this.TheA_poke_verb({ verb: 'Sun' }).error || 'not refused') })
 
-AthePondJTape_witness(w):
+JayaTape_witness(w):
     let n = this.c.run?.c.step_n ?? 0
     let bed = this.o({ A: 'Bed' })[0]
     if (!bed) return

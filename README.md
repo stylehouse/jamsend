@@ -6,7 +6,7 @@ modern music piracy in the browser
 
 Someone sends you a link. You open it and you're listening to their music collection — dropped into the middle of a random track, like tuning a radio. Nothing to install, no account, no strangers.
 
-**🔥safety🏠** Only your contacts exist here. Could be better, but it's fantastic.
+**🔥safety🏠** Only your contacts exist, only music happens.
 
 **🦊p2p🐉** Music comes from the connections you make. Manipulation is impossible.
 
@@ -16,11 +16,11 @@ Someone sends you a link. You open it and you're listening to their music collec
 
 # your devices
 
-The catch: A phone browser can't keep a music folder. A computer running Chrome can. So you **Link Device**: the device you started on shows a QR code, you open it on the other, and from then on they are both *you* — your friends see one person, not two.
+A phone browser can't keep music folder, only a computer running Chrome can. So you **Link Device**, similar to how you **Invite** other people, but all of them are **YOU** aka your **Crew**.
 
-**Heists land on the computer.** A Heist you start on the phone is written into the computer's folder, album by album.
+**Music flows around your devices.** A Heist you start on the phone is written into the computer's folder.
 
-**🏊 SoundPooling** keeps a fresh, shuffled handful of tracks inside the phone's browser, so there's always something to play with no signal. Whenever both devices are on at once, the pool is topped up and turned over. It's off until you switch it on, in its 🏊 cell: choose how many MB it may use, and whether it pools from your friends, your own devices, or both.
+**🏊 SoundPooling** keeps a fresh, shuffled handful of tracks inside the phone's browser, so there's always something to play with no signal, even if you never sync music back to your phone storage some other way (eg syncthing-fork). Whenever both devices are on at once, the pool is topped up and turned over. It's off until you switch it on, in its 🏊 cell: choose how many MB it may use, and whether it pools from your friends, your own devices, or both.
 
 **Something always on.** "Whenever both are on at once" is the weak spot, so there's **jamserve**: the same app, running in docker, on a small always-on box at home. It holds your collection, serves music, and is still standing there when someone finally opens the invite you sent them weeks ago (see *jamserve* below).
 
@@ -28,7 +28,7 @@ That's the idea under all of it: your own little infrastructure, stretched acros
 
 # try it
 
-You need a link from someone already here... Or run your own instance: set up the app and a *jamserve* (see setup below), and invite your friends.
+You need a link from someone already here, other people to invite, and you need to be online at the same time and not let the page fall asleep. It would help to set up a *jamserve* (see setup below), and invite your friends.
 
 # funding
 
@@ -40,7 +40,7 @@ You need a link from someone already here... Or run your own instance: set up th
 
 # development
 
-Get this to your programmers! I'm wanting to promote myself to management. Do you have 10hr/week? If you aren't allowed to make $3/hr you'll have to volunteer. Make noise as Issues on github, especially grandiose new feature requests that introduce your creative mind.
+Get this to your programmers! I'm wanting to promote myself to management. Do you have 10hr/week? If you aren't allowed to make $3/hr you will have to volunteer. Make noise as Issues on github, especially grandiose new feature requests that introduce your creative mind.
 
 We are an ongoing project to capture the core of the universe with language, fix the computer and save the humans!
 

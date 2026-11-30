@@ -1,0 +1,19 @@
+story:JayaDoors
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:a8099f0a10c27e86
+  step=2,desc:a bed holding two snails — two As wearing %TheAJ:Snail — each with three leaves and one Sunpit as its API,dige:a46fb8dd2e8585a4
+    Assertion:a-j-says-what,sentence:a J says what it is and its Sunpits are its API — two snails of one code each offer graze
+  step=3,desc:poke Snail_1 through its API — graze once — only Snail_1 moves,dige:be556f14df6b9ce6
+    Assertion:poking-one-j-through,sentence:poking one J through its API moves only that J — the other snail is never visited
+  step=4,desc:poke Snail_1 three times in one run — two leaves left — the third turn finds none and the Belly sleeps,dige:88736265262e7d09
+    Assertion:a-watching-pass-sleeps,sentence:a watching pass sleeps when what it watches did not move — the turn with no leaf left never re-says the belly
+  step=5,desc:poke Snail_2 once — the same code hosted twice keeps two lives,dige:fc9620f80b9f7e5b
+    Assertion:the-same-code-hosted,sentence:the same code hosted twice keeps two separate lives

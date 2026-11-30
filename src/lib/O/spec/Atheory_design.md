@@ -659,7 +659,7 @@ A:Feeder
  with no try/finally; the Turn address is predicted (`made + 1`); with no `%TheAWas` the address degrades silently to the bare
   compartment; the switch is the whole House.  §3 has the better shapes.
 
-### 1.14b The Sunpit run by Theory, and J — `AthePondJ` (2026-11-29)
+### 1.14b The Sunpit run by Theory, and J — `JayaDoors` (2026-11-29)
 
 `TheA_sunpit_turn(w, pit)` runs a `%TheASunpit`: each `%TheAPass:<Kind>` in order, its rows handed to `<w>_pass_<Kind>`, counting `ran`; a
  pass with `watch:<Kinds>` sleeps (counting `slept`) while those rows say the same.  A synapse with `pit:<name>` runs that Sunpit when pulsed,

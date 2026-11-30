@@ -1,0 +1,19 @@
+story:JayaPost
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:c650cb28816bac78
+  step=2,desc:the deadline pond — its Postbox a J — letters and ticks land as rows its Sunpit mail eats,dige:32f7dbf624a63665
+    Assertion:a-postdated-letter-is,sentence:a postdated letter is a row in a J — the postbox holds it with two ticks left
+  step=3,desc:tick twice — the J postbox sends the deadline before the worms,dige:00d08e82e8d63d36
+    Assertion:counted-down-by-its,sentence:counted down by its clock the letter comes back first — the asker gives up — as the hand postbox did
+  step=4,desc:tick twice more — the slow feeder serves the worms after K_P gave up,dige:89ab1672601ef871
+    Assertion:the-worms-after-the,sentence:the worms after the deadline are late — the same row the hand postbox left
+  step=5,desc:a fast feeder — K_P asks for snails within three ticks — the answer comes first and revokes the deadline,dige:e23b9aa76a423738
+    Assertion:an-answer-first-revokes,sentence:an answer first revokes the letter by a row the postbox eats — the deadline never visits the asker

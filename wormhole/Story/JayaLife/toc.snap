@@ -1,0 +1,17 @@
+story:JayaLife
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:e9762a4434f7d4fe
+  step=2,desc:a Snail kind with a fate door — two snails hosted — a hawk that hears any full snail,dige:7abe418cd8dd1a4a
+  step=3,desc:Snail_1 grazes until full — the hawk hears and pecks it — it ends itself — the bed reaps it and hosts Snail_3 from the kind,dige:ec657338aa8fa004
+    Assertion:a-j-ends-itself,sentence:a J ends itself — its own pass says it is gone — and its holder reaps it at the edge
+    Assertion:the-kind-hosts-a,sentence:the kind hosts a newborn in its place — fresh from the kind and not the one that died
+  step=4,desc:a peck sent to the reaped Snail_1 — nobody wears that name now — it spills,dige:3177945e42bec925
+    Assertion:a-pulse-addressed-to,sentence:a pulse addressed to a J that is gone is heard by no one — it spills

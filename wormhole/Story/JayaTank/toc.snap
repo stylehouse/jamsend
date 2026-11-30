@@ -1,0 +1,16 @@
+story:JayaTank
+  Styles
+  Plan
+  Opt
+    For
+  Stands:CoreTesting
+  EntropyArrest
+    Entcase:Self_round
+      lematch,self,round
+        means,drop
+  step,dige:a6406f499efec709
+  {"step":2,"desc":"four tanks — turned by hand and by the runner — with the default frontier and with frontier:turn,gone:skip","dige":"4670b0fc95016036"}
+  {"step":3,"desc":"twelve turns each way — eggs hatch, fish grow and lay","dige":"ec9c38bb1ca5f245"}
+    Assertion:theory-runs-a-tank,sentence:Theory runs a tank turn for turn as its hand-written Sunpit does — with either frontier
+  step=4,desc:six fish put in every tank — thirty turns — the pond crowds and the heron comes and eats,dige:250e44769d66233c
+    Assertion:a-pass-runs-on,sentence:a pass runs on what it reads — the heron reads Fish and comes the same both ways

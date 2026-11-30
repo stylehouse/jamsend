@@ -1,0 +1,5 @@
+Snap:H
+  H:JayaBreed,Run
+    A:JayaBreed
+      w:JayaBreed
+        req:wrangle,eternal,ok

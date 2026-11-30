@@ -536,12 +536,12 @@ A→B→C is the "decide from rows" migration (disk replies, Story steps, clicks
 
 **NOW (2026-11-29) — read WHERE WE ARE at the top first; this is its "next" column, ordered.**  Everything below this block, down to §0.1,
  is the trail of 2026-11-02/03 (kept for its lessons; much of it is done — the table says what stands).
-1. **Sunpit → J — BUILT and played with all of 2026-11-29; read §3.8e first (the one-screen table), then §3.8b–g.**  Where it got to:
+1. **Sunpit → J — BUILT and played with all of 2026-11-29; its own doc now: `J_todo.md` (⚠ §0: the nine Jaya Books await recording).**  The trail is §3.8b–h here.  Where it got to:
     passes · Sunpits · watch · reads · makes (lags, undeclared) · sends/when · J · doors/ears · voices · ears for a kind (`from:J:<what>`) · inboxes
      (`as:`) · kinds hosted as copies, and BRED (a kind's code upgraded) · lives that end themselves and are reaped · the runner proven to BE the
       hand Sunpit (culture included) · `Ghost/Play/Meadow.g` — a whole ecology on the Land page (tour cards with doors and Sunpit gauges,
        `:poke`, `:tune`, `:rewind`, `:look`), surviving reloads, rewinding EXACTLY because everything from outside (sun, hand) is taped.
-     Books: AthePondJ · JHear · JMakes · PostJ · JTank · JHost · JBreed · JLife · JTape · MeadowStaple (all green ×2–3).
+     Books: JayaDoors · JHear · JMakes · PostJ · JTank · JHost · JBreed · JLife · JTape · MeadowStaple (all green ×2–3).
      **What it means for the real program — §3.8h**: every real compartment is a Sun (senses, no conversation); the /Radio arrival's eight
       hand-read sources are where ears and voices would pay first.
      **The first real app onto the runner is Pile** (checked 2026-11-29): its `Pile_turn` is a hand Sunpit, but `Pile_pass_Want` AWAITS a filesystem
@@ -895,14 +895,14 @@ R1 holding, R2 refs, R3 nearness are built (`Atheory_design.md` §1.15, Book `At
 - **Y3 — J is an A wearing `%TheAJ:<what>`, and its Sunpits are its synapses** (§3.8, ruled "a quality on A first").  A synapse whose
    `wake:` names a Sunpit on the same w (`%TheASynapse:graze,wake:graze` beside `%TheASunpit:graze`) runs that Sunpit's turn when pulsed —
     so poking a J = a pulse on one of its Sunpits, and the Sunpit list IS its API, readable in a snap.  No new scheduler: TheA_move already
-     dispatches a synapse's wake by name; it learns "a wake that names a pit".  **The first toy (Book `AthePondJ`, as §3.8 asked):** a tank
+     dispatches a synapse's wake by name; it learns "a wake that names a pit".  **The first toy (Book `JayaDoors`, as §3.8 asked):** a tank
       holding two As `%TheAJ:Snail` (Snail_1, Snail_2), each a w with `%TheASunpit:graze` over its `%Leaf` rows; poke Snail_1's graze; swear
        only Snail_1 went (`TheAWent`, its Turn), Snail_2 unread.  Hosting twice = two As, one code.
 - **Y4 — a Sunpit is NOT a req** (§3.8 "Reqs", to test): reqs stay the worker's unit, waiting by `%timesup` (F); a Sunpit is Atheory's, woken
    by pulses.  Joining them waits until the worker itself runs on pulses (frontier A's end) — then a req might BE a one-pass Sunpit.
  *Owner 2026-11-29: "yes to Y1-3 I suppose, although it kinda means nothing to me … perhaps experimenting and playing with it is required to
   discover what it wants to be."*
- **✓ BUILT 2026-11-29 — `Book:AthePondJ`** (5 steps, 4 oaths, green ×3; SunpitPassOrder/Frontier, Nest, Deadline, Addressed unchanged).
+ **✓ BUILT 2026-11-29 — `Book:JayaDoors`** (5 steps, 4 oaths, green ×3; SunpitPassOrder/Frontier, Nest, Deadline, Addressed unchanged).
   Theory.g "The Sunpit, run by Theory — and J": `TheA_sunpit_turn(w, pit)` (Y1 — passes in order, `in:` a row of w's by its value, handler
    `<w>_pass_<Kind>(w, rows, pass)`, sync, each pass counting `ran`, the pit `turns`), `watch:<Kinds>` (Y2 — a pass sleeps, counting
     `slept`, while its watched rows say the same), a synapse with `pit:<name>` runs that Sunpit (Y3, opt-in — the tank's own `turn` synapse
@@ -935,7 +935,7 @@ A:Snail_1
     turn moved onto `TheA_sunpit_turn` (would re-record ~20 AthePond Books for the new `ran` counters); Pile_turn (its passes are async —
      the runner is sync, so Pile wants its awaits moved to the edge first).
 
-**§3.8c — the J speaks and hears (BUILT 2026-11-29, `Book:AthePondJHear`, 3 oaths, green ×2; J, Addressed, Ask, Stream, Loop unchanged).**
+**§3.8c — the J speaks and hears (BUILT 2026-11-29, `Book:JayaHear`, 3 oaths, green ×2; J, Addressed, Ask, Stream, Loop unchanged).**
  Two inventions, both small in Theory.g:
  - **`from:J:<what>` — a synapse hears a KIND of J.**  Any sender wearing `%TheAJ:<what>` lands on it, the pulse stamped `sender:<A>` (its
     `from:` names no one).  The thrush has ONE synapse for every snail — the one-sender-per-synapse limit AthePondAddressed hit (a feeder
@@ -953,7 +953,7 @@ A:Snail_1
       game engine already know it; HackEd §2's "universal intelligibility of labels" gets a vocabulary for free.
 - **A J is an actor whose behaviour is a schedule.**  Mailbox = its `as:` kinds; behaviour = its pits; state = its other rows; it sends by axon,
    is reached by pit, is addressed by name (one) or kind (`J:Snail`, every one).  So: actor model outside, ECS inside.
-- **✓ BUILT the same day — passes say what they MAKE** (`Book:AthePondJMakes`, 3 oaths: `TheA_pit_check` writes `%TheALag:<kind>,reader,maker`
+- **✓ BUILT the same day — passes say what they MAKE** (`Book:JayaMakes`, 3 oaths: `TheA_pit_check` writes `%TheALag:<kind>,reader,maker`
    and derives the lag-free order; a run catches `%TheAUndeclared:<kind>,pass,n`; a lagging snail's belly is a turn late, then catches up).
    The design note, as written before building: (`%TheAPass:Belly,watch:Leaf,makes:Belly`).  Then the order inside a pit can be CHECKED (a pass reading
    what a later pass makes is a lag — like the boundary's one-batch-per-hop) or DERIVED (topological), a cycle is a named fault, and the whole
@@ -970,7 +970,7 @@ A:Snail_1
           lives on its `%TheAJ` row, so the tour flags Snail/Thrush "no line spells it": a J's kind should be declared where it is stood.
  The design note, as first written: **the face pokes a J.**  A J's API is a list of names; the Land page can draw each pit as a button on the J (`:poke Snail_1 graze`), its
    passes as gauges (`ran`, `slept`).  A creation under `Ghost/Play/` written as Js gets its controls for free, as its header's things-to-try do.
-- **✓ TRIED 2026-11-29 — the Postbox as a J (`Book:AthePondPostJ`, 4 oaths, green ×2).**  `Athe_PostJ` (AtheFishTesting.g): two inboxes,
+- **✓ TRIED 2026-11-29 — the Postbox as a J (`Book:JayaPost`, 4 oaths, green ×2).**  `Athe_PostJ` (AtheFishTesting.g): two inboxes,
    `post as:Letter` and `clock as:Tick`, one Sunpit `mail`, two passes (Letter: a revoke takes its letter back, a new one waits with `left`;
     Tick: count every letter down, send the ones at nought).  Run through AthePondDeadline's exact scenario, **all ten runs' rounds are
      IDENTICAL to the hand-written `TheA_Postbox_woken`** — the J is the same machine said as rows: `Letter:K_P,wait:K_P#1,in=2,food:worms,left=2`
@@ -1000,7 +1000,7 @@ A:Snail_1
  The design note, as first written: **a Stuffica view as a J of watching passes**, its points the rows it makes; "walked only when what it shows moved" stops being a
    separate rule.
 
-**§3.8d+ — the runner is the hand Sunpit (2026-11-29, `Book:AthePondJTank`, 2 oaths, green ×2).**  Four toy tanks, turned two ways side by side —
+**§3.8d+ — the runner is the hand Sunpit (2026-11-29, `Book:JayaTank`, 2 oaths, green ×2).**  Four toy tanks, turned two ways side by side —
  the tank's own hand turn (`Athe_Tank_turn`, the first Sunpit ever written) and `TheA_sunpit_turn` over a pit of passes (Turns, Egg, Fish,
   Heron) — each with the default frontier and with `frontier:turn,gone:skip`: **every turn row-for-row identical** (`differ:0` over 42 turns, a
    heron coming and eating 5 both ways).  So the runner now carries the Sunpit's CULTURE (§1.4: frontier, gone), and two more things fell out:
@@ -1015,7 +1015,7 @@ A:Snail_1
  Moving the toy tank itself onto the runner is now a mechanical change — owed only the ~20 AthePond Books' re-record for the `ran`/`turns`
   counters it would add to their snaps (obvious drift).
 
-**§3.8f — a J's kind, declared once as rows, and hosted (2026-11-29, `Book:AthePondJHost`, 3 oaths, green ×2; Meadow uses it).**  §3.8's
+**§3.8f — a J's kind, declared once as rows, and hosted (2026-11-29, `Book:JayaHost`, 3 oaths, green ×2; Meadow uses it).**  §3.8's
  oldest wish — "register that whole thing as some named hostable computation … hosted more than once" — as rows: `%TheAKind:<what>` holds the
   world every one starts with (rows, Sunpits, doors, ears, voice); `TheA_host(holder, what, name)` stands an A wearing `%TheAJ:<what>` with a
    COPY of it.  The kind is found nearest the holder, walking out (`TheA_seek_out`).  Proven: hosts share no rows (with the kind or each other);
@@ -1023,14 +1023,14 @@ A:Snail_1
  - **What it is**: a species, readable in a snap (`w:Bed › TheAKind:Snail › w:Athe_Snail › Leaf:1 …`) — code says how a snail BEHAVES (its
     pass methods), the kind row says what one IS when it starts.  Behaviour by name, shape by rows: the same split as Sunpit (order as rows,
      handlers by name).
- - **✓ A kind carries its code — a species upgraded (`Book:AthePondJBreed`, 4 oaths, green ×2; JHost, Versions, Nest unchanged).**  A kind
+ - **✓ A kind carries its code — a species upgraded (`Book:JayaBreed`, 4 oaths, green ×2; JHost, Versions, Nest unchanged).**  A kind
     that says `code:<name>` and holds `%TheALayer:<path>[,dige]` stands each host on it; `TheA_kind_push(holder, what, path, dige, variant)`
      gives the KIND a new version and pushes it to every J hosted from it (taken at the seam, as any push).  In the Book a greedy snail code
       (its Leaf pass eats two): `Bred:Snail,pushed:2` — the two hosts go greedy at the seam, Snail_3 hosted after is born greedy, and a wild
        snail of another kind keeps eating one leaf.  So **a kind is a species twice over**: what one IS (its rows, copied at hosting) and how it
         BEHAVES (its code, shared and upgradable).  Rows are an instance's own life; code is its kind's.
  - **Not yet**: a host re-shaped when its kind's ROWS change (migration — deliberately not: an instance's rows are its own life).
- - **✓ A life, as rows (`Book:AthePondJLife`, 3 oaths, green ×2).**  A hawk J hears any full snail and pecks it — an ADDRESSED pulse (`to:`);
+ - **✓ A life, as rows (`Book:JayaLife`, 3 oaths, green ×2).**  A hawk J hears any full snail and pecks it — an ADDRESSED pulse (`to:`);
     the snail's own `fate` Sunpit (an ear, `from:J:Hawk as:Peck`) writes `%Gone:pecked` in its world; the bed REAPS it at its edge
      (`TheA_reap(holder)` → `Reaped:Snail_1,why:pecked,kind:Snail`) and hosts a newborn from the kind.  The rounds tell it: `Snail_1 +1 / Hawk +1 /
       Snail_1`.  A peck sent afterwards to the reaped name spills.  **Nobody ends anybody**: a creature decides its own end (a pass), its holder
@@ -1059,7 +1059,7 @@ A:Snail_1
           `%TheAIO:hand,after:<A>/<io>` gets every knock a hand makes on a J in it written there (`TheA_hand_note` — who, which door, how far the
            named tape had got), so `:poke` and the tour's 🚪 buttons are taped with no creation code.  Re-proven: a `:poke` and a `:knock` mixed,
             rewound to beat 28 — the same world.  **A hand is outside too**: the rule "everything from outside is on a tape" now covers the person.
-           **Book:AthePondJTape** (3 oaths, green ×3) proves both rules without Meadow: a tape-fed door isn't offered to a hand (`Doors:Sun — /
+           **Book:JayaTape** (3 oaths, green ×3) proves both rules without Meadow: a tape-fed door isn't offered to a hand (`Doors:Sun — /
             Snail_1 graze`); a hand's poke lands on the bed's hand tape as `TheAHeard:1,who:Snail_1,door:graze,after:2`; the sun refuses a hand by name
              ("its way in is the outside's — fed by a tape").  Writing it found a bug: `:poke` looked only on the top House, so it could not reach a J
               in a Book's Run House — it now looks on the House it is called on first.
@@ -1166,7 +1166,7 @@ A:Snail_1
 
  **The rules it keeps:** nobody reads another creature's rows (they hear what it says); a creature speaks when what it shows CHANGED; order is a
   row, so it can be read, checked and derived.  **What it is, said once:** an actor outside (doors, voice, ears), an ECS inside (passes over kinds),
-   with a tape and a boundary.  **The toys:** AthePondJ, AthePondJHear, AthePondJMakes, AthePondPostJ (Books); `Ghost/Play/Meadow.g` (play it).
+   with a tape and a boundary.  **The toys:** JayaDoors, JayaHear, JayaMakes, JayaPost (Books); `Ghost/Play/Meadow.g` (play it).
 
 ### 3.9 One tree for names and attention
 *Owner 2026-11-01:* "the recursive name-space and attention-space are very similar … one also wants to look for some data anywhere

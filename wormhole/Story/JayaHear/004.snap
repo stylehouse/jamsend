@@ -1,0 +1,50 @@
+Snap:H
+  H:JayaHear,Run
+    A:JayaHear
+      w:JayaHear
+        req:wrangle,eternal,ok
+        Ran:1,rounds:Snail_1 +1 / Thrush
+        TheARun,rounds=2,quiet
+          TheARound:1,landed
+            TheAWent:Snail_2
+          TheARound:2
+            TheAWent:Thrush
+        Ran:2,rounds:Snail_2 +1 / Thrush
+    A:Bed
+      A:Snail_1
+        TheACode:Athe_Snail,variant:plain
+          TheALayer:Ghost/A/AtheFishTesting.g,dige:254b92e140cf2515~g1
+        TheAJ:Snail
+        w:Athe_Snail
+          TheASunpit:graze,turns=3
+            TheAPass:Leaf,ran=3
+            TheAPass:Belly,watch:Leaf,ran=3
+          TheASynapse:graze,pit:graze,sum:count
+            TheAWoke,count=3,pulses=3
+          TheAAxon:full
+          Eaten,count=3
+          Belly:full
+      A:Snail_2
+        TheACode:Athe_Snail,variant:plain
+          TheALayer:Ghost/A/AtheFishTesting.g,dige:254b92e140cf2515~g1
+        TheAJ:Snail
+        w:Athe_Snail
+          TheASunpit:graze,turns=3
+            TheAPass:Leaf,ran=3
+            TheAPass:Belly,watch:Leaf,ran=3
+          TheASynapse:graze,pit:graze,sum:count
+            TheAWoke,count=3,pulses=3
+          TheAAxon:full
+          Eaten,count=3
+          Belly:full
+      A:Thrush
+        TheACode:Athe_Thrush,variant:plain
+          TheALayer:Ghost/A/AtheFishTesting.g,dige:254b92e140cf2515~g1
+        TheAJ:Thrush
+        w:Athe_Thrush
+          TheASunpit:listen,turns=2
+            TheAPass:Heard,ran=2
+          TheASynapse:full,from:J:Snail,pit:listen,as:Heard
+            TheAWoke,count=2,pulses=2
+          Song:2 full,of:Snail_1 Snail_2
+      w:Bed
