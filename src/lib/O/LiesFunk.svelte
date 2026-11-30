@@ -2721,7 +2721,28 @@ await M.eatfunc({
                 name: 'dom', where: 'any', writes: 0, args: '<css selector> [--html] [--click=N] [--value=text --at=N [--enter]] [--max=chars] [--win=hook]',
                 desc: 'what the page SHOWS — each element matching the selector, its text (or html); --click=N clicks match N first and reads 400ms later',
                 run: (w: TheC, ask: any) => H.Lies_dom_verb(ask),
+            }, {
+                name: 'one_socket', where: 'any', writes: 0, args: '[on|off] [--reload]',
+                desc: "this tab's one-socket switch (Tribunal.g Carrier_one): with no arg, what this life is on and the carrier's tenants; on|off sets the flag the NEXT life reads; --reload re-boots a runner into it",
+                run: (w: TheC, ask: any) => H.Lies_one_socket_verb(w, ask),
             }]
+        },
+        // the one_socket verb's body — the flag is plain localStorage, read ONCE per life (Carrier_one caches it on top.c), so a flip
+        //  lands on the next boot: a runner by --reload, a music page when its owner reloads it (Social_demarcation_todo §0.5).
+        Lies_one_socket_verb(w: TheC, ask: any) {
+            const H = this as any
+            const want = ask?.name === 'on' ? '1' : ask?.name === 'off' ? '0' : null
+            try { if (want === '1') localStorage.setItem('one_socket', '1'); else if (want === '0') localStorage.removeItem('one_socket') } catch {}
+            let flag: string | null = null
+            try { flag = localStorage.getItem('one_socket') } catch {}
+            const top = H.top_House()
+            const port = top?.c?.carrier?.port
+            const reloading = !!ask?.reload && want !== null && !H.Lies_gate(w, 'reload')
+            if (reloading) setTimeout(() => location.reload(), 400)
+            return { flag: flag === '1' ? 'on' : 'off', this_life: top?.c?.one_socket ? 'one socket' : 'unarmed (two sockets where a station stands)',
+                url_arms: typeof location !== 'undefined' && location.search.includes('one_socket'),
+                tenants: port?.tenants?.map((t: any) => String(t?.sc?.w ?? '?')) ?? null,
+                reloading, ...(ask?.reload && want !== null && !reloading ? { refused_reload: H.Lies_gate(w, 'reload') } : {}) }
         },
         // the dom verb's body (a verbs_* table stays sync): read the rendered page, so a UI claim is checked, not assumed
         async Lies_dom_verb(ask: any) {
@@ -2753,7 +2774,30 @@ await M.eatfunc({
                 await new Promise((r) => setTimeout(r, 400))
                 els = Array.from(document.querySelectorAll(sel)) as HTMLElement[]
             }
+            // seen: whether a person LOOKING at the tab sees it (owner 2026-11-30: "make sure something in the UI tells you that it
+            //  has appeared on the page") — in the markup is not on the screen.  'on screen' = has size, checkVisibility(), inside the
+            //   viewport AND its centre's topmost element is it or inside it; otherwise the first reason it isn't.
+            const seen = (el: HTMLElement) => {
+                const r = el.getBoundingClientRect()
+                if (!r.width || !r.height) return 'no size'
+                if ((el as any).checkVisibility && !(el as any).checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return 'hidden'
+                const vw = innerWidth, vh = innerHeight
+                if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return `off screen (top ${Math.round(r.top)} of ${vh})`
+                // probe a 3×3 grid of its visible part: a sticky header over one spot must not call a big panel unseen
+                const x0 = Math.max(r.left, 0), x1 = Math.min(r.right, vw - 1), y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, vh - 1)
+                let hit = 0, over = ''
+                for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.1, 0.5, 0.9]) {
+                    const top = document.elementFromPoint(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy)
+                    if (top && (top === el || el.contains(top))) hit++
+                    else if (top && !over) over = top.tagName.toLowerCase() + '.' + String((top as any).className?.baseVal ?? top.className ?? '').split(' ')[0]
+                }
+                if (!hit) return `covered by ${over}`
+                if (hit < 9) return `on screen (${hit}/9 probes; rest under ${over})`
+                return 'on screen'
+            }
+            if (ask?.reveal !== undefined) els[Number(ask.reveal) || 0]?.scrollIntoView({ block: 'nearest' })
             return { count: els.length, els: els.slice(0, 40).map((el, i) => ({ i, tag: el.tagName.toLowerCase(), cls: String(el.className?.baseVal ?? el.className ?? '').slice(0, 80),
+                seen: seen(el), h: Math.round(el.getBoundingClientRect().height),
                 text: String(ask?.html ? el.outerHTML : (el.innerText ?? el.textContent ?? '')).slice(0, max) })) }
         },
         async Lies_runner_ask_recv(w: TheC, frame: any): Promise<boolean> {

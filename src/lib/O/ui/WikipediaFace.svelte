@@ -64,6 +64,17 @@
         for (const p of Array.from(doc.body.querySelectorAll('p'))) if ((p.textContent?.trim().length ?? 0) >= 60) return p.outerHTML
         return ''
     }
+    // NEVER THE LEAD PARAGRAPH TWICE (owner 2026-11-30: "not randomly pick the same first paragraph as the other paragraph").  A page
+    //  with no section worth picking falls back to the lead (Wiki_section → '0'), so the "section" below the float is the whole lead —
+    //   drop from it the paragraph already shown on top.  Matched on text, so it also catches a section that opens with the lead.
+    function without_lead(html: string, lead: string): string {
+        if (!html || !lead) return html
+        const said = (new DOMParser().parseFromString(lead, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim()
+        if (!said) return html
+        const doc = new DOMParser().parseFromString(html, 'text/html')
+        for (const p of Array.from(doc.body.querySelectorAll('p'))) if ((p.textContent ?? '').replace(/\s+/g, ' ').trim() === said) p.remove()
+        return doc.body.innerHTML
+    }
     // a click anywhere in the section: a wander link hops, everything else is left to the browser
     function on_click(ev: MouseEvent) {
         const a = (ev.target as Element | null)?.closest?.('a[data-wander]') as HTMLAnchorElement | null
@@ -77,8 +88,8 @@
         const rows: any[] = (n?.o?.({ Page: 1 }) ?? [])
         const shown = rows.find((p) => p.sc.shown) ?? null
         // rebuilt ONCE per page and cached on its .c — H.version ticks every second, DOMParser needn't
-        if (shown?.c?.html && shown.c.html_ours === undefined) shown.c.html_ours = ours(String(shown.c.html))
         if (shown?.c?.lead_html && shown.c.lead_ours === undefined) shown.c.lead_ours = lead_ours(String(shown.c.lead_html))
+        if (shown?.c?.html && shown.c.html_ours === undefined) shown.c.html_ours = without_lead(ours(String(shown.c.html)), shown.c.lead_ours ?? '')
         const html: string = shown?.c?.html_ours ?? ''
         const lead: string = shown?.c?.lead_ours ?? ''
         return {
@@ -203,7 +214,9 @@
     .wf-section-html :global(sup), .wf-section-html :global(sub) { font-size: 0.7em; }
     .wf-row { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; margin-top: 0.15rem; }
     .wf-link { font-size: 0.68rem; letter-spacing: 0.02em; color: #6c8fd0; text-decoration: none; }
-    .wf.big .wf-link { font-size: 1rem; }
+    /* ~3× the hit area (owner 2026-11-30) — padding, not bigger type; the negative margin keeps the words where they were */
+    .wf.big .wf-link { font-size: 1rem; display: inline-block; padding: 0.9em 1.2em; margin: -0.9em -0.9rem; border-radius: 0.8rem; }
+    .wf.big .wf-link:hover { background: rgba(108, 143, 208, 0.14); }
     .wf.big .wf-roll {
         font-size: 3.6rem; line-height: 1; font-weight: 400; padding: 0.15rem 0.7rem; border-radius: 1rem;
         background: rgba(108, 143, 208, 0.18); border: 1px solid rgba(108, 143, 208, 0.55); color: #d6e0fa;

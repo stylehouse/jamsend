@@ -1176,6 +1176,19 @@
     //   onkeydown sits here so any focused child bubbles nav keys up to it.
     // strip_el: still focusable (tabindex=0) for Tab-key entry into story focus.
     let sr_el    = $state<HTMLElement | null>(null)
+    // THE FOOT IN THE WINDOW, as Storui had it (owner 2026-11-30: the EntropyArrest bar "being on screen when there was any of
+    //  them").  Storui's 90vh panel stood at the top of its page, so its foot — the EntropyArrest bar — was in the window; on a Desk the
+    //   House headers push the panel down.  So on EXPANDING, the page scrolls just enough to hold the whole panel (block 'nearest'):
+    //    the height stays 90vh, so the V still means what it did (a fitted height left it "hardly 1em").
+    let was_expanded = false
+    $effect(() => {
+        const on = expanded && displayed_at != null
+        if (on && !was_expanded && sr_el) {
+            const el = sr_el
+            requestAnimationFrame(() => { if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'nearest' }) })
+        }
+        was_expanded = on
+    })
     let strip_el = $state<HTMLElement | null>(null)
 
     // expanded: toggles the whole Storui to 70vh so the diff body can breathe.

@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Wiki(): string { return '710f7546dc621c5f~g1' },
+    Ghostmeta_Ghost_M_Wiki(): string { return 'a8b25b10d1464c05~g1' },
 
 // Wiki.g — CELL:WIKIPEDIA's verbs, out of Sounditron (2026-11-09, spec/AtheoryArrive_todo.md §6): /Radio has no Sounditron, so the cell's
 //  press, fill and pace live here, renamed Wiki_* (Sounditron_wiki_* → Wiki_*, otherwise verbatim).  Loaded by Ground/Radio's Load: row.
@@ -72,7 +72,7 @@ async Wiki_roll(w, why) {
     } finally {
         delete wiki.c.rolling
         wiki.bump()
-        this.Wiki_fill(w, 2)   // top back up in the background; not awaited
+        this.Wiki_fill(w, 3)   // top back up in the background; not awaited — 3 ahead, as a press often skips straight past a sports team (owner 2026-11-30)
     }
 },
 // Wiki_section — A RANDOM SECTION, LINKS AND ALL (the owner 2026-09-20: "aren't we supposed
@@ -108,7 +108,7 @@ async Wiki_section(title, want) {
         let j2 = await r2.json()
         let html = j2 && j2.parse && j2.parse.text && j2.parse.text['*']
         if (!html) { return null }
-        return { heading: heading, html: String(html) }
+        return { heading: heading, html: String(html), index: index }
     } catch (e) {
         console.log('📖⚠ wiki section failed: ' + String(e && e.message || e).slice(0, 100))
         return null
@@ -150,7 +150,7 @@ async Wiki_wander(w, title) {
         // the lead too (the owner: "an overall section — the first paragraph — and this random one"):
         //  the summary is the lead paragraph + the thumbnail, one more paced request; a miss is not fatal.
         let sum = await this.Wiki_summary(title)
-        let lead = await this.Wiki_section(title, '0')
+        let lead = sect.index === '0' ? sect : await this.Wiki_section(title, '0')   // no section worth picking ⇒ sect IS the lead
         let old = this.Wiki_shown(w)
         if (old) { wiki.drop(old) }
         let sc = { Page: 1, title: String((sum && sum.title) || title), url: (sum && sum.url) || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(String(title).replace(/ /g, '_'))), shown: 1 }
@@ -195,7 +195,7 @@ async Wiki_pace() {
 async Wiki_fill(w, want) {
     let wiki = this.Wiki_ensure(w)
     if (wiki.c.filling) { return wiki.c.filling }
-    let need = () => this.Wiki_ahead(w).length < (want || 2)
+    let need = () => this.Wiki_ahead(w).length < (want || 3)
     if (!need()) { return Promise.resolve(0) }
     wiki.c.filling = (async () => {
         let got = 0
@@ -213,7 +213,7 @@ async Wiki_fill(w, want) {
                     if (j.extract) { sc.extract = String(j.extract) }
                     if (j.thumbnail && j.thumbnail.source) { sc.thumb = String(j.thumbnail.source) }
                     let sect = await this.Wiki_section(sc.title)   // a random section, links and all
-                    let lead = await this.Wiki_section(sc.title, '0')   // the lead, links and all
+                    let lead = (sect && sect.index === '0') ? sect : await this.Wiki_section(sc.title, '0')   // the lead, links and all (reused when sect fell back to it)
                     if (sect) { sc.section = sect.heading }
                     let page = wiki.i(sc)
                     page.c.up = wiki

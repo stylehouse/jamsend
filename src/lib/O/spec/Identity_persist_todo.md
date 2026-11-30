@@ -189,6 +189,12 @@ One browser profile = one Dexie (`thangs`) = one shelf of identities, shared by 
       every 855f frame `no Pier … DROPPED`.  The identity survived only because it is also on disk (`.jamsend/account`).  Fixed: 15s
        budget + a loud `⛁ IndexedDB answered after all … RELOAD` line.  ⚠ The same hole hits an INVITEE on `/` (BigSoundland mints them
         an identity): a slow phone would lose its fresh friendship on reload.  Lanes themselves are still unwalked.
+- **OWED (owner 2026-11-30, a swapping laptop: "random things are an extra 30s away", the `⛁ no browser storage (IndexedDB never
+   answered)` line on a NORMAL tab's first reload of the day).**  15s still loses to swap.  The fix: on the first IndexedDB answer
+    stamp `localStorage.jamsend_idb_ok='1'`; a tab that finds the stamp waits up to 120s (it is slowness, not a private window), one
+     without it keeps 15s.  Nothing is lost meanwhile — the account is written per-prepub, the dead store is never written — only that
+      tab's life (no stash, no friends, no folder grant).  ⚠ Saving `src/lib/dexie_safe.ts` full-reloads EVERY tab (Housing imports it):
+       do it with no Book running and the owner ready to re-grant music folders.
 - **The live walk, 2026-11-15 17:40 — mostly green.**  Two Vingas tabs + friend eed8: the spare (`_1`) pulled music over its lane
    (`Repli rx 107p/2033KB 192KB/s`); closing the holder → the spare took the bare name in 0.7s (`Swarm_cohort_heir`), account mirror
     held as designed.  Door tags showed.  FOUND + fixed: `Swarm_reach_road` compared a full-pub `by` against the lane `from`

@@ -151,6 +151,11 @@ Ordering. Tonight's seal/share-up race is the same disease in miniature: two wor
        the relay for real.  Owed: the old life's Swarm timers stop with its House (House.stop → the station's intervals), then re-walk step 1.
         **Guard landed 2026-11-28:** `Swarm_deliver`/`Swarm_sibling_send` refuse and `Stoker_look` stops when `this.stopped`.  A hot
          reswap does not reach the zombie (it keeps the code it had), so it is verified only after the page's NEXT remount.
+        **2026-11-30, eed's life from 23:27 (armed by URL):** carrier → Swarm tenant → re-dial at `?addr=eed831f1…`, ONE buffered send
+         flushed on the re-dial's open, then quiet — no zombie spam, though no remount has happened yet to test the guard.  Friends `0/7
+          online`, so the play-from-a-friend half is still unwalked.  `runner_ask one_socket [on|off] [--reload]` (verbs_Lies) now reads
+           and flips any tab's switch — what this life is on, the carrier's tenants — so step 2 needs no hand at the runner.  ⚠ console
+            `--grep` is a literal substring unless written `/a|b/`.
         Also owed (cosmetic, reloads tabs): LiesLies `🔌 Lies channel up [player] addr=player → editor` — a role is not an address since 09-10.
 
 ### Not this
