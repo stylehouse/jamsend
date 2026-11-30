@@ -27,6 +27,22 @@
 import { spawn } from 'node:child_process'
 
 const A = process.argv.slice(2)
+if (A.includes('--help') || A.includes('-h')) {
+    console.log(`runner_watch — start a remote Story run with pointers, be polled when a pointer lands.
+
+Usage:
+  node scripts/runner_watch.mjs [--run <Book>] --land 'name:expr' [--land ...] \\
+       [--runner=<relay-addr>] [--every=2000] [--timeout=120000] [--snap=<n>] [--any] [--quiet]
+
+Examples:
+  node scripts/runner_watch.mjs --run SwarmFerry --land 'green:done>=1 && verdict!=="failed"'
+  node scripts/runner_watch.mjs --land 'beat3:step(3)?.ok===1'
+  node scripts/runner_watch.mjs --runner=<addr> --snap=3 --land 'pier:/Pier,pub/.test(snap)'
+
+A pointer is name:expr, JS evaluated with state/steps/step(n)/snap/phase/verdict/done/total/n in scope.
+Exit 0 when (all, or with --any one) pointer lands; exit 1 on timeout.`)
+    process.exit(0)
+}
 const opt = (k, d) => { const p = A.find(x => x.startsWith(`--${k}=`)); return p ? p.slice(k.length + 3) : d }
 const has = (k) => A.includes(`--${k}`)
 const RUN     = (() => { const i = A.indexOf('--run'); return i >= 0 ? A[i + 1] : null })()

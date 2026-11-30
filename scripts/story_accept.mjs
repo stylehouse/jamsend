@@ -15,6 +15,17 @@ import { execSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 
 const args = process.argv.slice(2)
+if (args.includes('--help') || args.includes('-h')) {
+    console.log(`story_accept.mjs — RE-SWEAR FIXTURES BY FILTERED DIFF.
+
+Usage: node scripts/story_accept.mjs <Book>... [--allow=<regex>] [--force] [--dry] [--full]
+  STORY_RUNNER=<id> pins every runner_ask call to one tab; --full prints the whole residual.
+
+For each Book: run it live; green says so.  Red: compute the RESIDUAL (live snap vs fixture, minus
+crew-particle lines and --allow) as sorted line multisets.  Empty residual (or --force) re-records the
+fixture; a non-empty residual is printed and the Book left alone.`)
+    process.exit(0)
+}
 const books = args.filter(a => !a.startsWith('--'))
 const allow = args.filter(a => a.startsWith('--allow=')).map(a => new RegExp(a.slice(8)))
 const force = args.includes('--force')

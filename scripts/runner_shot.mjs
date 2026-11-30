@@ -36,6 +36,22 @@ import { relayHello } from './relay_hello.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const argv  = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`runner_shot.mjs — "take a PNG of the live Cyto canvas."  The pixel twin of runner_ask.
+
+Usage:
+  node scripts/runner_shot.mjs                     # /tmp/runner_shot.png + telemetry, full extent, last runner
+  node scripts/runner_shot.mjs shots/voro.png      # a named outfile
+  node scripts/runner_shot.mjs --why               # telemetry ONLY (no png)
+  node scripts/runner_shot.mjs --svg               # the voronoi SVG layer itself, standalone (/tmp/runner_shot.svg)
+  node scripts/runner_shot.mjs --viewport          # only what's on screen (default is the full extent)
+  node scripts/runner_shot.mjs --scale=2           # 2x pixels (sharper + bigger)
+  node scripts/runner_shot.mjs --w=1200            # cap maxWidth (px)
+  node scripts/runner_shot.mjs --runner=49dee9     # court ONE runner by prepub|prefix
+
+Env: RUNNER_URL overrides the relay origin. Exit 1 on error/no-reply.`)
+    process.exit(0)
+}
 const flags = new Set(argv.filter(a => a.startsWith('--') && !a.includes('=')))
 const kv    = Object.fromEntries(argv.filter(a => a.startsWith('--') && a.includes('=')).map(a => a.slice(2).split('=')))
 const out   = argv.find(a => !a.startsWith('-')) || '/tmp/runner_shot.png'

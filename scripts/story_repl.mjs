@@ -33,6 +33,16 @@ import { relayHello } from './relay_hello.mjs'
 import readline from 'node:readline'
 import { readFileSync, readdirSync } from 'node:fs'
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`story_repl.mjs — a readline shell to EXPLORE a live browser Story runner over the relay.
+
+Usage: node scripts/story_repl.mjs   (RUNNER_URL overrides the relay origin; no other args)
+
+Commands once connected (alias): ping (p) · run <Book> (r) · rungos (rg) · watch (w) · state (s) ·
+steps [@uid] · snap <n> [@uid] · diff <n> [@uid] (d) · books · book <Book> · help (h,?) · quit (q,exit)`)
+    process.exit(0)
+}
+
 const HTTP       = process.env.RUNNER_URL || 'http://172.17.0.1:9091'
 const WS_URL     = HTTP.replace(/^http/, 'ws').replace(/\/$/, '') + '/relay'
 const TIMEOUT_MS = Number(process.env.RUNNER_ASK_TIMEOUT_MS || 8000)

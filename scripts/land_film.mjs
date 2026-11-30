@@ -8,6 +8,17 @@
 //   Against the live dev server (:9091 via 172.17.0.1); it reloads nothing.  Never edit the land files mid-film: HMR reloads the page.
 import { chromium } from 'playwright'
 import os from 'os'; import net from 'net'
+if (process.argv.slice(2).includes('--help') || process.argv.slice(2).includes('-h')) {
+    console.log(`land_film — FILM a look on a PLAYING world: a headless chromium opens /Desk?G=Land, plays a
+world, opens its code + data panes, waits, then samples every 40ms and screenshots both panes.
+
+Usage: node scripts/land_film.mjs <out-prefix> [look=cells|boxes|stack|tiles] [secs=8] [world=Post] [arrange=column|row] [vw=1400] [vh=1100]
+  WAIT=ms   before filming (default 12000; 40000 for a settled world)
+
+Writes <out>.data.png, <out>.code.png; prints JSON + a PAIR line.
+Against the live dev server (:9091 via 172.17.0.1); reloads nothing. Needs ~/chromelibs.`)
+    process.exit(0)
+}
 const libs = os.homedir() + '/chromelibs/root'
 process.env.LD_LIBRARY_PATH = [libs + '/usr/lib/x86_64-linux-gnu', libs + '/lib/x86_64-linux-gnu'].join(':'); process.env.FONTCONFIG_FILE = os.homedir() + '/chromelibs/fonts.conf'
 const [out, look = 'cells', secs = '8', name = 'Post', arrange = 'column', vw = '1400', vh = '1100'] = process.argv.slice(2)

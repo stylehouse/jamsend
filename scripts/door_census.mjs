@@ -14,6 +14,16 @@
 //   node scripts/door_census.mjs http://host:9099 tok  # any host exposing /c
 //
 //  Reads only. Never writes, never mints, never asks a peer anything.
+if (process.argv.slice(2).includes('--help') || process.argv.slice(2).includes('-h')) {
+    console.log(`door_census — WHO THE MEMBERSHIP DOOR KEEPS, read off a LIVE host, with no browser.
+
+Usage:
+  node scripts/door_census.mjs                       # the local jamserve daemon
+  node scripts/door_census.mjs http://host:9099 tok  # any host exposing /c
+
+Reads only. Never writes, never mints, never asks a peer anything.`)
+    process.exit(0)
+}
 const BASE = process.argv[2] || 'http://172.17.0.1:9099'
 const TOKEN = process.argv[3] || 'sheeps'
 

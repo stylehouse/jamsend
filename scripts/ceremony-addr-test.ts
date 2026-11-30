@@ -200,4 +200,17 @@ async function main() {
 	srv.close()
 	setTimeout(() => process.exit(failures ? 1 : 0), 100)
 }
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+	console.log(`ceremony-addr-test.ts — Node proof for the \${prepub}_\${rid} addressing model.
+Stands up ONE relay in-process and drives the multi-body scenario, asserting the foreign-want
+refusal, the phantom-routing bug, and the target contract (per-body addr_<rid> + room fan-out).
+
+Usage (bundle then run — vite-node can't write its config to the shared root-owned node_modules):
+  /app/node_modules/.bin/esbuild scripts/ceremony-addr-test.ts --bundle --platform=node \\
+     --format=esm --packages=external --outfile=/app/scratchpad/ceremony-addr-test.mjs \\
+     && node /app/scratchpad/ceremony-addr-test.mjs
+
+No flags. Exits 0 on PASS, 1 on FAIL.`)
+	process.exit(0)
+}
 main().catch((e) => { console.error(e); process.exit(1) })

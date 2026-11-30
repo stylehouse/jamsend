@@ -30,6 +30,13 @@
 //    renders a compact fold unless `sc.dose === '2'`), and a face refreshes on its own INTERVAL as well as
 //     on `H.version`, so wait the tick out rather than wiring propagation the live cell does not rely on.
 import { spawn } from 'node:child_process'
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`checks.mjs — THE ONE COMMAND THAT RUNS WHAT A COMMIT CAN BREAK.
+
+Usage: node scripts/checks.mjs   (npm run checks)
+No flags, no args. Runs the curated vitest specs + scripts/relay-test.ts and reports pass/fail.`)
+    process.exit(0)
+}
 
 // HaulFace.spec.ts is a FACE, not a ghost — mounted in jsdom.  It earns its place here because Sounditron
 //  stopped budding heists individually, which makes that one cell the only way into a running heist: an

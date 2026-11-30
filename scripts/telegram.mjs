@@ -159,6 +159,21 @@ async function ask(tag, text, timeoutSec) {
   process.exit(code)
 }
 
+if (process.argv.slice(2).includes('--help') || process.argv.slice(2).includes('-h')) {
+  console.log(`telegram.mjs — an async question line from this agent to the human, over a Telegram bot.
+
+Usage:
+  node scripts/telegram.mjs getme
+  node scripts/telegram.mjs setup
+  node scripts/telegram.mjs send "<text>" [--as=Name]                 fire-and-forget
+  node scripts/telegram.mjs poll [--as=Name]                          peek for replies, no wait
+  node scripts/telegram.mjs ask  "<text>" [--as=Name] [--timeout=1800]
+       send, then BLOCK for the reply.
+
+Env: TELEGRAM_BOT_TOKEN (else .env.telegrambot), TELEGRAM_TAG.
+Exit: ask → 0 got a reply, 3 timed out. Others → 0 ok, 1 error.`)
+  process.exit(0)
+}
 const [cmd, ...rest] = process.argv.slice(2)
 const tagArg = rest.find(a => a.startsWith('--as='))
 const tag = (tagArg ? tagArg.slice(5) : process.env.TELEGRAM_TAG || '').trim()

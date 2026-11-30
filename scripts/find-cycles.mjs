@@ -4,6 +4,15 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`find-cycles.mjs — quick static import-cycle finder over src/.
+Regex-parses import/export-from specifiers, resolves $lib + relative to real files, builds the
+graph, and reports every elementary cycle (deduped). Throwaway diagnostic.
+
+Usage: node scripts/find-cycles.mjs   (no flags)`)
+    process.exit(0)
+}
+
 const ROOT = resolve('.')
 const SRC = join(ROOT, 'src')
 const LIB = join(SRC, 'lib')

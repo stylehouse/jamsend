@@ -134,6 +134,21 @@ interface Verdict { path: string; status: Status; dige?: string; errors?: string
 
 async function main() {
 	const args  = process.argv.slice(2)
+	if (args.includes('--help') || args.includes('-h')) {
+		console.log(`ghost_compile.ts — "I touched a .g, get it compiled to its .go."  npm run ghost-compile
+
+Sends the editor a signed ghost_compile ticket per .g (not the compiler itself); the editor compiles,
+writes the .go, and HMRs it to every runner. Settles on the served .go's dige flipping, a relay
+undeliverable, an editor ack error, or a timeout.
+
+Usage:
+  npm run ghost-compile -- Ghost/N/Peeroleum.g Ghost/N/Tribunal.g
+  npm run ghost-compile -- $(git diff --name-only '*.g')     # everything you just edited
+  npm run ghost-compile -- Ghost/N/Peeroleum.g --json        # + machine manifest on stdout
+
+Env: EDITOR_URL (default http://172.17.0.1:9092), GHOST_COMPILE_TIMEOUT_MS (default 12000).`)
+		process.exit(0)
+	}
 	const json  = args.includes('--json')
 	const files = args.filter(a => !a.startsWith('-'))
 	if (!files.length) {

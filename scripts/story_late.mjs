@@ -32,6 +32,15 @@
 import { spawnSync } from 'node:child_process'
 
 const args  = process.argv.slice(2)
+if (args.includes('--help') || args.includes('-h')) {
+    console.log(`story_late.mjs — NAME the nondeterminism in a Story step, instead of guessing at it.
+
+Usage: node scripts/story_late.mjs <Book> [--runs=N] [--steps=A-B] [--settle=6]
+
+Per step, off the runner's own Run_trace (read-only): late, rekick, clip, cycles.
+A step with late=0, rekick=0, clip=0 is causally settled and should be dige-stable across runs.`)
+    process.exit(0)
+}
 const book  = args.find(a => !a.startsWith('--'))
 const RUNS  = Number((args.find(a => a.startsWith('--runs=')) || '').slice(7) || 3)
 const SET   = Number((args.find(a => a.startsWith('--settle=')) || '').slice(9) || 6)

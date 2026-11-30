@@ -121,6 +121,15 @@ async function main() {
 	process.exit(failures ? 1 : 0)
 }
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+	console.log(`runner-ask-test.ts — Node proof for the runner_ask/runner_ack corr-routing in
+src/lib/server/relay.ts.  Stands up ONE relay, binds a fake "runner", and an addr-less "cli" that
+must get its ack routed back BY CORR.  Mirrors scripts/relay-test.ts.
+
+Usage: npx vite-node scripts/runner-ask-test.ts
+No flags. Exits 0 on PASS, 1 on FAIL.`)
+	process.exit(0)
+}
 main().catch((e) => {
 	console.error('runner-ask-test threw:', e)
 	process.exit(1)

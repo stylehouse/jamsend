@@ -94,4 +94,15 @@ async function main() {
 	console.log(fails ? `FAIL — ${fails} check(s) failed` : 'PASS — the grant-based crew cert accepts crew and refuses every forgery')
 	process.exit(fails ? 1 : 0)
 }
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+	console.log(`crew-cert-test.ts — Node proof for the CERT-CREW trust token (grant-based model).
+Replicates Swarm_voucher_ok's grant-based cert-crew arm and hammers it with forgeries.
+
+Usage (bundle then run):
+  /app/node_modules/.bin/esbuild scripts/crew-cert-test.ts --bundle --platform=node --format=esm \\
+     --packages=external --outfile=/app/scratchpad/crew-cert-test.mjs && node /app/scratchpad/crew-cert-test.mjs
+
+No flags. Exits 0 on PASS, 1 on FAIL.`)
+	process.exit(0)
+}
 main().catch(e => { console.error(e); process.exit(1) })

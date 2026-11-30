@@ -14,6 +14,17 @@ import { flavour_electrode_go, flavour_electrode_path } from '../src/lib/L/flavo
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname)
 const args = process.argv.slice(2)
+if (args.includes('--help') || args.includes('-h')) {
+    console.log(`flavour_electrode.mjs — build the ELECTRODE FLAVOUR of some Grounds: each Load: .g's plain
+src/lib/gen/<X>.go, rewritten into src/lib/gen-electrode/<X>.go.  Needs the plain build compiled first.
+
+Usage:
+  node scripts/flavour_electrode.mjs Land Cave        # the Grounds' own Load: rows
+  node scripts/flavour_electrode.mjs Ghost/M/Heist.g  # one file
+  node scripts/flavour_electrode.mjs --hacky          # every Ground/Hacky/* twin's rows
+  node scripts/flavour_electrode.mjs ... --check      # say what would change, write nothing`)
+    process.exit(0)
+}
 const check = args.includes('--check')
 const names = args.filter(a => !a.startsWith('--'))
 if (args.includes('--hacky')) for (const [n, G] of Object.entries(GROUNDS)) if (G.flavour === 'electrode') names.push(n)

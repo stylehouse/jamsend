@@ -20,6 +20,19 @@
 #   chrome.sh                 # quit + relaunch on your normal profile, restore last session
 #   chrome.sh <url> [url...]  # ...and also open these alongside the restored tabs
 #   NO_QUIT=1 chrome.sh       # don't quit a running Chrome
+case "${1:-}" in
+  -h|--help)
+    echo "chrome.sh — relaunch your NORMAL Chrome with background-throttling disabled, restoring"
+    echo "the exact tabs you already had (all your ?I= identity + ?B= runner URLs). RUN ON THE HOST."
+    echo
+    echo "Usage:"
+    echo "  chrome.sh                 # quit + relaunch on your normal profile, restore last session"
+    echo "  chrome.sh <url> [url...]  # ...and also open these alongside the restored tabs"
+    echo "  NO_QUIT=1 chrome.sh       # don't quit a running Chrome"
+    exit 0
+    ;;
+esac
+
 set -euo pipefail
 
 BIN=""

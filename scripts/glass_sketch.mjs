@@ -19,6 +19,19 @@ import net from 'node:net'
 import path from 'node:path'
 
 const argv = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`glass_sketch.mjs — the HEADLESS SKETCH LOOP: draw a structure on the Vyto glass, look at it,
+change it, look again.
+
+Usage: node scripts/glass_sketch.mjs [--sketch=static/vyto/sketch.json] [--out=/tmp/glass] [--watch] [--url=http://127.0.0.1:9091]
+  --book=<Book>     drive a different Book (default VytoSketch)
+  --sketch=<path>   the sketch JSON to draw
+  --out=<dir>       where to write sketch_NNN.png + metrics (default /tmp/glass)
+  --url=<origin>    the dev server origin (default http://127.0.0.1:9091, or env GLASS_URL)
+  --w=<px> --h=<px> viewport size (default 1280x820)
+  --watch           re-draw whenever the sketch file or the renderer changes; else one frame then exit`)
+    process.exit(0)
+}
 const kv = Object.fromEntries(argv.filter(a => a.startsWith('--') && a.includes('=')).map(a => { const i = a.indexOf('='); return [a.slice(2, i), a.slice(i + 1)] }))
 const flags = new Set(argv.filter(a => a.startsWith('--') && !a.includes('=')))
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')

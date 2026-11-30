@@ -27,6 +27,20 @@ import { join } from 'node:path'
 
 const DIR  = 'wormhole/_trace'
 const args = process.argv.slice(2)
+if (args.includes('--help') || args.includes('-h')) {
+	console.log(`tracelog.mjs — the RELAY-FREE supply|heist tail.  Reads the timestamped stage marks a live
+tab dumped to wormhole/_trace/.
+
+Usage:
+  node scripts/tracelog.mjs                 # newest _trace file, whole ring, one shot
+  node scripts/tracelog.mjs --watch         # live tail: re-read ~1s, print only new marks
+  node scripts/tracelog.mjs --heist         # only heist-* marks (+ the stream/transcode kin)
+  node scripts/tracelog.mjs --watch --life  # only the mount/destroy ladder
+  node scripts/tracelog.mjs --runner=<pub>  # newest dump for THAT tab (pub prefix ok)
+  node scripts/tracelog.mjs --file <path>   # a specific dump
+  node scripts/tracelog.mjs --list          # list the dump files`)
+	process.exit(0)
+}
 
 // STRICT parse — an unknown arg REFUSES instead of falling on the floor.  The old permissive
 //  `args.includes` cost an evening on 2026-08-06: `--runner=X` (then unsupported) was silently

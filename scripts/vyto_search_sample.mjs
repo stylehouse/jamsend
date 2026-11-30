@@ -12,6 +12,14 @@
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`vyto_search_sample.mjs — real code-search result sets (→ static/vyto/*.json) for the
+Vyto glass to be designed against.
+
+Usage: node scripts/vyto_search_sample.mjs   (no flags; re-run to refresh)
+Greps Ghost/**/*.g for a few fixed queries and writes static/vyto/search*.json.`)
+    process.exit(0)
+}
 const QUERIES = ['Crew', 'Door', 'Heist']
 const MAX_LINES = 40, MAX_COL = 84
 const DEF = /^(?:async\s+)?([A-Za-z_]\w*)\([^)]*\):\s*$/

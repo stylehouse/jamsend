@@ -15,6 +15,20 @@
 import fs from 'node:fs'
 import ts from 'typescript'
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`ghost_svelte_to_g.mjs — port a .svelte ghost (eatfunc methods) to a .g, and PROVE the port.
+
+Usage:
+  node scripts/ghost_svelte_to_g.mjs src/lib/O/Story.svelte Ghost/O/StoryFu.g   # write the .g + print the report
+  node scripts/ghost_svelte_to_g.mjs --prove src/lib/O/Story.svelte src/lib/gen/O/StoryFu.go
+      # after compiling the .g (LocalGen): same members, same bodies
+
+Flags:
+  --prove               compare the compiled .go against the source instead of writing a .g
+  --allow-async=a,b     sync methods the .g compiler may make async (their callers ignore the return value)`)
+    process.exit(0)
+}
+
 // --allow-async=a,b: sync methods the .g compiler may make async (nested awaits it can't lose) because their callers ignore
 //  the return value.  What still changes: a sync throw becomes a rejection.  Named here so the choice is on record
 const allow_async = new Set((process.argv.find(a => a.startsWith('--allow-async=')) || '').replace('--allow-async=', '').split(',').filter(Boolean))

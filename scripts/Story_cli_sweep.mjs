@@ -18,6 +18,17 @@ const ROOT = process.cwd()
 const CFG  = 'scripts/Story_cli.vitest.config.mjs'
 const SPEC = 'scripts/Story_cli.spec.ts'
 
+if (process.argv.slice(2).includes('--help') || process.argv.slice(2).includes('-h')) {
+    console.log(`Story_cli_sweep — run the headless Story runner over many Books and aggregate a fleet verdict
+(green/amber/red per Book) into one table + /tmp/Story_cli/_fleet.json.
+
+Usage:
+  node scripts/Story_cli_sweep.mjs                      # every Book under wormhole/Story/
+  node scripts/Story_cli_sweep.mjs PortPlanet Mundane*  # an explicit list (globs ok)
+  ACCEPT=1 node scripts/Story_cli_sweep.mjs             # re-record sweep (rewrites fixtures)`)
+    process.exit(0)
+}
+
 const all_books = () => readdirSync(path.join(ROOT, 'wormhole/Story'), { withFileTypes: true })
     .filter(d => d.isDirectory() && existsSync(path.join(ROOT, 'wormhole/Story', d.name, 'toc.snap')))
     .map(d => d.name).sort()

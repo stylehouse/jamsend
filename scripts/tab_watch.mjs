@@ -12,6 +12,15 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 const args = process.argv.slice(2)
+if (args.includes('--help') || args.includes('-h')) {
+    console.log(`tab_watch.mjs — RELOAD A LIVE TAB AND WATCH A SUBTREE SETTLE, as a stream of diffs.
+
+Usage: node scripts/tab_watch.mjs <prepub> '<path>' [--every=5] [--for=300] [--depth=4] [--nodes=400] [--no-reload] [--out=file]
+  e.g. node scripts/tab_watch.mjs eed831f1977c4e81 'Swarm>Peering' --every=5 --for=240
+
+Arms the tab (socklog on --reload) then minisnap-diffs every --every seconds for --for seconds.`)
+    process.exit(0)
+}
 const pos = args.filter(a => !a.startsWith('--'))
 const flag = (k, d) => { const f = args.find(a => a.startsWith(k + '=')); return f ? f.slice(k.length + 1) : d }
 const [pub, path] = pos

@@ -10,6 +10,19 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { wafts_read, wafts_build, COVER_ROOTS, EVERYTHING } from '../src/lib/L/wafts_keep.js'
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname)
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`wafts_everything.mjs — THE FLOOR's host for the program map's keeper.
+Reads the hand-kept tocs (Waft:Everything + the area Wafts), validates every row, and regenerates
+only what is derived: Waft:Ghost/Rest/Unsorted, Everything's counted Whats, the tagged Ground tocs,
+grounds.gen.js.
+
+Usage:
+  node scripts/wafts_everything.mjs           # check, then write the derived tocs
+  node scripts/wafts_everything.mjs --check   # check only — writes nothing
+
+Run this with no editor tab up, or reload it after (the editor saves open Wafts back on a version bump).`)
+    process.exit(0)
+}
 const check = process.argv.includes('--check')
 
 const host = {

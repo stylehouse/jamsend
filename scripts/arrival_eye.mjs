@@ -8,6 +8,24 @@
 //  Outputs: <out>.<sec>s.png/.txt · <out>.console.log · <out>.ws.log.  Needs ~/chromelibs (see runner_eye.mjs).
 import { chromium } from 'playwright'
 import fs from 'node:fs'; import os from 'node:os'; import net from 'node:net'
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`arrival_eye.mjs — BE A NEWCOMER.  Open a page in headless Chrome, click/type on a schedule,
+photograph it, keep the body text, every console line, and every relay frame (binary headers decoded).
+
+Usage: node scripts/arrival_eye.mjs <url> <outprefix> [shot-seconds "5,20,45"] [actions]
+  actions: ';'-separated — "<selector>@<sec>" click · "type:<selector>=<text>@<sec>" · "enter:<selector>@<sec>"
+  e.g. node scripts/arrival_eye.mjs 'http://172.17.0.1:9091/BigSoundland?Iz=…' /tmp/x '45' '.bg-listen@8;type:input.ip-name=Kim@14'
+
+Env:
+  ARM_SOCKLOG=1   arm the tab so runner_ask --player=<prepub> (minisnap/poke) can look inside it
+  NOFSA=1         be a PHONE: mobile UA, no directory picker
+  PROFILE=<dir>   a RETURNING visitor: one persistent browser profile across runs
+  EYE_PORT=<n>    a fixed proxy origin, so a PROFILE's storage is found again
+  EYE_INIT=<js>   any page-start script
+
+Outputs: <out>.<sec>s.png/.txt · <out>.console.log · <out>.ws.log.  Needs ~/chromelibs (see runner_eye.mjs).`)
+    process.exit(0)
+}
 const libs = os.homedir() + '/chromelibs/root'
 if (fs.existsSync(libs)) { process.env.LD_LIBRARY_PATH = [libs + '/usr/lib/x86_64-linux-gnu', libs + '/lib/x86_64-linux-gnu', process.env.LD_LIBRARY_PATH].filter(Boolean).join(':'); const fc = os.homedir() + '/chromelibs/fonts.conf'; if (fs.existsSync(fc)) process.env.FONTCONFIG_FILE = fc }
 const [url, out, ticksArg = '5,20,45,90', clickArg = ''] = process.argv.slice(2)

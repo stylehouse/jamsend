@@ -21,6 +21,20 @@
 import { chromium } from 'playwright'
 
 const args = process.argv.slice(2)
+if (args.includes('--help') || args.includes('-h')) {
+    console.log(`pw_drive.mjs — drive a REAL browser against the dev server and stream its console back here.
+
+A) ATTACH to the human's already-running desktop Chrome/Brave over CDP:
+     node scripts/pw_drive.mjs --cdp=http://172.17.0.1:9222 20 --grep=KeepFace
+     add --reload to reload the attached :9091 tab; --goto=/BigSoundland to navigate it.
+
+B) LAUNCH our own chromium (needs browser system libs — usually host node, not this container):
+     node scripts/pw_drive.mjs /BigSoundland 12 [--grep=STR] [--head] [--url=ORIGIN]
+
+Flags: --cdp=<url> --goto=<path> --reload --grep=<str> --head --url=<origin>
+Args: <path> (default /BigSoundland) <secs> (default 15)`)
+    process.exit(0)
+}
 const cdp = (args.find(a => a.startsWith('--cdp=')) ?? '').slice(6)
 const goto = (args.find(a => a.startsWith('--goto=')) ?? '').slice(7)
 const doReload = args.includes('--reload')

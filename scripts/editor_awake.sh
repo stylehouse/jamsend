@@ -13,6 +13,17 @@
 #   flags on, you do NOT have to keep the window focused — a hidden tab keeps ticking.
 #
 #   URL_EDITOR / URL_RUNNER / PROFILE overridable via env.  Ctrl-C to release the inhibit.
+case "${1:-}" in
+  -h|--help)
+    echo "editor_awake.sh — keep the jamsend editor (+ a runner) tab ALIVE so /relay stays connected."
+    echo "RUN THIS ON THE HOST, not in the dev container — it launches host browser windows."
+    echo
+    echo "Usage: editor_awake.sh   (no args)"
+    echo "Env: URL_EDITOR / URL_RUNNER / PROFILE overridable. Ctrl-C to release the inhibit."
+    exit 0
+    ;;
+esac
+
 set -euo pipefail
 
 URL_EDITOR="${URL_EDITOR:-http://localhost:9091/}"

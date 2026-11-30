@@ -13,6 +13,17 @@
 //   memory-only, no PAGEERROR.  Exit 1 on a bad verdict, so a list of plans scripts.
 import { chromium } from 'playwright'
 import fs from 'node:fs'; import os from 'node:os'; import net from 'node:net'
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  console.log(`twin_eye.mjs — tabs of ONE browser profile driven through a PLAN of opens / reloads / closes / crashes,
+printing each tab's identity/hello/door/cohort/storage lines and a verdict at the end.
+
+Usage: node scripts/twin_eye.mjs [--path=/BigSoundland] [--plan="open:A wait:30 open:B wait:45"] [--slow-idb=6000]
+  plan steps (space-separated): open:X  reload:X  close:X  crash:X  wait:N  slow:X
+  legacy positional form still works: node scripts/twin_eye.mjs /BigSoundland 35 45
+
+Mints a fresh identity in its own profile; touches nobody's tab. Exit 1 on a bad verdict.`)
+  process.exit(0)
+}
 const libs = os.homedir() + '/chromelibs/root'
 process.env.LD_LIBRARY_PATH = [libs + '/usr/lib/x86_64-linux-gnu', libs + '/lib/x86_64-linux-gnu'].join(':')
 const fc = os.homedir() + '/chromelibs/fonts.conf'; if (fs.existsSync(fc)) process.env.FONTCONFIG_FILE = fc

@@ -20,6 +20,18 @@ import { WebSocket } from 'ws'
 import { relayHello } from './relay_hello.mjs'
 
 const argv   = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`reactap.mjs — "which particles keep bumping?"  Censuses the C-tree for reactivity churn.
+
+Usage:
+  node scripts/reactap.mjs                 # 5s window on the editor
+  node scripts/reactap.mjs 10000           # 10s window
+  node scripts/reactap.mjs --runner        # census the runner tab instead
+  node scripts/reactap.mjs --json          # the raw result JSON (diffable)
+
+Env: RUNNER_URL overrides the relay origin.`)
+    process.exit(0)
+}
 const flags  = new Set(argv.filter(a => a.startsWith('--')))
 const ms     = Number(argv.find(a => /^\d+$/.test(a)) ?? 5000)
 const TARGET = flags.has('--runner') ? 'runner' : 'editor'

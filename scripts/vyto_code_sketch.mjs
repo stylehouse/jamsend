@@ -8,6 +8,14 @@
 //       region titles, method names.  Regenerate whenever the code moves — it is a snapshot, not a mirror.
 import fs from 'node:fs'
 import path from 'node:path'
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`vyto_code_sketch.mjs — the CODE as a sketch for the glass: static/vyto/code_sketch.json,
+read by Book VytoCodeCave.
+
+Usage: node scripts/vyto_code_sketch.mjs   (no flags)
+Walks Ghost/**/*.g and writes static/vyto/code_sketch.json. Regenerate whenever the code moves.`)
+    process.exit(0)
+}
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const files = []
 const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!/^(test|wormhole-Ghost)$/.test(e.name)) walk(p) } else if (p.endsWith('.g')) files.push(p) } }

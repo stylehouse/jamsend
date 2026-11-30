@@ -23,6 +23,16 @@
 import { spawnSync } from 'node:child_process'
 
 const argv    = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`atlas_bench — stand Atlas on a live runner and report what the stand actually cost.
+
+Usage: node scripts/atlas_bench.mjs [--nocache] [--runner=<id>]
+  --nocache       stand it COLD: no Dexie adopt, every doc really parsed (the expensive case)
+  --runner=<id>   court one runner by prepub|prefix
+
+Refuses rather than guessing when no runner is up.`)
+    process.exit(0)
+}
 const runner  = (argv.find(a => a.startsWith('--runner=')) ?? '').split('=')[1]
 const nocache = argv.includes('--nocache')
 const pin     = runner ? [`--runner=${runner}`] : []

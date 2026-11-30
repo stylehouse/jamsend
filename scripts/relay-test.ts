@@ -708,6 +708,16 @@ async function main() {
 	process.exit(failures ? 1 : 0)
 }
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+	console.log(`relay-test.ts — Node proof for the /relay websocket relay (src/lib/server/relay.ts), no
+browser.  Stands up an editor relay and a runner relay, wires three "browser" ws-clients, and asserts
+same-origin delivery, cross-relay routing, set-once role, to:<pub> individuation vs to:runner
+broadcast, and silent-drop of an unknown addressee.
+
+Usage: npx vite-node scripts/relay-test.ts
+No flags. Exits 0 on PASS, 1 on FAIL. Part of \`npm run checks\`.`)
+	process.exit(0)
+}
 main().catch((e) => {
 	console.error('relay-test threw:', e)
 	process.exit(1)

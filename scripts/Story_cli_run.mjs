@@ -13,6 +13,21 @@ import path from 'node:path'
 
 const ROOT = process.cwd()
 const argv = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`Story_cli_run — run one headless Story Book, with -I to include a test shim.
+
+Usage:
+  node scripts/Story_cli_run.mjs -I MyShim           # include scripts/MyShim.svelte, Book defaults to MyShim
+  node scripts/Story_cli_run.mjs -I MyShim -b Probe  # include shim, run Book:Probe
+  node scripts/Story_cli_run.mjs MundaneStation      # no shim, just run a Book
+  node scripts/Story_cli_run.mjs -I MyShim --accept  # record fixtures (mode:new)
+
+Flags:
+  -I, --include <Shim>   include scripts/<Shim>.svelte; Book defaults to it
+  -b, --book <Book>      the Book to run
+      --accept           record fixtures (mode:new)`)
+    process.exit(0)
+}
 let include, book, accept = false
 for (let i = 0; i < argv.length; i++) {
     const a = argv[i]

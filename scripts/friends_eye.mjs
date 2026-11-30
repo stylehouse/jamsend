@@ -10,6 +10,17 @@
 //  Needs ~/chromelibs (see runner_eye.mjs).  Mints two fresh identities and touches nobody's tab.  Run it alone (one Chromium).
 import { chromium } from 'playwright'
 import fs from 'node:fs'; import os from 'node:os'; import net from 'node:net'
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`friends_eye.mjs — TWO STRANGERS BECOME FRIENDS, headless.  One Chromium, two separate profiles
+(A and B) on one localhost origin: A opens the music page, mints an invite; B opens it and joins.
+
+Usage: node scripts/friends_eye.mjs <origin e.g. http://172.17.0.1:9091> <outprefix> [secs after the join, default 60]
+  ONE_SOCKET=1   arm both tabs (?one_socket — Tribunal.g Carrier_join)
+
+Outputs <out>.{A,B}.console.log/.ws.log/.txt/.png.  Needs ~/chromelibs (see runner_eye.mjs).
+Mints two fresh identities; touches nobody's tab. Run it alone (one Chromium).`)
+    process.exit(0)
+}
 const libs = os.homedir() + '/chromelibs/root'
 if (fs.existsSync(libs)) { process.env.LD_LIBRARY_PATH = [libs + '/usr/lib/x86_64-linux-gnu', libs + '/lib/x86_64-linux-gnu', process.env.LD_LIBRARY_PATH].filter(Boolean).join(':'); const fc = os.homedir() + '/chromelibs/fonts.conf'; if (fs.existsSync(fc)) process.env.FONTCONFIG_FILE = fc }
 const [origin, out, afterArg = '60'] = process.argv.slice(2)

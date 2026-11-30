@@ -57,6 +57,16 @@ function inside(poly, x, y) {
     return hit
 }
 
+if (process.argv.slice(2).includes('--help') || process.argv.slice(2).includes('-h')) {
+    console.log(`vyto_see.mjs — LOOK at a runner_shot --svg capture, from a container with no browser.
+Rasterises a Vyto --svg capture to a character grid so the shapes can actually be looked at.
+
+Usage: node scripts/vyto_see.mjs <capture.svg> [columns]
+  ~99% coverage with straight shared edges ⟹ the cells TILE (correct)
+  well under that, corners rounded off     ⟹ the wall shape is eating area
+  one glyph over everything                ⟹ a ONE-ROW world, not a bug`)
+    process.exit(0)
+}
 const file = process.argv[2]
 const COLS = Number(process.argv[3] || 96)
 const s = readFileSync(file, 'utf8')

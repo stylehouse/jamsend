@@ -70,4 +70,13 @@ async function main() {
 	process.exit(failures ? 1 : 0)
 }
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+	console.log(`cluster-trust-test.ts — Node proof for the cluster-trust signing contract
+(src/lib/cluster_trust.ts): the sign→verify roundtrip and every fail-closed path a forged
+gen_write would take. No relay, no disk.
+
+Usage: npx vite-node -c scripts/compile.vite.config.ts scripts/cluster-trust-test.ts
+No flags. Exits 0 on PASS, 1 on FAIL.`)
+	process.exit(0)
+}
 main().catch((e) => { console.error('cluster-trust-test threw:', e); process.exit(1) })

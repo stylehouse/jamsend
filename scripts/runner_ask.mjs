@@ -176,6 +176,26 @@ const pos   = argv.filter(a => !a.startsWith('-') && !a.startsWith('@'))
 const op    = pos[0]
 const arg   = pos[1]
 const watch = flags.has('--watch')
+if (argv.includes('--help') || argv.includes('-h')) {
+	console.log(`runner_ask.mjs — "ask the LIVE browser runner to RUN a Story Book, or EXAMINE its state."
+
+Usage:
+  node scripts/runner_ask.mjs ping                        # liveness {role,channel,running}
+  node scripts/runner_ask.mjs run <Book> [--watch]         # kick a run, optionally poll to done|failed
+  node scripts/runner_ask.mjs state [--watch]              # verdict + phase/n/total
+  node scripts/runner_ask.mjs steps                        # per-Step ok|caveat|dige
+  node scripts/runner_ask.mjs snap <n> [@uid]              # one Step's got_snap
+  node scripts/runner_ask.mjs rungos                       # held runs, each addressable @uid
+  node scripts/runner_ask.mjs runners [--live]             # the cluster registry / live census
+  node scripts/runner_ask.mjs <op> ...                     # see OPS below, or a verb (runner_ask verbs)
+
+OPS: ${OPS.join(', ')}
+
+Common flags: [@uid] [--runner=<id>|--player=<id>] [--live] [--watch] [--unknown-ok]
+Env: RUNNER_URL (default http://172.17.0.1:9091), RUNNER_CLIENT.
+Full per-op usage is in this file's header comment.`)
+	process.exit(0)
+}
 // A VERB (spec/Verbs_todo.md): an op this CLI does not know is sent to the tab as-is — the tab's own registry is the
 //  authority (`runner_ask verbs` lists it), so this file never keeps a copy.  The first positional rides as `name`, and
 //   every --key=value (or bare --switch) rides as ask[key]; the tab answers, or names the owner that is not loaded.

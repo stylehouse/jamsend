@@ -13,6 +13,15 @@
 //    reprioritised the levers (the 50ms drain gate dominates; trickle is minor; a ~428ms/step
 //     quiescence guard was a surprise).  A step-1 result: 49% drain-gate, 22% quiescence, 11% trickle.
 // analyse a runner_ask trace dump on stdin: where does a step's wall-clock go?
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  console.log(`trace_gaps.mjs — where does a Story step's settle wall-clock actually go?
+
+Usage: node scripts/runner_ask.mjs trace 1 | node scripts/trace_gaps.mjs
+
+Buckets the inter-event gaps of a trace dump piped on stdin: tight(<20ms) mid(20-100) trickle(100-200)
+work(>200), plus the biggest gaps with the event kinds that bracket them.`)
+  process.exit(0)
+}
 let s = ''
 process.stdin.on('data', d => s += d)
 process.stdin.on('end', () => {

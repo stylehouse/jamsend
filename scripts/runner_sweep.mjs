@@ -37,6 +37,26 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const argv = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`runner_sweep.mjs — run many Story Books on a live runner and say ONE LINE per Book.
+
+Usage:
+  node scripts/runner_sweep.mjs [--runner=<id>] [--reload] [--swap=Ghost/A/X.g,Ghost/A/Y.g] [--no-rerun]
+                                [--lines=40] [--quiet] <Book | Glob*> ...
+    AthePond* AtheStory* LeafFarm        globs match wormhole/Story/<dir>
+    --reload          runner_ask reload first, then wait for 3 green pings
+    --reload-every=N  reload again every N Books (same wait)
+    --swap=...        runner_ask ghost_load <g> --swap for each — done after --reload
+    --no-rerun        a red is reported as is (default: rerun once; green the second time prints ~)
+    --lines=N         cap on each red's digest (default 40)
+    --quiet           print only reds, hollows and the tally
+    --out=<file>      every line also goes to <file>
+    --list            print the Books a pattern picks and run NOTHING
+    --exercise        MEASURE: build + stand the electrode flavour and keep a green run's reach
+
+Verdicts: ✓ green · ~ flake · ✗ red · ∅ HOLLOW · ? no fixtures.  Exit 0 when nothing stayed red or hollow.`)
+    process.exit(0)
+}
 const flag = (k) => argv.find(a => a === `--${k}` || a.startsWith(`--${k}=`))
 const val = (k) => flag(k)?.split('=').slice(1).join('=')
 const runner = val('runner')

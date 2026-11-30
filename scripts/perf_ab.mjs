@@ -32,6 +32,20 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const ASK  = join(HERE, 'runner_ask.mjs')
 
 const argv    = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`perf_ab.mjs — WARM, then measure a Book's settle wall-clock N times on the live runner.
+
+Usage:
+  node scripts/perf_ab.mjs HohoTiles                       # warm 1, time 5, report median/spread
+  node scripts/perf_ab.mjs HohoTiles MusuRadio --n=7       # several Books, 7 timed runs each
+  node scripts/perf_ab.mjs HohoTiles --warm=2 --n=6        # 2 warmups discarded, 6 measured
+  node scripts/perf_ab.mjs HohoTiles --label=gate-on       # tag the run (for A/B notes)
+  node scripts/perf_ab.mjs HohoTiles --json                # machine-readable summary to stdout
+
+Flags: --n=N --warm=N --gap=ms --label=<tag> --runner=<id> --json
+RUNNER_URL / --runner pass through to runner_ask.mjs.`)
+    process.exit(0)
+}
 const books   = argv.filter(a => !a.startsWith('--'))
 const opt     = Object.fromEntries(argv.filter(a => a.startsWith('--')).map(a => {
 	const [k, v] = a.replace(/^--/, '').split('=')

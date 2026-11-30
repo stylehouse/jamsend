@@ -24,6 +24,18 @@
 import dns from 'node:dns'
 import { promises as dnsPromises } from 'node:dns'
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(`relay_bridge.mjs — REACH THE REAL RELAY THROUGH THE DOCKER BRIDGE.  Monkeypatches dns.lookup
+for djamsend.duckdns.org to the docker0 bridge address, then runs runner_ask.mjs with the same args.
+
+Usage: node scripts/relay_bridge.mjs <runner_ask args...>
+  e.g. node scripts/relay_bridge.mjs runners --live
+       node scripts/relay_bridge.mjs ping --player=eed831f1977c4e81 --live
+
+Env: RELAY_BRIDGE_IP (default 172.17.0.1), RUNNER_URL (default https://djamsend.duckdns.org:9999)`)
+    process.exit(0)
+}
+
 const BRIDGE_HOST = 'djamsend.duckdns.org'
 const BRIDGE_IP = process.env.RELAY_BRIDGE_IP || '172.17.0.1'
 

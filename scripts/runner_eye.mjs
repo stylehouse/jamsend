@@ -14,6 +14,16 @@ if (fs.existsSync(libs)) {
     if (fs.existsSync(fc)) process.env.FONTCONFIG_FILE = fc
 }
 const argv = process.argv.slice(2)
+if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`runner_eye.mjs — open a page in headless chromium and photograph it over time.
+
+Usage: node scripts/runner_eye.mjs <url> <outprefix> [secs,secs,...] [w] [h]
+  --eval='<js>'          evaluated in-page at each tick, with (H) in scope as window.__H
+  --click='<sel>@<sec>'  press a thing at that second (repeatable)
+
+Needs ~/chromelibs (chromium-headless-shell + its libs unpacked without root).`)
+    process.exit(0)
+}
 // --eval='js expression string' — evaluated in-page at each tick (after window.__H exists on a dev
 //  room like BigShapeland) and printed; the cheap way to answer a live-state question without another
 //  console.log + compile + reload round trip. The expression runs with (H) in scope as window.__H.
