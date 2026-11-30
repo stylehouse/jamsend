@@ -127,7 +127,8 @@
      (2,000,000) and the Butler (55,000), so it is the ONE visible host in every phase; and whenever the splash
      is DOWN the Butler is already down too (boot_ready requires !butler_up), so there is never a double. -->
 {#if disk_gated || (ac_wanted && !ac_via_brink && !link_active && !invite_waiting)}
-    <div class="bg-bar">
+    <!-- data-splash-bunch: the splash's progress sits just above this, one bunch at the bottom (Splash.svelte) -->
+    <div class="bg-bar" data-splash-bunch>
         <div class="bg-row">
             <button class="bg-open" onclick={tap} disabled={opening_share}>
                 {opening_share ? 'opening…' : (folderless || (proactive && gate.fsa_missing && !disk_gated)) ? 'OK' : 'OPEN SHARE'}

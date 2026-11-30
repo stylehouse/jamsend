@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Playhead(): string { return 'e56dc0e828aa88dc~g1' },
+    Ghostmeta_Ghost_M_Playhead(): string { return '740496130fba3cb4~g1' },
 
 // Playhead.g — WHAT IS PLAYING: the pump (the detached, era-guarded listen loop that lays chunks on the AudioContext
 //  timeline and turns the dial at the end), the one-AudioDecoder-per-encode decoder, and the file road.  Which road a track takes
@@ -146,6 +146,11 @@ async Radio_pump_tick(radio, era) {
     //    feed — the head is wanted at the NEXT open, not this one.
     if (radio.c.tuned && this.Ra_head_ensure) this.Radio_head_ahead(radio)
     let now = AC.currentTime
+    // THE NEXT TRACK'S OPENING, ASKED FOR NEAR THE END OF THIS ONE (owner 2026-12-01: "only supposed to happen when you're drawing
+    //  towards the end of one track … it asks for another track from the start, since it then is just playing whole tracks").
+    //   What is left of this track = the chunks not yet fed + what is queued on the clock.
+    let left = (total - radio.c.seq) * (+(rec.sc.seg_secs || 2)) + Math.max(0, (radio.c.end || now) - now)
+    if (radio.c.tuned && left < 45) this.Radio_head_want(radio)
     let fed = 0
     while (((radio.c.end || now) - now) < 8 && fed < 4 && radio.c.seq < total && m.bytes[radio.c.seq] != null) {
         let s = radio.c.seq
@@ -448,6 +453,10 @@ Radio_peek_next(radio) {
         // peek=1: the same draw the dial would make, minus the aim lock — aiming is "who we are
         //  listening WITH" and belongs to the moment the pick is actually consumed (Radio_dial).
         rec = this.Radio_dial_pool(w, radio, 0, 1)
+        // …AND WHEN EVERYTHING IS HEARD, THE REPLAY the dial will make (2026-12-01, eed aimed at Vingas: a small catalog played
+        //  through, so the peek said none — no prime, no head asked — while the dial went on replaying).  On a music page the replay
+        //   pick is the longest-unheard record (Radio_dial_pool, all + humdinger), the same one Radio_dial's replay rung draws.
+        if (!rec) rec = this.Radio_dial_pool(w, radio, 1, 1)
     }
     if (!rec) return null
     this.Radio_stream_order(radio, rec, own)
@@ -1266,6 +1275,54 @@ Radio_head_note(radio, o) {
     if (radio.c.head_note === k) return
     radio.c.head_note = k
     this.Radio_trace(radio, { ev: 'head-ahead', lu: o.lu, cards: o.cards, looked: o.looked, local: o.local, cut: o.cut, go: o.go })
+
+},
+// Radio_head_want — ask a friend for the HEAD RUN (0:00 → the offer's cut) of the ONE track the dial will pick next, so a finish
+//  opens it at its beginning (Radio_hbase).  Asked only from the pump's last 45s, for one record: the holder encodes on demand
+//   (Repli_serve_head) and nothing else is ever made — the per-boot head-cutting of every mirrored record stays off (Ra_heads_on).
+//  A few pages in flight at once so a long head (70% of a song) lands inside the window; each page re-asked at most every 4s.
+//   Nothing to cancel: a skip in the meantime just leaves a head made for a track that may still come up.
+Radio_head_want(radio) {
+    let w = radio.c.w
+    // WHY NOT, said once per change (the head-ahead census idiom): the pump runs every ~400ms, so a reason repeated is noise
+    let why = (r, rec) => {
+        let k = r + ':' + (rec ? String(rec.sc.id).slice(0, 8) : '') + '@' + String(radio.c.rec ? radio.c.rec.sc.id : '')   // once per playing track
+        if (radio.c.head_want_why === k) return
+        radio.c.head_want_why = k
+        this.Radio_trace(radio, { ev: 'head-want-not', why: r, id: rec ? String(rec.sc.id).slice(0, 8) : null })
+    }
+    // END-USER PAGES ONLY (the Radio_prime gate): a cut point exists only on a humdinger, and the peek below draws from Ra_rand —
+    //  a Book must keep its own draws
+    if (!this.top_House().c.humdinger) return
+    if (!w || !this.Repli_want_next || !this.Ra_head_have || !this.Ra_head_whole) return why('no machinery', null)
+    // THE STATION SENDS (the restock beat's world, Jamsend.g Swarm_share_go): the radio world holds the records but not the
+    //  Piers; `repli_mirror_pier` (my prepub, the want's from) and Peeroleum_send both live on A:Clustation/w:Swarm.  Probed, never minted.
+    let A = this.top_House().o({ A: 'Clustation' })[0]
+    let sw = A ? A.o({ w: 'Swarm' })[0] : null
+    if (!sw || !sw.c.repli_mirror_pier) return why('no station pier', null)
+    let rec = this.Radio_peek_next(radio)
+    let off = rec ? +(rec.sc.pv_off || 0) : 0
+    if (!rec) return why('no next pick', null)
+    if (!rec.c.from || !rec.c.rx) return why('next is not a friend\'s', rec)
+    if (!(off > 0)) return why('next has no cut point', rec)
+    if (this.Ra_head_whole(rec)) return why('head already whole', rec)
+    let PAGE = +(sw.c.repli_page || 2)
+    let have = this.Ra_head_have(rec)
+    sw.c.ra_want_ts = sw.c.ra_want_ts || {}
+    let nowms = Date.now()
+    if (!rec.c.head_wanted) {
+        rec.c.head_wanted = nowms
+        this.Radio_trace(radio, { ev: 'head-want', id: String(rec.sc.id).slice(0, 8), of: off })
+    }
+    let asked = 0
+    for (let hoff = 0; hoff < off && asked < 6; hoff = hoff + PAGE) {
+        if (have[hoff] != null) continue
+        asked = asked + 1
+        let key = rec.sc.id + ':h' + hoff
+        if (nowms - (sw.c.ra_want_ts[key] || 0) < 4000) continue
+        sw.c.ra_want_ts[key] = nowms
+        Promise.resolve(this.Repli_want_next(sw, rec.c.rx, sw.c.repli_mirror_pier, rec.c.from, rec.sc.id, 'opus_head', hoff)).catch((er) => 0)
+    }
 
 },
 Radio_hbase(radio, rec) {

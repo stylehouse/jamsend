@@ -42,6 +42,36 @@
     let fading   = $state(false)
     let held     = $state(false)   // minimum on-screen beat elapsed
     let want_fade = false          // a fade was asked for while `hold` blocked it (honoured on release)
+    // ONE BUNCH AT THE BOTTOM (owner 2026-12-01: "when the OPEN SHARE button (any of them) is visible on the splash, the progress
+    //  bar + status line … move to the top of the screen … I want it all bunched together at the bottom").  Anything standing over
+    //   the splash that wants the bottom marks itself `data-splash-bunch` (BootGate's bar); the progress then sits just ABOVE the
+    //    topmost one, tracking its height as its words change.  None ⇒ the usual 12% from the bottom.  Watched only while shown.
+    let bunch_bottom = $state<number | null>(null)   // px from the window's bottom edge
+    $effect(() => {
+        if (!show || typeof document === 'undefined') return
+        let ro: ResizeObserver | null = null
+        let seen: Element | null = null
+        let queued = 0
+        const look = () => {
+            queued = 0
+            let top = Infinity, first: Element | null = null
+            for (const el of Array.from(document.querySelectorAll('[data-splash-bunch]'))) {
+                const t = el.getBoundingClientRect().top
+                if (t < top) { top = t; first = el }
+            }
+            if (first !== seen) {
+                ro?.disconnect(); ro = null; seen = first
+                if (first && typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(soon); ro.observe(first) }
+            }
+            bunch_bottom = first ? Math.round(innerHeight - top + 14) : null
+        }
+        const soon = () => { if (!queued) queued = requestAnimationFrame(look) }
+        const mo = new MutationObserver(soon)
+        mo.observe(document.body, { childList: true, subtree: true })
+        addEventListener('resize', soon)
+        look()
+        return () => { mo.disconnect(); ro?.disconnect(); removeEventListener('resize', soon); if (queued) cancelAnimationFrame(queued) }
+    })
     // FAIL-GRACE (owner 2026-08-29): a boot can throw a FAILED then immediately succeed into Radio, so a
     //  gave-up must NOT reveal the Supervisor glass at once — arm a 3s timer on the FIRST `urge` and let the
     //   Radio win inside it.  Plain lets (a handle + a one-shot latch), not $state — they gate a timeout, not a render.
@@ -109,9 +139,9 @@
              label (SSR/first-paint ships the bare tree; the phase peeks in on hydration) and never after a boot
              gave-up (the Butler's failure is about to be revealed). -->
         {#if phase && !urge}
-            <!-- HELD FOR A TAP, THE PROGRESS GOES UP (2026-11-25, a phone walk: BootGate's bar sits low-centre too, and its
-                 welcome covered the progress line).  `hold` is exactly when that bar is asking. -->
-            <div class="splash-progress" class:splash-up={hold}>
+            <!-- HELD FOR A TAP, THE PROGRESS SITS JUST ABOVE THE ASK (was: jumped to the top — 2026-11-25's cure for BootGate's
+                 welcome covering it; the owner 2026-12-01 wants one bunch at the bottom, so it now rides bunch_bottom). -->
+            <div class="splash-progress" style:bottom={bunch_bottom != null ? bunch_bottom + 'px' : null}>
                 <div class="splash-label">
                     <span class="splash-spin"></span>
                     <span>{phase}</span>
@@ -161,7 +191,6 @@
         text-shadow: 0 1px 3px rgba(0,0,0,.6);
         user-select: none;
     }
-    .splash-progress.splash-up { bottom: auto; top: 12%; }
     .splash-label { display: flex; align-items: center; gap: 9px; }
     .splash-spin {
         width: 13px; height: 13px;

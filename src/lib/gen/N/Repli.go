@@ -12,7 +12,7 @@ import { APP_DATA_DIR } from "$lib/app_data_dir"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_N_Repli(): string { return '006865f620fd5a7c~g1' },
+    Ghostmeta_Ghost_N_Repli(): string { return '42c0aa6f48304d17~g1' },
 
 // Repli.g — the PAGINATED STREAMING C** REPLICATION protocol.  Extracted from Ghost/Story/MusuTesting.g's
 //  //#region repli (the Radiobuddies regroup — spec: src/lib/O/spec/Radiobuddies_handover.md): shared,
@@ -253,8 +253,6 @@ Repli_head_at(rec, s) {
 async Repli_serve_head(w, pier, h, rec) {
     let off = +(rec.sc.pv_off || 0)
     if (!(off > 0)) { this.Repli_serve_miss(w, h, 'no cut point — the offer already starts at the song'); return }
-    // heads are not made here (Ra_heads_on, off by default): say so, so an older tab still asking doesn't park on us
-    if (typeof this.Ra_heads_on === 'function' && !this.Ra_heads_on() && !this.Ra_head_whole(rec)) { this.Repli_serve_miss(w, h, 'heads are not made — the offer is the opening'); return }
     if (typeof this.Ra_head_ensure === 'function' && !this.Ra_head_whole(rec)) {
         // A PIER IS WAITING ON THIS HEAD RIGHT NOW — stamp the demand so Ra_pcm_admit can rank it
         //  above background work (the lead pass building buffer for tracks already playing).  Measured
@@ -269,7 +267,8 @@ async Repli_serve_head(w, pier, h, rec) {
         //     radio drive, share beat, and the pcm sweep (the only memory bound) all frozen behind it,
         //      held climbing to 4GB.  The miss path below already returns-and-lets-the-ladder-retry; the
         //       encode losing its awaiter changes nothing the sink can observe except that the tab lives.
-        this.Ra_head_ensure(w, rec).catch((er) => 0)
+        //  `1` = asked: made on demand even with background heads off (Ra_heads_on) — the listener asks only for its next track.
+        this.Ra_head_ensure(w, rec, 1).catch((er) => 0)
     }
     let from = +(h.from_idx || 0)
     if (from >= off) return

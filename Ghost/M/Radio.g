@@ -133,7 +133,7 @@ Radio_trace(radio, entry):
     //    ECHO there on END-USER pages only (humdinger: a Book's console stays byte-identical, and the
     //     per-chunk electrodes stay out of the set so this can never become the 2026-08-06 burn).
     if (M.c.humdinger) {
-        let SPEAK = { 'dial': 1, 'open': 1, 'primed': 1, 'primed-open': 1, 'primed-fin': 1,
+        let SPEAK = { 'dial': 1, 'open': 1, 'head-want': 1, 'head-want-not': 1, 'primed': 1, 'primed-open': 1, 'primed-fin': 1,
             'primed-fin-use': 1, 'prime-drop': 1, 'starve': 1, 'unstarve': 1, 'tape-out': 1,
             // …and the friend handshake, both ends (2026-11-10: a friend's music took ~60s to reach a reloaded /Radio and neither
             //  console said where the time went): the ask, the offer, the first want, the first page, the cut-in.  NOT the catalog

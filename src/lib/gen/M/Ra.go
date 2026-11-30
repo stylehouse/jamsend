@@ -12,7 +12,7 @@ import { APP_DATA_DIR } from "$lib/app_data_dir"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Ra(): string { return '4db530878a311ed6~g1' },
+    Ghostmeta_Ghost_M_Ra(): string { return '1ccefb8c7e659c66~g1' },
 
 // Ra.g — the Radiobuddies PIPELINE spine: rastock → racast → raterm (Radio_todo.md §3, named by
 //  the owner 2026-07-07).  The whole product in three verbs; THIS ghost is their family home.
@@ -3126,8 +3126,10 @@ Ra_heads_on() {
 //  Detached-kick shaped like Ra_transcode_ensure's: no PCM yet ⇒ ask for it and answer 0 now.  It
 //   shares the SAME backoff ladder for the same reason that one gives — a source that can never
 //    encode must cost one attempt a minute, not one per beat.
-async Ra_head_ensure(w, rec) {
-    if (!this.Ra_heads_on()) return 0
+// `asked` = a listener is waiting on THIS head (Repli_serve_head): made even with heads off — the one head a finish will open
+//  (Radio_head_want asks it in the last 45s of the track before), never the background cutting Ra_heads_on keeps off.
+async Ra_head_ensure(w, rec, asked) {
+    if (!asked && !this.Ra_heads_on()) return 0
     let off = +(rec.sc.pv_off || 0)
     if (!(off > 0)) return 0
     if (this.Ra_head_whole(rec)) return 1
