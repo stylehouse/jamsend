@@ -9,9 +9,9 @@ story:JayaTape
       lematch,self,round
         means,drop
   step,dige:70a6b4efe69a7f57
-  step=2,desc:a bed with a hand tape naming the sun tape — a sun reached only by its tape — two snails hosted from a kind,dige:0dda47780a6095f6
+  step=2,desc:a bed with one outside tape — a sun reached only by the outside — two snails hosted from a kind,dige:819df980d1d291a5
     Assertion:a-door-fed-by,sentence:a door fed by a tape is the outside's — it is not offered to a hand
-  step=3,desc:the outside says two beats on the sun tape — then a hand pokes Snail_1,dige:ad5667553579974a
-    Assertion:every-knock-a-hand,sentence:every knock a hand makes is written on the nearest hand tape — who and which door and how far the outside had got
-  step=4,desc:a hand tries the sun — it has no door a hand may knock,dige:eefd7dfeef642348
+  step=3,desc:the outside says two beats to the sun — then a hand pokes Snail_1 — each run a take on the bed's tape,dige:f4785d5ecf140836
+    Assertion:the-outside-and-a,sentence:the outside and a hand share one tape — every arrival in the order it came with where it went and the run that took it
+  step=4,desc:a hand tries the sun — it has no door a hand may knock,dige:8ef6c96d20802500
     Assertion:a-hand-cannot-knock,sentence:a hand cannot knock on the outside's door

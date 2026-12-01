@@ -1,10 +1,10 @@
 Credulate,of_Book:MeadowStaple
-  TheACode:Ground/Core,dige:db47bedf1d9780de
+  TheACode:Ground/Core,dige:5a9269db532aca7d
   TheACode:Ground/Story,dige:bc4aa051895d3d3b
   TheACode:Ground/Glass,dige:e323f92d62cd7e52
-  TheACode:Ground/Land,dige:02d188bba0cc013c
-  TheACode:Ground/LandTesting,dige:4af1ae444f0f7235
-  GhostInclude:Ghost_A_Theory,dige:bcc545dfd0116b13~g1
+  TheACode:Ground/Land,dige:47a252dca8576408
+  TheACode:Ground/LandTesting,dige:f1e63dd6fb8fe41a
+  GhostInclude:Ghost_A_Theory,dige:a86859aea345f06e~g1
   GhostInclude:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
   GhostInclude:Ghost_A_Ground,dige:a62c724528ac05e1~g1
   GhostInclude:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
@@ -17,19 +17,19 @@ Credulate,of_Book:MeadowStaple
   GhostInclude:Ghost_Play_Garden,dige:be85f160f65ee014~g1
   GhostInclude:Ghost_Play_Pond,dige:b0871e5bce8eba15~g1
   GhostInclude:Ghost_L_Gardener,dige:a3a74ea4ac6340c7~g1
-  GhostInclude:Ghost_L_LandPage,dige:0db16fc949b4d69e~g1
-  GhostInclude:Ghost_L_WorkshopTesting,dige:9caf0753fbd81cb4~g1
+  GhostInclude:Ghost_L_LandPage,dige:639735e2467abf47~g1
+  GhostInclude:Ghost_L_WorkshopTesting,dige:ae17244c97e14f4a~g1
   GhostInclude:Ghost_L_GardenerTesting,dige:24a570ee482aef6f~g1
   GhostInclude:Ghost_L_AtlasTesting,dige:2f30ba8a5aa3e285~g1
   GhostInclude:Ghost_L_ElectrodeTesting,dige:bc3653d38188ea3d~g1
   GhostInclude:Ghost_L_LagoonTesting,dige:a558b162fb0e04ac~g1
-  last_ok,at=1795910056.85,ok_pct
-    TheACode:Ground/Core,dige:db47bedf1d9780de
+  last_ok,at=1796035743.449,ok_pct
+    TheACode:Ground/Core,dige:5a9269db532aca7d
     TheACode:Ground/Story,dige:bc4aa051895d3d3b
     TheACode:Ground/Glass,dige:e323f92d62cd7e52
-    TheACode:Ground/Land,dige:02d188bba0cc013c
-    TheACode:Ground/LandTesting,dige:4af1ae444f0f7235
-    uses:Ghost_A_Theory,dige:bcc545dfd0116b13~g1
+    TheACode:Ground/Land,dige:47a252dca8576408
+    TheACode:Ground/LandTesting,dige:f1e63dd6fb8fe41a
+    uses:Ghost_A_Theory,dige:a86859aea345f06e~g1
     uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
     uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
     uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
@@ -42,8 +42,8 @@ Credulate,of_Book:MeadowStaple
     uses:Ghost_Play_Garden,dige:be85f160f65ee014~g1
     uses:Ghost_Play_Pond,dige:b0871e5bce8eba15~g1
     uses:Ghost_L_Gardener,dige:a3a74ea4ac6340c7~g1
-    uses:Ghost_L_LandPage,dige:0db16fc949b4d69e~g1
-    uses:Ghost_L_WorkshopTesting,dige:9caf0753fbd81cb4~g1
+    uses:Ghost_L_LandPage,dige:639735e2467abf47~g1
+    uses:Ghost_L_WorkshopTesting,dige:ae17244c97e14f4a~g1
     uses:Ghost_L_GardenerTesting,dige:24a570ee482aef6f~g1
     uses:Ghost_L_AtlasTesting,dige:2f30ba8a5aa3e285~g1
     uses:Ghost_L_ElectrodeTesting,dige:bc3653d38188ea3d~g1

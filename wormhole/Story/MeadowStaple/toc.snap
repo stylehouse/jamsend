@@ -9,15 +9,15 @@ story:MeadowStaple
       lematch,self,round
         means,drop
   step,dige:f1ff9beb6512cbd2
-  step=2,desc:load the Meadow and stand it on this run — no heart — the Book steps it — its kinds hosted into creatures,dige:9944889b574f23f4
+  step=2,desc:load the Meadow and stand it on this run — no heart — the Book steps it — its kinds hosted into creatures,dige:f87bf0076c5dd557
     Assertion:a-creation-made-of,sentence:a creation made of Js stands its creatures from its kinds — the sun — three snails — a thrush and a hawk
-  step=3,desc:thirty beats by hand — a hand knocks on Snail_1 twice after beat 1 while it still has leaves and on Snail_3 after beat 17 — what the meadow is now said,dige:0082647cb504760c
+  step=3,desc:thirty beats by hand — a hand knocks on Snail_1 twice after beat 1 while it still has leaves and on Snail_3 after beat 17 — what the meadow is now said,dige:2136711cf963ee6e
     Assertion:the-sun-shines-and,sentence:the sun shines and the snails graze — and the thrush sings on the board of the snails it heard
-  step=4,desc:rewind to thirty from nothing — the sun tape and the hand tape played back interleaved — the same world,dige:3a9fdf88de10dc48
-    Assertion:the-tapes-are-the,sentence:the tapes are the present — rewound from nothing to the same beat the meadow is the same row for row
-  step=5,desc:rewind to one — a hand knocks on Snail_2 three times while it still has leaves — on to beat two — not the beat two it was — a branch — and by thirty the same,dige:c1f989def80fc107
+  step=4,desc:rewind to thirty from nothing — its one tape played back take by take — the same world,dige:ff8e47798a25839b
+    Assertion:the-tape-is-the,sentence:the tape is the present — rewound from nothing to the same beat the meadow is the same row for row
+  step=5,desc:rewind to one — a hand knocks on Snail_2 three times while it still has leaves — on to beat two — not the beat two it was — a branch — and by thirty the same,dige:2652a212fcafcb56
     Assertion:a-rewind-that-plays,sentence:a rewind that plays on differently is a branch — the same past and another present
     Assertion:in-this-meadow-a,sentence:in this meadow a knock changes when a snail eats and never how much — the branch comes back to the same thirty
-  step=6,desc:tune regrow to one at thirty — the snails feed again and a knock matters — forty — rewound from nothing the same,dige:c1159458d4242074
+  step=6,desc:tune regrow to one at thirty — the snails feed again and a knock matters — forty — rewound from nothing the same,dige:56d3c75b613e611c
     Assertion:a-tuning-is-news,sentence:a tuning is news — each snail sets its own knob — and a kinder sun feeds every snail every beat
     Assertion:a-hand-tuning-the,sentence:a hand tuning the meadow is on its tape too — rewound from nothing to forty the same row for row

@@ -1,20 +1,20 @@
 Credulate,of_Book:AthePondSynapseSum
-  TheACode:Ground/Core,dige:7e05aafb84e853c2
+  TheACode:Ground/Core,dige:5a9269db532aca7d
   TheACode:Ground/Story,dige:bc4aa051895d3d3b
-  TheACode:Ground/CoreTesting,dige:72c0629655dd6a8f
-  GhostInclude:Ghost_A_Theory,dige:525f568d14fc1c70~g1
+  TheACode:Ground/CoreTesting,dige:8269a409d96d53aa
+  GhostInclude:Ghost_A_Theory,dige:a86859aea345f06e~g1
   GhostInclude:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
   GhostInclude:Ghost_A_Ground,dige:a62c724528ac05e1~g1
   GhostInclude:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
-  GhostInclude:Ghost_A_AtheTesting,dige:f7cb9a2e683b2a49~g1
-  GhostInclude:Ghost_A_AtheFishTesting,dige:52b8e2d81f85532c~g1
-  last_ok,at=1795909280.046,ok_pct
-    TheACode:Ground/Core,dige:7e05aafb84e853c2
+  GhostInclude:Ghost_A_AtheTesting,dige:e9c44f5658c8759c~g1
+  GhostInclude:Ghost_A_AtheFishTesting,dige:254b92e140cf2515~g1
+  last_ok,at=1796035356.264,ok_pct
+    TheACode:Ground/Core,dige:5a9269db532aca7d
     TheACode:Ground/Story,dige:bc4aa051895d3d3b
-    TheACode:Ground/CoreTesting,dige:72c0629655dd6a8f
-    uses:Ghost_A_Theory,dige:525f568d14fc1c70~g1
+    TheACode:Ground/CoreTesting,dige:8269a409d96d53aa
+    uses:Ghost_A_Theory,dige:a86859aea345f06e~g1
     uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
     uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
     uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1
-    uses:Ghost_A_AtheTesting,dige:f7cb9a2e683b2a49~g1
-    uses:Ghost_A_AtheFishTesting,dige:52b8e2d81f85532c~g1
+    uses:Ghost_A_AtheTesting,dige:e9c44f5658c8759c~g1
+    uses:Ghost_A_AtheFishTesting,dige:254b92e140cf2515~g1

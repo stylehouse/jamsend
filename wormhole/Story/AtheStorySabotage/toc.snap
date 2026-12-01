@@ -32,10 +32,10 @@ story:AtheStorySabotage
       sample=0.011,at=1793670804
       sample=0.02,at=1793676627
   step,dige:dfb94df4962fbaaa
-  step=2,desc:stand a Desk whose new Story runs AthePondRounds — held at ready — and read the sabotage its toc declares,dige:e057981f8bd64bf5
+  step=2,desc:stand a Desk whose new Story runs AthePondRounds — held at ready — and read the sabotage its toc declares,dige:2c782f62ee472592
     Assertion:the-inner-book-declares,sentence:the inner Book declares a sabotage — Theory’s TheA_boundary stood in for — biting two of its oaths
-  step=3,desc:push the variant onto the inner run’s House and let it run to its first red,dige:09df4b45efaf56ba
+  step=3,desc:push the variant onto the inner run’s House and let it run to its first red,dige:a24175a48a7da5e2
     Assertion:under-the-sabotage-the,sentence:under the sabotage the inner stopped at its first red — the declared step — the to-red leash held it
     Assertion:each-oath-the-sabotage,sentence:each oath the sabotage aims at fell — and the one it doesn’t still swore
-  step=4,desc:pull the variant — reset the inner Story — and let it run free,dige:8c8b37b813256b36
+  step=4,desc:pull the variant — reset the inner Story — and let it run free,dige:5cfea9671438f78b
     Assertion:the-variant-pulled,sentence:the variant pulled — the inner Story ran its Book green again

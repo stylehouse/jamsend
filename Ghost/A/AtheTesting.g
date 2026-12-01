@@ -2896,9 +2896,9 @@ JayaLife_witness(w):
     }
 //#endregion
 //#region the test routine — Book JayaTape
-// a hand is outside too (Theory.g TheA_hand_note; TheA_api).  A bed keeps a hand tape that names the sun's tape; the sun is reached only by its
-//  tape; snails hosted from a kind.  The outside says two beats; a hand pokes Snail_1 — written on the bed's hand tape with how far the sun had
-//   got.  A hand trying the sun's door is told it has none
+// a hand is outside too (Theory.g "THE OUTSIDE TAPE"; TheA_knock; TheA_api).  A bed keeps ONE outside tape; the sun is reached only by the
+//  outside's door; snails hosted from a kind.  The outside says two beats; a hand pokes Snail_1 — all three on the bed's one tape, in order,
+//   each in its own take.  A hand trying the sun's door is told it has none
 JayaTape(A,w):
     w oai %req:wrangle,eternal
         await &JayaTape_drive,w,req
@@ -2917,12 +2917,12 @@ async JayaTape_drive(w, req):
     this.JayaTape_witness(w)
 
 JayaTape_stand(w):
-    w.i({ desc: 'a bed with a hand tape naming the sun tape — a sun reached only by its tape — two snails hosted from a kind' })
+    w.i({ desc: 'a bed with one outside tape — a sun reached only by the outside — two snails hosted from a kind' })
     let old = this.o({ A: 'Bed' })[0]
     if (old) this.drop(old)
     let bed = this.i({ A: 'Bed' })
     let bw = bed.i({ w: 'Bed' })
-    bw.i({ TheAIO: 'hand', after: 'Sun/outside' })
+    bw.i({ TheAOutside: 1 })
     let sw = bw.i({ TheAKind: 'Snail' }).i({ w: 'Athe_Snail' })
     for (let k = 1; k <= 3; k++) sw.i({ Leaf: String(k) })
     sw.i({ Belly: 'empty' })
@@ -2942,13 +2942,16 @@ JayaTape_stand(w):
     w.i({ Doors: 'Sun ' + api('Sun') + ' / Snail_1 ' + api('Snail_1') })
 
 JayaTape_beats(w):
-    w.i({ desc: 'the outside says two beats on the sun tape — then a hand pokes Snail_1' })
+    w.i({ desc: 'the outside says two beats to the sun — then a hand pokes Snail_1 — each run a take on the bed\'s tape' })
+    let bw = this.o({ A: 'Bed' })[0]?.o({ w: 'Bed' })[0]
     for (let b = 1; b <= 2; b++) {
         this.TheA_io('Sun', 'outside', { beat: String(b) })
         this.AthePondAsk_run(w, ['Sun'])
+        this.TheA_outside_took(bw)
     }
     w.i({ Poked: JSON.stringify(this.TheA_poke_verb({ verb: 'Snail_1', args: ['Snail_1', 'graze'] })).replace(/[",{}]/g, ' ').trim() })
     this.AthePondAsk_run(w, ['Snail_1'])
+    this.TheA_outside_took(bw)
 
 JayaTape_sun_door(w):
     w.i({ desc: 'a hand tries the sun — it has no door a hand may knock' })
@@ -2961,10 +2964,12 @@ JayaTape_witness(w):
     if (n === 2 && w.o({ Doors: 'Sun — / Snail_1 graze' }).length) {
         this.story_swear(w, 'a door fed by a tape is the outside\'s — it is not offered to a hand')
     }
-    let note = bed.o({ w: 'Bed' })[0]?.o({ TheAIO: 'hand' })[0]?.o({ TheAHeard: 1 })[0]?.sc
+    let hs = (bed.o({ w: 'Bed' })[0]?.o({ TheAOutside: 1 })[0]?.o({ TheAHeard: 1 }) || []).map((h) => h.sc)
     let leaves = bed.o({ A: 'Snail_1' })[0]?.o({ w: 'Athe_Snail' })[0]?.o({ Leaf: 1 }).length
-    if (n === 3 && note?.who === 'Snail_1' && note?.door === 'graze' && note?.after === '2' && leaves === 2) {
-        this.story_swear(w, 'every knock a hand makes is written on the nearest hand tape — who and which door and how far the outside had got')
+    let [b1, b2, k] = hs
+    if (n === 3 && hs.length === 3 && b1.at === 'Sun' && b2.beat === '2' && !b2.by && k.by === 'hand' && k.at === 'Snail_1' && k.door === 'graze'
+        && Number(b1.take) < Number(b2.take) && Number(b2.take) < Number(k.take) && leaves === 2) {
+        this.story_swear(w, 'the outside and a hand share one tape — every arrival in the order it came with where it went and the run that took it')
     }
     let refused = String(w.o({ Refused: 1 })[0]?.sc.Refused || '')
     if (n === 4 && refused.indexOf('no doors') >= 0) {

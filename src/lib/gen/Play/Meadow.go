@@ -15,7 +15,7 @@ const HAWK_EVERY = 5          // the hawk pecks every this-many full snails it h
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_Play_Meadow(): string { return '0292980bdf25683d~g1' },
+    Ghostmeta_Ghost_Play_Meadow(): string { return 'd4a30a6e87ca1388~g1' },
 
 // Meadow.g — a meadow of little creatures that each say WHAT THEY ARE.  Type  :pane play Meadow  into the hole.
 //
@@ -41,7 +41,7 @@ const HAWK_EVERY = 5          // the hawk pecks every this-many full snails it h
 //   · change SNAILS to 5 and compile — the thrush hears five kinds of... no, ONE kind, five times.  why is that the same synapse?
 //   · give the thrush a second door (a Sunpit called `nap`) and poke it
 //   · the hawk takes every HAWK_EVERY-th full snail — the meadow reaps it and hosts a newborn (Snail_4, Snail_5 …): try HAWK_EVERY 1
-//   · knock on a snail — the meadow's hand tape keeps every knock (:poke, :knock, 🚪), so a rewind knocks again there:   :knock Snail_1
+//   · knock on a snail — the meadow's ONE tape keeps every knock (:poke, :knock, 🚪) between the beats, so a rewind knocks again there:   :knock Snail_1
 //   · the snails starve for leaves — make the sun kinder, live:   :tune regrow 2     (then a knock matters again)
 //   · go back in time:   :rewind 10
 //   · nobody ends anybody: find Meadow_Snail_pass_Peck — the snail says it is gone; the meadow only clears what said so
@@ -133,11 +133,11 @@ Meadow_stand(A, w) {
     hw.i({ TheASunpit: 'hunt' }).i({ TheAPass: 'Heard', makes: 'Heard Hunger' })
     hw.i({ TheASynapse: 'full', from: 'J:Snail', pit: 'hunt', as: 'Heard' })
     hw.i({ TheAAxon: 'peck' })
-    // THE SUN — time, as a creature: its only way in is a TAPE (%TheAIO:outside — Theory.g TheA_io): each step the outside says "a beat",
-    //  and the tape keeps it.  It shines on any snail (light, from:J:Sun).  Because everything from outside is on the tape, the meadow can be
+    // THE SUN — time, as a creature: its only way in is the outside's door (%TheAIO:outside — Theory.g TheA_io): each step the outside says
+    //  "a beat", and the meadow's tape keeps it.  It shines on any snail (light, from:J:Sun).  Because everything from outside is on the tape, the meadow can be
     //   stood again and the tape played back — :rewind <beat>
     let sun = w.i({ TheAKind: 'Sun' }).i({ w: 'Meadow_Sun' })
-    sun.i({ TheAIO: 'outside', keep: '400' })
+    sun.i({ TheAIO: 'outside' })
     sun.i({ TheASunpit: 'shine' }).i({ TheAPass: 'Ray', makes: 'Ray' })
     sun.i({ TheASynapse: 'outside', pit: 'shine', as: 'Ray' })
     sun.i({ TheAAxon: 'light' })
@@ -148,9 +148,12 @@ Meadow_stand(A, w) {
     this.TheA_host(A, 'Hawk', 'Hawk')
     // THE BOARD — the meadow's own world as a view made of the same parts: it hears any creature's sign (one synapse per kind) and keeps
     //  one %Says row per creature.  No loop reads the creatures to draw them: they send when what they show changed
-    // THE HAND'S TAPE: every knock a hand makes on a creature here (:poke, or 🚪 on the tour) is written on it by Theory (TheA_hand_note), with
-    //  how far the sun's tape had got — so a rewind can knock again exactly where the hand did
-    w.i({ TheAIO: 'hand', keep: '200', after: 'Sun/outside' })
+    // THE MEADOW'S ONE TAPE (Theory.g "THE OUTSIDE TAPE"): everything that comes in from outside to anything living here — the sun's beats,
+    //  a hand's knocks (:poke, :knock, 🚪 on the tour), a tuning — in the order it came, each with the run that took it.  :rewind plays it back
+    w.i({ TheAOutside: 1, keep: '600' })
+    // the meadow's own door: a tuning is a knock on it (knob, set) — the meadow says it as news, and only the snails' ears hear it
+    w.i({ TheASunpit: 'knob' }).i({ TheAPass: 'Tuning', makes: 'Tuning' })
+    w.i({ TheASynapse: 'knob', pit: 'knob', as: 'Tuning' })
     let board = w.i({ TheASunpit: 'board' })
     board.i({ TheAPass: 'Sign', makes: 'Sign Says' })
     w.i({ TheASynapse: 'sign', from: 'J:Snail', pit: 'board', as: 'Sign' })
@@ -165,10 +168,18 @@ Meadow_step(A, w, beat) {
 // whoever has a poke waiting moves — the meadow runs its creatures as Theory runs any compartments (TheA_run); what each shows arrives on
 //  the meadow's board as a sign it SENT (the observer also looks inside the creatures themselves: a snail's Leaf is found inside Snail)
 Meadow_run(A, w) {
+    // a knock on the meadow's own door (a tuning) moves the meadow first, and what it said reaches the snails' ears before they run
+    if (w.o({ TheASynapse: 'knob' })[0]?.o({ TheAPulse: 1 }).length) {
+        this.TheA_move(w, 'Meadow_woken')
+        this.TheA_boundary(['Meadow'])
+    }
     let ready = A.o({ A: 1 }).filter((S) => S.o({ w: 1 }).some((sw) => sw.o({ TheASynapse: 1 }).some((s) => s.o({ TheAPulse: 1 }).length)))
-    if (!ready.length) return
-    this.TheA_run(w, null, ready, 20, A)
-    this.Meadow_edge(A, w)
+    if (ready.length) {
+        this.TheA_run(w, null, ready, 20, A)
+        this.Meadow_edge(A, w)
+    }
+    // whatever came in from outside since the last run went in this one — the tape's take (a rewind runs once per take, as here)
+    this.TheA_outside_took(w)
 
 },
 // THE EDGE: after the creatures run, the meadow moves its own world — its board hears the signs, and the dead are reaped
@@ -192,20 +203,29 @@ Meadow_woken(w, synapse, pulse) {
     return
 
 },
+// the meadow's own door: each tuning knocked on it is said as news (the value rides as set: — never to:, which is the ADDRESS key: a pulse
+//  carrying to:1 went looking for an A called 1, and spilled)
+Meadow_pass_Tuning(w, rows, pass) {
+    for (const r of rows) {
+        if (r.sc.knob && r.sc.set) this.TheA_send(w, 'tune', { knob: String(r.sc.knob), set: String(r.sc.set) })
+        w.drop(r)
+    }
+
+},
 // :rewind <beat> — TIME TRAVEL, made of rows: copy the sun's tape, stand the meadow again from its kinds (everything it is was rows), and play
 //  the tape back up to that beat — each beat a run, then the edge, as it went live.  It comes out paused there; ▶ goes on from it (a new
-//   future: the tape now holds the replayed past).  ⚠ a hand :poke is not on the tape, so a meadow you poked replays a little differently
+//   future: the tape now holds the replayed past).  The hand is on the same tape, so a meadow you poked replays exactly
 verbs_Meadow() {
     let H = this
     return [
         { name: 'knock', where: 'terminal', writes: 0, args: '<Snail_n>',
-          desc: 'knock on a snail\'s door (it grazes) — written on the meadow\'s hand tape, so a rewind knocks again exactly there',
+          desc: 'knock on a snail\'s door (it grazes) — written on the meadow\'s tape between the beats, so a rewind knocks again exactly there',
           run: (w, a) => H.Meadow_knock(a) },
         { name: 'look', where: 'terminal', writes: 0, args: '',
           desc: 'every creature\'s rows and the board\'s signs, said plainly — what a rewind must reproduce',
           run: (w, a) => H.Meadow_look() },
         { name: 'tune', where: 'terminal', writes: 0, args: '<knob> <value>',
-          desc: 'tune every snail live — regrow 2 grows a leaf every 2 lights — sent as news (each snail sets its own) and kept on the hand tape',
+          desc: 'tune every snail live — regrow 2 grows a leaf every 2 lights — a knock on the meadow\'s own door, said as news (each snail sets its own) — on the tape like any knock',
           run: (w, a) => H.Meadow_tune(a) },
         { name: 'rewind', where: 'terminal', writes: 0, args: '<beat>',
           desc: 'stand the meadow again from its kinds and play the sun\'s tape back to that beat — paused there',
@@ -229,13 +249,13 @@ Meadow_look() {
     return out
 
 },
-// :knock is :poke on a snail's graze door — Theory tapes it on the meadow's hand tape (kept as a name a kid can guess)
+// :knock is :poke on a snail's graze door — Theory tapes it on the meadow's tape (kept as a name a kid can guess)
 Meadow_knock(a) {
     return this.TheA_poke_verb({ verb: String(a.verb || a.name || '').trim(), args: [String(a.verb || a.name || '').trim(), 'graze'] })
 
 },
-// :tune <knob> <value> — written on the hand tape (with how far the sun had got), then said to every snail: the meadow sends it from its
-//  own world, and only the snails' ears hear it.  A rewind replays it where it was made
+// :tune <knob> <value> — a knock on the meadow's own door (knob), taped like any knock; the meadow says it to every snail, and only the
+//  snails' ears hear it.  A rewind replays it where it was made
 Meadow_tune(a) {
     let A = this.Meadow_A()
     let w = A?.o({ w: 'Meadow' })[0]
@@ -243,28 +263,9 @@ Meadow_tune(a) {
     // the value is the verb's second word — a.args[1] from a caller, a.name from the hole
     let to = String(a.args && a.args[1] != null ? a.args[1] : a.name ?? '').trim()
     if (!w || !knob || !(Number(to) > 0)) return { error: 'tune a knob to a number — :tune regrow 2' }
-    let n = this.Meadow_hand_note(w, { tune: knob, to })
-    this.Meadow_say_tune(A, w, knob, to)
-    return { tuned: knob, to, taped: n }
-
-},
-// the meadow says a tuning, and its edge delivers it now (its own world is no mover in the creatures' run — Theory TheA_boundary by name)
-Meadow_say_tune(A, w, knob, to) {
-    // the value rides as set: — never to:, which is the ADDRESS key (a pulse carrying to:1 went looking for an A called 1, and spilled)
-    this.TheA_send(w, 'tune', { knob, set: to })
-    this.TheA_boundary(['Meadow'])
+    let n = this.TheA_knock(A, 'knob', { knob, set: to })
     this.Meadow_run(A, w)
-
-},
-// a note on the meadow's hand tape, as Theory's TheA_hand_note writes a knock: what the hand did, and how far the sun had got
-Meadow_hand_note(w, sc) {
-    let tape = w.o({ TheAIO: 'hand' })[0]
-    if (!tape) return 0
-    let after = Number(this.TheA_by('Sun')?.o({ w: 1 }).map((x) => x.o({ TheAIO: 'outside' })[0]).find((x) => x)?.sc.heard || 0)
-    let n = Number(tape.sc.heard || 0) + 1
-    tape.sc.heard = n
-    tape.i({ TheAHeard: String(n), ...sc, after: String(after) })
-    return n
+    return { tuned: knob, to, taped: n }
 
 },
 Meadow_rewind(a) {
@@ -272,46 +273,26 @@ Meadow_rewind(a) {
     let w = A?.o({ w: 'Meadow' })[0]
     if (!w) return { error: 'no Meadow is playing — :pane play Meadow' }
     let to = Number(a.verb || a.name)
-    let takes = this.TheA_tape('Sun', 'outside')
-    if (!takes.length) return { error: 'the sun has no tape yet' }
-    let upto = takes.filter((t) => t.every((x) => Number(x.beat) <= to))
-    if (!(to > 0) || !upto.length) return { error: 'rewind to a beat the tape holds — 1 to ' + takes[takes.length - 1].map((x) => x.beat).join(' ') }
-    // the hand's knocks, each after the beat it came after — played back in between, as they happened
-    let knocks = (w.o({ TheAIO: 'hand' })[0]?.o({ TheAHeard: 1 }) || []).map((h) => ({ who: String(h.sc.who || ''), door: String(h.sc.door || 'graze'), tune: h.sc.tune ? String(h.sc.tune) : '', to: String(h.sc.to || ''), after: Number(h.sc.after) }))
+    let takes = this.TheA_outside_takes(w)
+    // a take's beat: the sun's, if the outside said one in it (a take of only knocks has none)
+    let beat_of = (t) => Math.max(0, ...t.heard.map((h) => Number(h.sc.beat) || 0))
+    let beats = takes.map(beat_of).filter((b) => b > 0)
+    if (!beats.length) return { error: 'the meadow\'s tape holds no beat yet' }
+    // every take up to the one holding that beat, and the knocks after it until the next beat — as it went
+    let upto = []
+    for (const t of takes) {
+        if (beat_of(t) > to) break
+        upto.push(t)
+    }
+    if (!(to > 0) || beats.indexOf(to) < 0) return { error: 'rewind to a beat the tape holds — ' + beats[0] + ' to ' + beats[beats.length - 1] }
     for (const S of A.o({ A: 1 })) A.drop(S)
     for (const r of w.o()) if (!r.sc.Clock) w.drop(r)
     w.i({ Paused: 1 })
     this.Meadow_stand(A, w)
-    let hand = w.o({ TheAIO: 'hand' })[0]
-    let knocked = 0
-    let run = () => {
-        let ready = A.o({ A: 1 }).filter((S) => S.o({ w: 1 }).some((sw) => sw.o({ TheASynapse: 1 }).some((x) => x.o({ TheAPulse: 1 }).length)))
-        if (ready.length) this.TheA_run(w, null, ready, 20, A)
-        this.Meadow_edge(A, w)
-    }
-    for (const k of knocks.filter((x) => x.after === 0)) {
-        let S = A.o({ A: k.who })[0]
-        if (k.tune) { this.Meadow_say_tune(A, w, k.tune, k.to); knocked++ } else if (S) { this.TheA_poke_pit(S, k.door); knocked++ }
-        run()
-    }
-    for (const take of upto) {
-        for (const sc of take) this.TheA_io('Sun', 'outside', sc)
-        run()
-        let b = Number(take[take.length - 1].beat)
-        for (const k of knocks.filter((x) => x.after === b)) {
-            let S = A.o({ A: k.who })[0]
-            if (k.tune) { this.Meadow_say_tune(A, w, k.tune, k.to); knocked++ } else if (S) { this.TheA_poke_pit(S, k.door); knocked++ }
-            run()
-        }
-    }
-    // the hand's tape comes back too, up to the rewound beat — the past it now has
-    for (const k of knocks.filter((x) => x.after <= to)) {
-        let n = Number(hand.sc.heard || 0) + 1
-        hand.sc.heard = '' + n
-        hand.i({ TheAHeard: String(n), ...(k.tune ? { tune: k.tune, to: k.to } : { who: k.who, door: k.door }), after: String(k.after) })
-    }
+    let r = this.TheA_outside_replay(A, upto, () => this.Meadow_run(A, w))
     this.Meadow_clock(w).sc.beat = '' + to
-    return { rewound: to, beats: upto.length, knocks: knocked, alive: A.o({ A: 1 }).map((x) => x.sc.A).join(' ') }
+    let hand = upto.reduce((n, t) => n + t.heard.filter((h) => h.by === 'hand').length, 0)
+    return { rewound: to, beats: beats.filter((b) => b <= to).length, knocks: hand, ...(r.missed.length ? { missed: r.missed.join(' ') } : {}), alive: A.o({ A: 1 }).map((x) => x.sc.A).join(' ') }
 
 },
 // the board: each sign becomes (or replaces) that creature's %Says row

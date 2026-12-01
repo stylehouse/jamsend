@@ -5,8 +5,11 @@
     //    every change is a verb (`:journey safe|note|back`), so the trail is C the stash keeps, never this component's state.
     //  Folded or open is a per-viewer convenience (localStorage, guarded); nothing else is remembered here.
     type Step = { k: string, verb: string, err: boolean, note: string, safe: boolean, code: string, dige: string, resumed: string, went: string, from: string, backs: number }
-    let { steps = [], now = [], busiest = '', onrun, onpick }: {
-        steps?: Step[], now?: string[], busiest?: string, onrun: (q: string) => void, onpick: (q: string) => void } = $props()
+    // trail: WHERE YOU ARE — what holds what on the screen now (the land › the post you were reading › the doc you dipped into), each crumb
+    //  going back to its place.  Shown even folded: it is the one line you always need (LandFace builds it)
+    type Crumb = { glyph: string, label: string, title: string, go: () => void }
+    let { steps = [], now = [], busiest = '', trail = [], onrun, onpick }: {
+        steps?: Step[], now?: string[], busiest?: string, trail?: Crumb[], onrun: (q: string) => void, onpick: (q: string) => void } = $props()
     const FOLD_KEY = 'land.journey.folded'
     let folded = $state((() => { try { return localStorage.getItem(FOLD_KEY) === '1' } catch { return false } })())
     const fold = () => { folded = !folded; try { localStorage.setItem(FOLD_KEY, folded ? '1' : '0') } catch { /* private mode */ } }
@@ -26,6 +29,11 @@
         <b>◉ journey</b> <span class="dim">{steps.length} step{steps.length === 1 ? '' : 's'}</span>
         {#if safe}<span class="crumb">safe ◉{safe.k}</span>{/if}<span class="dim">{folded ? '▸' : '▾'}</span>
     </button>
+    {#if trail.length > 1}
+        <nav class="trail" aria-label="where you are">
+            {#each trail as c, i}{#if i}<span class="sep">›</span>{/if}<button type="button" class="cr" class:here={i === trail.length - 1} title={c.title} onclick={c.go}><span class="g">{c.glyph}</span>{c.label}</button>{/each}
+        </nav>
+    {/if}
     {#if !folded}
         <ol bind:this={list}>
             {#each steps as s (s.k)}
@@ -59,6 +67,12 @@
     .journey.folded { width: auto }
     .bar { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; padding: 4px 8px }
     .crumb { color: #8ef0b4 }
+    .trail { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 4px 8px; border-top: 1px solid #2c5547; background: rgba(20, 44, 34, .9) }
+    .cr { all: unset; cursor: pointer; padding: 1px 6px; border-radius: 10px; color: #bfe8d2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+    .cr:hover { background: #1d3a2c; text-decoration: underline }
+    .cr.here { background: #1d3a2c; color: #f1f8f4; font-weight: 600 }
+    .sep { opacity: .5 }
+    .cr .g { margin-right: 4px }
     .dim { opacity: .65 }
     ol { list-style: none; margin: 0; padding: 0 6px; overflow: auto; flex: 1 1 auto; min-height: 0; border-top: 1px solid #2c5547 }
     li { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; padding: 2px 0; border-left: 2px solid #2c5547; padding-left: 6px; margin-left: 4px }

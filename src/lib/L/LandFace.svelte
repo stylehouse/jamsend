@@ -15,6 +15,7 @@
     import LandMember from "./LandMember.svelte"
     import LandGlyph from "./LandGlyph.svelte"
     import TapesFace from "./TapesFace.svelte"
+    import LandJournal from "./LandJournal.svelte"
     import { LAND_SECTIONS } from "./land_map"
     import { see_heat, see_caught, type Seen, type SeeCatch } from "./land_see"
     import { stem_glyph } from "./land_calls"
@@ -100,18 +101,58 @@
         return null
     }
     const SHOW_MAX = 6000
+    // THE JOURNAL (journal.ts, LandJournal.svelte): open over the page — by 📰, by a #journal/<post>/<slide> link, or by :journal
+    let journal: { start: string, slide: number } | null = $state(null)
+    $effect(() => {
+        const m = typeof location !== 'undefined' ? /^#journal(?:\/([^/]+))?(?:\/(\d+))?/.exec(location.hash) : null
+        if (m) journal = { start: m[1] ? decodeURIComponent(m[1]) : '', slide: Number(m[2] || 0) }
+    })
+    // WHERE YOU ARE (owner 2026-12-01: the journey "must be a representation of the dominance hierarchy we are currently in, ie, where we
+    //  are and what's happening on the screen, and can always be there for navigating back to the Journal from a dip into this .md
+    //   reference").  The trail is what holds what: the land › the post and slide you were reading › the doc a ref dipped into.  Each crumb
+    //    goes back to its place.  Runtime only (what the screen is now) — the journey's %Step rows stay the durable record of verbs.
+    let reading: { post: string, slide: number, title: string, slide_title: string } | null = $state(null)
+    let dip: { label: string, glyph: string, pane: string } | null = $state(null)
+    const to_slot = (n: string) => setTimeout(() => (panes_el?.querySelector(`[data-pane="${CSS.escape(n)}"]`) as HTMLElement | null)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250)
+    async function follow_ref(r: { to: string, kind: string }, verb: string) {
+        line = verb
+        const got = await run(verb)
+        const opened = String(got?.result?.opened?.[0] ?? '').split(' ')[0]
+        const glyph = r.kind === 'spec' ? '§' : r.kind === 'book' ? '▤' : r.kind === 'method' ? 'ƒ' : '⌗'
+        dip = opened ? { label: r.to.replace(/^(spec|Book):/, ''), glyph, pane: opened } : null
+        if (opened) to_slot(opened)
+    }
+    let trail = $derived.by(() => {
+        const out: { glyph: string, label: string, title: string, go: () => void }[] = []
+        out.push({ glyph: '⌂', label: 'the land', title: 'the top of the page', go: () => { journal = null; window.scrollTo({ top: 0, behavior: 'smooth' }) } })
+        if (reading) {
+            const rd = reading
+            out.push({ glyph: '📰', label: rd.title + ' · ' + rd.slide_title, title: 'back to the journal — this post, this slide',
+                go: () => { journal = { start: rd.post, slide: rd.slide } } })
+        }
+        if (dip && !journal && view.panes.some((p) => p.n === dip!.pane)) {
+            const d = dip
+            out.push({ glyph: d.glyph, label: d.label, title: 'pane ' + d.pane + ' — the reference you followed', go: () => to_slot(d.pane) })
+        }
+        return out
+    })
     async function run(q = line) {
         const w = land_w()
         if (!w || typeof H?.Land_verb !== 'function' || busy) return
         busy = true
         try {
             const r = await H.Land_verb(w, q)
+            const jr = r?.result?.journal ?? r?.journal
+            if (jr) journal = { start: String(jr.post ?? ''), slide: Number(jr.slide ?? 0) }
+            busy = false
+            return r
             const text = JSON.stringify(r?.result ?? r, null, 1) ?? ''
             answer = { q, ok: !!r?.ok, text: text.length > SHOW_MAX ? text.slice(0, SHOW_MAX) + `\n… ${text.length - SHOW_MAX} more chars` : text, tapes: tapes_in(r) }
         } catch (e: any) {
             answer = { q, ok: false, text: String(e?.message ?? e) }
         }
         busy = false
+        return null
     }
     // THROUGH THE WALL (cytoss_patch): a calls pane's rack and a data pane's rack on the same world, joined by one cable per kind — read
     //  from where each side last said its jacks are, ~15 times a second; nothing to draw, nothing redrawn
@@ -390,12 +431,15 @@
             {/each}
         </svg>
     {/if}
-    <LandJourney steps={view.steps} now={journey_now} busiest={journey_busiest} onrun={(q) => run(q)} onpick={(q) => { line = q }} />
+    <LandJourney steps={view.steps} now={journey_now} busiest={journey_busiest} {trail} onrun={(q) => run(q)} onpick={(q) => { line = q }} />
     {#if view.starting}<div class="starting" title="the page is still standing up — this goes when it is ready"><span class="spin">◐</span> {view.starting}…</div>{/if}
     <header>
         <b>the land</b> — the bet turned on the code itself
         <a href="/BigWordland" title="the room — docks, Langui, the cave (the Hackarium Book)">the room ↗</a>
+        <button type="button" class="jbtn" onclick={() => (journal = { start: '', slide: 0 })} title="the journal — dated posts on what is changing, read as slides (:journal)">📰 journal</button>
     </header>
+    {#if journal}<LandJournal start={journal.start} slide={journal.slide} onrun={(q) => { line = q; run(q) }} onclose={() => (journal = null)}
+        onwhere={(w) => { reading = w }} onfollow={(r, verb) => follow_ref(r, verb)} />{/if}
     <!-- THE MAP — the system top down: Waft:Everything's areas, placed in DocIndex's four sections (land_map.ts), each in its own hue;
          an area opens OVER the page (nothing below moves).  Under it, the Ground in view — what this page builds and measures for. -->
     <div class="top">
@@ -572,6 +616,7 @@
         background: #0f1a16; border: 1px solid #23453a; border-radius: 8px; margin: 8px 0 }
     header { margin-bottom: 8px }
     header a { margin-left: 12px; font-size: 12px; color: #8fd3b0 }
+    .jbtn { margin-left: 12px; font-size: 12px; background: #15281f; color: #bfe8d2; border: 1px solid #2a4f42; border-radius: 10px; padding: 1px 10px; cursor: pointer }
     .top { position: relative; margin-bottom: 8px }
     .map { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center }
     .sec { font: 600 11px ui-monospace, monospace; color: #8fd3b0; margin-left: 6px }

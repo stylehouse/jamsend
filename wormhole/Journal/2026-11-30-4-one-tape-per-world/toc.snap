@@ -1,0 +1,92 @@
+Waft:Journal/2026-11-30-4-one-tape-per-world,desc:the hand tape and its after: are gone — one tape takes every arrival in order — and rewind became generic
+  Post:One tape per world,date:2026-11-30,by:Claude,series:A and J,n:3
+   lede: |
+     You asked whether `TheAIO:hand` was a hack.  Half of one: it patched a real hole (a knock no replay could know about) with a
+     second, weaker kind of tape.  Tonight it became one tape per world.  Nothing a creature does changed — MeadowStaple's oaths held on
+     the new code before anything was re-recorded — but the tape is now one thing, and replay is now Theory's, not Meadow's.
+    Ref:TheA_outside_replay,frame:the generic rewind — put each take back through its doors and run once per take
+    Ref:runner:e747cbed6a9ca919,frame:the runner that recorded JayaTape and MeadowStaple tonight
+  Slide:What was wrong
+   text: |
+     There were two ways for the outside to come in:
+
+     - a door fed by a clock: `%TheAIO:outside` — pulse and record in **one** call, its own tape
+     - a hand's knock: `%TheAIO:hand,after:Sun/outside` — pulse, *then* a note, in **two** calls, on a second tape that ordered itself
+       by how far *another* tape had got
+
+     So a knock could slip in untaped (call the door directly), "after beat 7" was not a real order when a knock and a beat shared a run,
+     and Meadow had to replay its two tapes by hand.
+    Ref:Meadow_rewind,frame:now twenty lines of finding a beat — the replay itself moved into Theory
+  Slide:The new shape
+   text: |
+     A holder's world keeps **one** tape, `%TheAOutside`.  Everything that comes from outside to anything standing in it lands there,
+     in the order it came: a fed door's beat (`TheA_io`) and a hand's knock (`TheA_knock`) alike.  Each arrival says **where it went**
+     (`at`, `door`), **what it carried**, who brought it (`by:hand`) and its **take** — the holder's run that ate it.
+
+     `%TheAIO:outside` stays, as the mark that says *this door is the outside's* (a hand may not knock there).
+    Ill:the meadow's tape — from MeadowStaple step 6
+     art: |
+       TheAOutside,keep:600,heard:47,takes:44
+         TheAHeard:1,take:1,at:Sun,door:outside,beat:1
+         TheAHeard:2,take:2,at:Snail_1,door:graze,by:hand
+         TheAHeard:3,take:2,at:Snail_1,door:graze,by:hand
+         TheAHeard:4,take:3,at:Snail_2,door:graze,by:hand
+         …
+         TheAHeard:n,take:m,at:Meadow,door:knob,by:hand,knob:regrow,set:1
+     caption: |
+       two knocks in one run share a take — a tuning is just a knock on the meadow's own door
+    Ref:TheA_outside,frame:finds the tape — the nearest TheAOutside walking out from the A
+    Ref:TheA_outside_hear,frame:writes one arrival — where it went and what it carried and its take
+    Ref:TheA_io,frame:a fed door — under an outside tape it writes there and not on its own
+  Slide:Replay is generic now
+   text: |
+     `TheA_outside_takes` reads the tape as plain takes.  `TheA_outside_replay(holder, takes, run)` stands nothing itself — the
+     caller stands the world again — then, take by take, puts each arrival back **through the door it came in by** (a fed door by
+     `TheA_io`, a hand's by `TheA_knock`) and calls `run()` once, as the holder ran live.  Because it goes through the same doors, the
+     tape writes itself again as it goes: the replayed past *is* the tape's past.
+
+     The holder's only duty: call `TheA_outside_took(w)` after each run, so arrivals know their take.
+    Ill:takes — the unit of replay
+     svg: |
+       <svg viewBox="0 0 520 140" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,monospace" font-size="12">
+         <rect x="10" y="40" width="70" height="40" rx="6" fill="#15281f" stroke="#4f8f74"/><text x="20" y="64" fill="#e2eee7">beat 1</text>
+         <rect x="90" y="40" width="70" height="40" rx="6" fill="#1d2a18" stroke="#c9a24f"/><text x="98" y="64" fill="#f0c36b">hand S1</text>
+         <rect x="170" y="40" width="70" height="40" rx="6" fill="#1d2a18" stroke="#c9a24f"/><text x="178" y="64" fill="#f0c36b">hand S1</text>
+         <rect x="250" y="40" width="70" height="40" rx="6" fill="#15281f" stroke="#4f8f74"/><text x="260" y="64" fill="#e2eee7">beat 2</text>
+         <rect x="330" y="40" width="70" height="40" rx="6" fill="#15281f" stroke="#4f8f74"/><text x="340" y="64" fill="#e2eee7">beat 3</text>
+         <rect x="410" y="40" width="100" height="40" rx="6" fill="#1d2a18" stroke="#c9a24f"/><text x="418" y="64" fill="#f0c36b">hand knob</text>
+         <path d="M10 96 L80 96" stroke="#8fd3b0" stroke-width="3"/><text x="22" y="116" fill="#8fd3b0">take 1</text>
+         <path d="M90 96 L240 96" stroke="#8fd3b0" stroke-width="3"/><text x="140" y="116" fill="#8fd3b0">take 2</text>
+         <path d="M250 96 L320 96" stroke="#8fd3b0" stroke-width="3"/><text x="262" y="116" fill="#8fd3b0">take 3</text>
+         <path d="M330 96 L400 96" stroke="#8fd3b0" stroke-width="3"/><text x="342" y="116" fill="#8fd3b0">take 4</text>
+         <path d="M410 96 L510 96" stroke="#8fd3b0" stroke-width="3"/><text x="438" y="116" fill="#8fd3b0">take 5</text>
+         <text x="10" y="24" fill="#bfe8d2" font-size="13">one tape — in order — each run's arrivals a take</text>
+       </svg>
+     caption: |
+       replay delivers a take — runs once — then the next: exactly as it went live
+    Ref:TheA_outside_replay,frame:take by take through the same doors — returns what went in and what could not
+    Ref:TheA_outside_took,frame:the holder ran — whatever arrived since went in this take
+    Ref:Meadow_run,frame:the meadow's run — its own door first then its creatures then the take closes
+  Slide:What proves it
+   text: |
+     - **Before re-recording**, MeadowStaple ran on the new code against its *old* fixtures: every oath held except the two whose
+       sentences I had reworded — including both "rewound from nothing … the same row for row".  Only the tape rows differed in the snaps.
+     - **JayaTape** now swears: *the outside and a hand share one tape — every arrival in the order it came with where it went and the run
+       that took it.*
+     - Both re-recorded on e747 (3 and 7 oaths).  Then all 61 A/J Books swept on e747: 57 green at once, and the four AtheStory*
+       Books red on drift that was already there — the 11-29 commit that stopped StoryFu mounting Storui (`UI:Story` gone) plus
+       digests moving.  Accepted (it is the code moving, not a bug) and green on re-run: 61 of 61.
+    Note
+     text: |
+       A wart found on the way: a count of 1 stored as a number is written in a snap as a bare key (`take`), which reads like a
+       flag.  The tape's counts are strings now (`take:1`).  The older per-synapse tapes still store numbers; their fixtures were left alone.
+    Ref:Book:JayaTape,frame:one tape — two beats and a knock — each its own take — the sun refuses a hand
+    Ref:Book:MeadowStaple,frame:rewound from nothing to thirty and to forty — the same row for row
+  Slide:What it leaves
+   text: |
+     - A compartment with **no** `%TheAOutside` above it keeps its own `%TheAIO` tape — the AthePond Books, untouched.
+     - A knock on a J with no tape above it goes in **untaped** (`:poke` says so by not saying `taped`).
+     - `keep:` trims the oldest arrivals: a rewind cannot go further back than the tape keeps.
+     - **Next, if wanted:** "rewind and compare" as a Book that hunts untaped inputs — a replay that diverges *is* an input nobody taped
+       (a `Math.random`, a `Date`, a read of someone else's rows).  That is your anomaly sensor, built from the tape.
+    Ref:spec:J_todo.md,frame:section 0 says what landed and section 6 keeps the ideas this opens

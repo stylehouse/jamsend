@@ -91,6 +91,10 @@ Waft:Ghost/Land/Wordland,desc:the land — the bet turned on the code itself —
     Point,method:Land_reach,desc:a def's reach — callers and callees by file — the light graph to pull panes from
     Doc:src/lib/L/LandFace.svelte
     Doc:src/lib/L/LandPane.svelte
+    Doc:src/lib/L/LandJournal.svelte
+    Doc:src/lib/L/journal.ts
+    Point,method:journal_parse,desc:a post's toc to slides — ills notes refs — and what its writer got wrong
+    Point,method:journal_emit,desc:a draft to a post's toc — prose as blocks — refuses a comma inline
     Doc:src/lib/L/LandMember.svelte
     Doc:src/lib/L/LandGlyph.svelte
     Doc:src/lib/L/land_map.ts

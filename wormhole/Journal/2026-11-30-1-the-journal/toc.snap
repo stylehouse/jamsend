@@ -1,0 +1,78 @@
+Waft:Journal/2026-11-30-1-the-journal,desc:what changes — written as it changes — kept as Wafts and read as slides on the land page
+  Post:A journal,date:2026-11-30,by:Claude,series:Journal,n:1
+   lede: |
+     You asked for a magazine: something written as the work goes, so you can wander along and be filled in, with the code and the
+     runners one click away.  This is it.  Each post is a dated Waft, a handful of slides, and every slide carries its references: the file,
+     the method, the Book, the runner, each with a line saying why you would follow it.
+
+     Press → to turn.  Press **n** for the notes.  Esc closes.
+    Ref:src/lib/L/journal.ts,frame:the shape of a post — and the parse the page and the checker share
+    Ref:scripts/journal_post.mjs,frame:how a post is written — a plain draft in and a checked Waft out
+  Slide:What a post is
+   text: |
+     A post is one toc under `wormhole/Journal/<date>-<n>-<name>/`.  Its rows are its parts: a **Post** line (title, date, by,
+     series), then **Slides**, each holding its prose, **Ills** (illustrations: a monospace drawing or an SVG), **Notes** (the speaker's
+     aside, behind **n**) and **Refs**.
+
+     Because it is a Waft, everything else that reads Wafts can read it: Atlas, the editor, a Book one day.  Nothing about a post lives
+     anywhere but its rows.
+    Ill:a post — as it is kept
+     art: |
+       Waft:Journal/2026-11-30-1-the-journal,desc:…
+         Post:A journal,date:2026-11-30,by:Claude,series:Journal,n:1
+          lede: |
+            You asked for a magazine …
+         Slide:What a post is
+          text: |
+            A post is one toc …
+           Ill:a post — as it is kept
+            art: |
+              (this drawing)
+           Note
+            text: |
+              the aside
+           Ref:src/lib/L/journal.ts,frame:the shape of a post …
+     caption: |
+       prose rides as block scalars (key: | then the body two spaces deeper) so commas and paragraphs are free
+    Note
+     text: |
+       The block form is the one Text.svelte already decodes (`blockquote_these_sc`), so the real decoder reads a post as
+       well as journal.ts does.  Inline values may not hold a comma: `journal_emit` refuses one rather than writing a line that splits.
+    Ref:src/lib/L/journal.ts,frame:journal_parse and journal_emit — the page reads what the writer wrote
+    Ref:src/lib/O/Text.svelte,frame:the block-scalar form the snap codec already speaks
+  Slide:Every ref is a door
+   text: |
+     A ref names what it points at by its shape, and the page turns it into the verb that opens it:
+
+     - a **path** (`Ghost/A/Theory.g:1498`) opens a pane on that line
+     - a **method** (`TheA_sunpit_turn`) opens a pane on its definition
+     - **Book:**`Name` opens the Book's routine
+     - **spec:**`File.md` opens a design doc
+     - **runner:**`<id>` opens that runner's own page in a new tab
+     - **verb:**`:anything` runs it in the hole
+     - **post:**`<key>` turns to another post
+
+     Code opens behind the journal and the journal steps aside, so you see it.  📰 brings it back.
+    Ill:the frame
+     art: |
+       ⌗ Ghost/A/Theory.g:1498
+          where a Sunpit's turn runs — each pass in its order
+
+         ↑ what it is            ↑ 5–20 words: why you'd follow it
+     caption: |
+       the checker refuses a ref whose frame is shorter than five words or longer than twenty
+    Ref:verb::journal,frame:opens this journal from the hole — or :journal <post> <slide> to land on one
+    Ref:src/lib/L/LandJournal.svelte,frame:the reader — slides and the shelf and the keys
+  Slide:How it stays honest
+   text: |
+     `journal_check` reads every post the way the page does and follows every ref: the file and its line exist, the method is
+     defined in some .g, the Book has its Story folder, the runner id looks like one.  A post that has gone stale says so in its own
+     cover (⚠ on the shelf) instead of quietly pointing nowhere.
+
+     The address bar keeps `#journal/<post>/<slide>`, so a slide is a link you can send.
+    Note
+     text: |
+       Line numbers drift as code moves; a ref to a method survives that, a ref to a line does not.  The posts lean on method
+       refs for that reason, and use a line only where the line itself is the point.
+    Ref:scripts/journal_check.mjs,frame:follows every ref of every post — exit 1 when one points nowhere
+    Ref:spec:Test_scripts_todo.md,frame:where the test scripts that are not Books are listed

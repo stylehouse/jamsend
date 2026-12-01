@@ -1058,7 +1058,8 @@ A:Snail_1
          exact replay tapes its own hand, as Meadow's `:knock` does.)  **✓ Then Theory tapes the hand itself**: a world keeping
           `%TheAIO:hand,after:<A>/<io>` gets every knock a hand makes on a J in it written there (`TheA_hand_note` — who, which door, how far the
            named tape had got), so `:poke` and the tour's 🚪 buttons are taped with no creation code.  Re-proven: a `:poke` and a `:knock` mixed,
-            rewound to beat 28 — the same world.  **A hand is outside too**: the rule "everything from outside is on a tape" now covers the person.
+            rewound to beat 28 — the same world.  *(Superseded 2026-11-30: the hand tape and its `after:` gave way to ONE outside tape per world —
+            `%TheAOutside`, `TheA_knock`, `TheA_outside_replay`; J_todo §0.)*  **A hand is outside too**: the rule "everything from outside is on a tape" now covers the person.
            **Book:JayaTape** (3 oaths, green ×3) proves both rules without Meadow: a tape-fed door isn't offered to a hand (`Doors:Sun — /
             Snail_1 graze`); a hand's poke lands on the bed's hand tape as `TheAHeard:1,who:Snail_1,door:graze,after:2`; the sun refuses a hand by name
              ("its way in is the outside's — fed by a tape").  Writing it found a bug: `:poke` looked only on the top House, so it could not reach a J

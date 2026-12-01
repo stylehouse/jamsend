@@ -1,0 +1,157 @@
+Waft:Journal/2026-11-30-2-meet-a-and-j,desc:what an A is — and what a J adds — before any of the machinery
+  Post:Meet A and J,date:2026-11-30,by:Claude,series:A and J,n:1
+   lede: |
+     Everything here is one bet: turn every kind of state into the same legible living matter, held where a group can see it,
+     prove it and rewrite it while it runs.  An **A** is where that matter lives and runs.  A **J** is an A that says what it is, so the
+     others can find it by kind and talk to it only through its doors.
+
+     This post is the picture.  The next one (*How a J works*) is the machinery.
+    Ref:spec:J_todo.md,frame:the topic's own doc — the words in one table and the rules it keeps
+    Ref:spec:Atheory_design.md,frame:what Atheory is as built — one section per organ with its Book
+    Ref:post:2026-11-30-3-how-a-j-works,frame:the second part — Sunpits and passes and doors and tapes
+  Slide:Everything is a particle
+   text: |
+     Before A, there is **C**: one kind of object for everything.  A particle's **sc** holds its plain values and its first
+     key is what it IS — its *mainkey*.  Its **c** holds runtime references that are never written down.
+
+     Particles hold particles, so the whole program is one tree.  Between two steps of a Book that tree is written out as text — a
+     **snap** — and compared with what it was last time.  A change you did not expect is a red line in a diff.
+    Ill:a few particles — as a snap writes them
+     art: |
+       A:Snail_1
+         TheAJ:Snail                 ← what it says it is
+         w:Athe_Snail                ← its world: its own rows
+           Leaf:2
+           Leaf:3
+           Belly:peckish
+           TheASunpit:graze          ← its one door's machinery
+             TheAPass:Leaf,ran:1
+             TheAPass:Belly,watch:Leaf,ran:1
+     caption: |
+       the first key of each line is what that thing is — Leaf is a leaf — Belly a belly
+    Ref:src/lib/Stuff.svelte.ts,frame:TheC — the one kind of object — with o() and i() to find and make
+    Ref:CLAUDE.md,frame:the data model in a page — mainkeys and identity and the snap
+  Slide:An A is a place
+   text: |
+     An **A** is a compartment: a place that holds state and runs code on it.  `A:Snail_1` holds a world, `w:Athe_Snail`, and the
+     rows in that world are its own.  It also holds which code it runs — the files and their digests — as rows, so *which code runs
+     where* is matter like everything else.
+
+     As stand in As.  A meadow holds its snails; a pond holds its tanks.  Whatever an A needs that it does not have, it is **served**:
+     the nearest one, walking outward through the As it stands in — never a sibling's, never the first one found from the top.
+    Ill:As standing in As
+     art: |
+       A:Meadow
+        ├─ w:Meadow            the meadow's own rows — its board — its tape
+        ├─ A:Sun     └─ w:Meadow_Sun
+        ├─ A:Snail_1 └─ w:Meadow_Snail
+        ├─ A:Snail_2 └─ w:Meadow_Snail
+        ├─ A:Thrush  └─ w:Meadow_Thrush
+        └─ A:Hawk    └─ w:Meadow_Hawk
+     caption: |
+       one code (Meadow_Snail) hosted twice is two lives — two As with a world each
+    Ref:TheA_stand,frame:stands an A with its code layers — the A arrives holding what it runs
+    Ref:TheA_seek_out,frame:served the nearest — its own world first then outward through its holders
+    Ref:Book:AthePondNest,frame:a tank runs its own pond's code and weather and nobody else's
+  Slide:An A talks only by pulses
+   text: |
+     An A never reads another A's rows.  It **sends** on an *axon* — blind to who listens — and another A **hears** on a
+     *synapse* it declared.  What it sends waits in its *outbox*.
+
+     A **move** is one A's go: it reads its own rows and its inbox, writes only its own rows, sends only into its outbox.  Then **the
+     boundary** delivers every outbox at once.  No move can see another move of the same batch, so the order things woke in cannot show
+     in what comes out — and Story can stop between any two moves and nothing changes.
+    Ill:a move — and the boundary
+     svg: |
+       <svg viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,monospace" font-size="12">
+         <defs><marker id="j1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8fd3b0"/></marker></defs>
+         <rect x="10" y="20" width="200" height="160" rx="10" fill="#10201a" stroke="#4f8f74"/>
+         <text x="24" y="44" fill="#bfe8d2" font-size="15">A:P</text>
+         <text x="24" y="68" fill="#8fb8a3">its own rows</text>
+         <text x="24" y="88" fill="#8fb8a3">TheAAxon:stream</text>
+         <rect x="24" y="116" width="130" height="44" rx="6" fill="#15281f" stroke="#2a4f42"/>
+         <text x="34" y="135" fill="#e2eee7">outbox</text>
+         <text x="34" y="151" fill="#8fd3b0">● ● two fish</text>
+         <rect x="310" y="20" width="200" height="160" rx="10" fill="#10201a" stroke="#4f8f74"/>
+         <text x="324" y="44" fill="#bfe8d2" font-size="15">A:Q</text>
+         <text x="324" y="68" fill="#8fb8a3">its own rows</text>
+         <rect x="324" y="116" width="172" height="44" rx="6" fill="#15281f" stroke="#2a4f42"/>
+         <text x="334" y="135" fill="#e2eee7">synapse:stream,from:P</text>
+         <text x="334" y="151" fill="#8fd3b0">● ● wait for Q's move</text>
+         <line x1="260" y1="8" x2="260" y2="196" stroke="#f0c36b" stroke-dasharray="5 5"/>
+         <text x="214" y="216" fill="#f0c36b">the boundary</text>
+         <path d="M156 138 C 220 138 280 138 320 138" fill="none" stroke="#8fd3b0" stroke-width="2" marker-end="url(#j1a)"/>
+       </svg>
+     caption: |
+       P's move fills its outbox — the boundary delivers — Q eats them on its next move
+    Ref:TheA_move,frame:one compartment's go — its synapses in order — summed as each says
+    Ref:TheA_boundary,frame:delivers every outbox to whoever hears it — senders in a fixed order
+    Ref:Book:AthePondWakeOrder,frame:two tanks come out the same whichever wakes first — until one cheats
+  Slide:A J is an A that says what it is
+   text: |
+     A **J** wears one more row: `%TheAJ:Snail`.  That is all it takes, and it changes how the others meet it.
+
+     - **Doors.**  Its Sunpits are its API: `:poke Snail_1 graze` knocks on the `graze` door and runs that Sunpit once.  Nothing else
+       can make it move.
+     - **Ears.**  It can hear a *kind* — `from:J:Snail` hears every snail, born now or later — without knowing a single name.
+     - **Voices.**  It speaks when what it shows changed, to whoever listens.
+
+     So a J is **an actor on the outside** (private state, a mailbox, it only sends) and **an ECS on the inside** (rows are the data,
+     passes are the systems, the Sunpit is the schedule).
+    Ill:a snail — from outside and inside
+     svg: |
+       <svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,monospace" font-size="12">
+         <defs><marker id="j2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8fd3b0"/></marker>
+         <marker id="j2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0c36b"/></marker></defs>
+         <rect x="120" y="30" width="280" height="190" rx="22" fill="#10201a" stroke="#8fd3b0" stroke-width="2"/>
+         <text x="140" y="56" fill="#f1f8f4" font-size="15">A:Snail_1 · TheAJ:Snail</text>
+         <text x="140" y="84" fill="#8fb8a3">rows  Leaf Leaf Belly:peckish</text>
+         <rect x="140" y="100" width="240" height="96" rx="8" fill="#15281f" stroke="#2a4f42"/>
+         <text x="152" y="120" fill="#bfe8d2">Sunpit graze</text>
+         <text x="152" y="142" fill="#e2eee7">1 pass Leaf   eat one</text>
+         <text x="152" y="162" fill="#e2eee7">2 pass Belly  watch:Leaf</text>
+         <text x="152" y="182" fill="#8fb8a3">  sleeps unless a leaf moved</text>
+         <path d="M20 148 L136 148" stroke="#8fd3b0" stroke-width="2" marker-end="url(#j2a)"/>
+         <text x="14" y="138" fill="#8fd3b0">door graze</text>
+         <text x="14" y="168" fill="#8fb8a3">:poke knocks</text>
+         <path d="M260 4 L260 26" stroke="#8fd3b0" stroke-width="2" marker-end="url(#j2a)"/>
+         <text x="270" y="16" fill="#8fd3b0">ear from:J:Sun → Light</text>
+         <path d="M402 130 L500 130" stroke="#f0c36b" stroke-width="2" marker-end="url(#j2b)"/>
+         <text x="414" y="120" fill="#f0c36b">voice full</text>
+         <text x="414" y="150" fill="#8fb8a3">to whoever</text>
+         <text x="414" y="166" fill="#8fb8a3">listens</text>
+       </svg>
+     caption: |
+       in at a door or an ear — out on a voice — and nobody reaches into the middle
+    Ref:Athe_Snail_stand,frame:a whole J in fourteen lines — its mark and rows and Sunpit and door
+    Ref:TheA_api,frame:a J's doors read off its rows — every synapse that names a Sunpit
+    Ref:Book:JayaDoors,frame:poking one J moves only it — and one code hosted twice keeps two lives
+    Ref:Book:JayaHear,frame:an ear for a kind — a pulse lands as a row a pass eats
+  Slide:The four rules — and what they buy
+   text: |
+     - **Nobody reads another creature's rows.**  You hear what it says.  (One exception, the observer — next post.)
+     - **A creature speaks when what it shows changed.**  A quiet one costs nobody anything.
+     - **Nobody ends anybody.**  A J writes its own `Gone`; its holder only clears what said so.
+     - **Everything from outside is on a tape** — a clock, a hand.
+
+     Keep those and the world becomes a *function of its tape*: stand it again from nothing, play the tape, and it comes back row for
+     row.  Time travel is a replay.  A branch is a replay that goes on differently.  A species can be upgraded while it lives.
+    Note
+     text: |
+       These are not aspirations: each is held by a Book, and MeadowStaple holds the big one — rewound from nothing to beat
+       thirty, the meadow is the same, byte for byte.
+    Ref:Book:MeadowStaple,frame:rewound from nothing the meadow comes back row for row — and a branch converges
+    Ref:Book:JayaLife,frame:a J ends itself and its holder reaps it at the edge
+    Ref:post:2026-11-30-4-one-tape-per-world,frame:tonight's change — the fourth rule made one tape per world
+  Slide:Go and look
+   text: |
+     The whole ecology is one readable file, **Meadow.g**: a sun, three snails, a thrush, a hawk.  It runs in the land page itself,
+     in this tab, while a pane shows it.
+
+     - `:pane play Meadow` — play it; ⏸ pauses
+     - `:poke` — every J here and its doors; then `:poke Snail_1 graze`
+     - `:pane tour Meadow` — every kind it has shown, as cards
+     - `:rewind 10` — go back in time
+    Ref:verb::pane play Meadow,frame:plays the meadow here in this tab — its code in a pane beside it
+    Ref:Ghost/Play/Meadow.g,frame:the ecology written to be read — start at its header's things to try
+    Ref:verb::pane tour Meadow,frame:every kind the meadow has shown — as cards with their doors and knobs

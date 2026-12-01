@@ -6,7 +6,7 @@ Snap:H
         Doors:Sun — / Snail_1 graze
         Ran:1,rounds:Sun
         Ran:2,rounds:Sun
-        Poked:poked : Snail_1   door : graze   doors :[ graze ]  taped :1
+        Poked:poked : Snail_1   door : graze   doors :[ graze ]  taped :3
         TheARun,rounds,quiet
           TheARound:1
             TheAWent:Snail_1
@@ -39,17 +39,17 @@ Snap:H
       A:Sun
         TheAJ:Sun
         w:Athe_Sun
-          TheAIO:outside,heard=2,takes=2
-            TheAHeard:1,take,beat:1
-            TheAHeard:2,take=2,beat:2
+          TheAIO:outside,takes=2
           TheASunpit:shine,turns=2
             TheAPass:Ray,ran=2
           TheASynapse:outside,pit:shine,as:Ray
             TheAWoke,count=2,pulses=2
           Beats,count=2
       w:Bed
-        TheAIO:hand,after:Sun/outside,heard
-          TheAHeard:1,who:Snail_1,door:graze,after:2
+        TheAOutside,heard:3,takes:3
+          TheAHeard:1,take:1,at:Sun,door:outside,beat:1
+          TheAHeard:2,take:2,at:Sun,door:outside,beat:2
+          TheAHeard:3,take:3,at:Snail_1,door:graze,by:hand
         TheAKind:Snail
           w:Athe_Snail
             Leaf:1

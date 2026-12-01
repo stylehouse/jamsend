@@ -4,7 +4,7 @@ import { Selection, type TheD, type Travel } from "$lib/Selection.svelte";
 import { DirectoryListing, FileSystemHandler } from "$lib/O/Filesystem.svelte";
 import { now_in_seconds_with_ms } from "$lib/Common";
 import { grap, grep, tex, throttle } from "$lib/Common"
-import { mount_opfs_github_nav, mount_lazy_github_nav, mount_opfs_pool_nav, JAMSEND_SOURCE } from "./WormholeOpfs.svelte.ts";
+import { mount_opfs_github_nav, mount_lazy_github_nav, mount_opfs_pool_nav, mount_opfs_scratch_nav, JAMSEND_SOURCE } from "./WormholeOpfs.svelte.ts";
 import { mount_origin_nav } from "./OriginNav.svelte.ts";
 import { MountNav, AppTreeNav, app_tree_decision } from "./MountNav.svelte.ts";
 import { APP_DATA_DIR } from "$lib/app_data_dir";
@@ -2794,7 +2794,7 @@ export class House extends StorableHousing {
         // already on the cloud backend: report and stop.  A.c.nav set directly
         //  pre-empts the WormholeNav(DL) the Wormhole worker would build, so
         //   production never learns which backend it reads through.
-        if ((A.c.nav as any)?.is_opfs_github) return w.i({ see: `☁️ ${(A.c.nav as any).label}` })
+        if ((A.c.nav as any)?.is_opfs_github || (A.c.nav as any)?.is_origin) return w.i({ see: `☁️ ${(A.c.nav as any).label}` })
 
         // Mount the cloud nav fire-and-forget, OFF the tick mutex: a fresh seed is
         //  hundreds of github fetches and awaiting it here would freeze ticks (and a
@@ -2803,9 +2803,18 @@ export class House extends StorableHousing {
         //     the promise outside the mutex is safe; we only re-enter via H.main().
         if (!A.c.nav && !A.c.cloud_mounting && !A.c.cloud_error) {
             A.c.cloud_mounting = true
-            mount_opfs_github_nav(JAMSEND_SOURCE, {
-                onProgress: (done, total) => { A.c.cloud_progress = `${done}/${total}`; H.main(true) },
-            })
+            // ONE SOURCE FIRST (wormhole_serve.ts, 2026-12-01): the server that sent this page serves its tree too — read a file at a
+            //  time, fresh by stamp, no seed of the whole repo from github — and writes land in the same OPFS scratch the github
+            //   overlay used.  So a folderless page (the land page) reads its Books from the code it is running, and a Story can stand
+            //    in it (Journal: "Story here — or there").  A server with no tree (a static host) falls back to the github seed as before
+            mount_opfs_scratch_nav(JAMSEND_SOURCE).catch(() => null)
+                .then(scratch => mount_origin_nav({ scratch }))
+                .catch(e => {
+                    console.warn(`☁️ no origin tree (${e}) — seeding the github mirror`)
+                    return mount_opfs_github_nav(JAMSEND_SOURCE, {
+                        onProgress: (done, total) => { A.c.cloud_progress = `${done}/${total}`; H.main(true) },
+                    })
+                })
                 .then(nav => { A.c.nav = nav; A.c.cloud_mounting = false; H.main(true) })
                 .catch(err => { A.c.cloud_mounting = false; A.c.cloud_error = String(err); H.main(true) })
         }

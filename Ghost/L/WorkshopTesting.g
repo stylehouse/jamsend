@@ -252,7 +252,7 @@ LandKinds_witness(w):
     }
 
 // ── Book: MeadowStaple — a creation made of Js, stepped by hand (Ghost/Play/Meadow.g; AtheoryNexus_todo §3.8f) ─────────────────────────
-//  The meadow stood on this run with no heart: each beat is the Book's.  Thirty beats with three knocks on the hand tape; then THE TAPES ARE
+//  The meadow stood on this run with no heart: each beat is the Book's.  Thirty beats with three knocks, all on the meadow's one tape; then THE TAPE IS
 //   THE PRESENT — rewound to thirty from nothing, the world comes back the same, row for row (:look); and rewound to ten and played on
 //    without the knocks, it is a different world: a branch
 MeadowStaple(A,w):
@@ -295,7 +295,7 @@ MeadowStaple_stand(w):
         w.c.stood = MA.o({ A: 1 }).map((x) => x.sc.A).join(' ')
     })
 
-// thirty beats, by hand, with a hand knocking three times (Theory tapes each on the meadow's hand tape)
+// thirty beats, by hand, with a hand knocking three times (Theory tapes each on the meadow's one tape, between the beats)
 MeadowStaple_play(w):
     i %desc:'thirty beats by hand — a hand knocks on Snail_1 twice after beat 1 while it still has leaves and on Snail_3 after beat 17 — what the meadow is now said'
     let MA = this.o({ A: 'Meadow' })[0]
@@ -318,7 +318,7 @@ MeadowStaple_play(w):
     w.i({ Look: '30', said: String(w.c.at30).length + ' chars' })
 
 MeadowStaple_rewind(w):
-    i %desc:'rewind to thirty from nothing — the sun tape and the hand tape played back interleaved — the same world'
+    i %desc:'rewind to thirty from nothing — its one tape played back take by take — the same world'
     let r = this.Meadow_rewind({ verb: '30' })
     w.c.again30 = JSON.stringify(this.Meadow_look())
     w.i({ Rewound: String(r.rewound), beats: String(r.beats), knocks: String(r.knocks) })
@@ -370,7 +370,7 @@ MeadowStaple_witness(w):
         this.story_swear(w, 'the sun shines and the snails graze — and the thrush sings on the board of the snails it heard')
     }
     if (this.WorkshopStaple_at(w, 4) && w.c.again30 && w.c.again30 === w.c.at30) {
-        this.story_swear(w, 'the tapes are the present — rewound from nothing to the same beat the meadow is the same row for row')
+        this.story_swear(w, 'the tape is the present — rewound from nothing to the same beat the meadow is the same row for row')
     }
     if (this.WorkshopStaple_at(w, 5) && w.c.branch2 && w.c.at2 && w.c.branch2 !== w.c.at2) {
         this.story_swear(w, 'a rewind that plays on differently is a branch — the same past and another present')

@@ -1,0 +1,138 @@
+Waft:Journal/2026-11-30-3-how-a-j-works,desc:the Sunpit and its passes — watching and lagging — doors and ears — kinds and lives — the edge
+  Post:How a J works,date:2026-11-30,by:Claude,series:A and J,n:2
+   lede: |
+     The first part was the picture.  This is the machinery, one piece a slide, each with the Book that proves it and the method
+     that does it.  Every piece is rows you can see in a snap — nothing here is a hidden mechanism.
+    Ref:post:2026-11-30-2-meet-a-and-j,frame:the first part — what an A is and what a J adds
+    Ref:spec:J_todo.md,frame:the words table — kept in step with these slides
+  Slide:A Sunpit is a turn
+   text: |
+     A **Sunpit** is a list of **passes**, in order.  Each pass is one job over one kind of row: "eat a leaf", then "check the
+     belly".  The handler is found by name — `<world>_pass_<Kind>` — and handed every row of its kind.  The whole turn is synchronous:
+     one batch, nothing waits in the middle.
+
+     Each pass counts `ran`; the pit counts `turns`.  Order is data you can read on the pit; which code runs for a kind is not.
+    Ill:the snail's pit — and its handler
+     art: |
+       TheASunpit:graze,turns:4
+         TheAPass:Leaf,ran:3
+         TheAPass:Belly,watch:Leaf,ran:3,slept:1
+
+       Athe_Snail_pass_Belly(w, rows, pass):
+           let eaten = w.o({ Eaten: 1 })[0]?.sc.count || 0
+           let said = eaten >= 3 ? 'full' : eaten ? 'peckish' : 'empty'
+           if (rows[0].sc.Belly !== said) {
+               w.drop(rows[0])
+               w.i({ Belly: said })
+               …send 'full' when it just got full
+     caption: |
+       a pass replaces its row rather than editing it — that matters for culture (slide 4)
+    Ref:TheA_sunpit_turn,frame:one turn of a pit — every pass in order with its rows found and handed over
+    Ref:Athe_Snail_pass_Belly,frame:a pass — read the rows and replace what changed and speak if it matters
+  Slide:Watch — a pass that sleeps
+   text: |
+     A pass with `watch:Leaf` runs only when a Leaf moved since it last ran; otherwise it counts `slept` and is skipped.
+     A derived row stops being re-made when nothing it derives from moved.
+
+     The same idea faces outward: a pass with `sends:full` has Theory say its changed rows out loud — so a creature speaks only when what
+     it shows changed, unprompted.
+    Note
+     text: |
+       Watching is coarse today: Theory says the watched kinds as text and compares.  Cheap at toy size; a finer change filter
+       (per row, by version) is the obvious next step when a J holds many rows.
+    Ref:Book:JayaDoors,frame:the third poke finds no leaf and the Belly pass sleeps
+    Ref:Book:JayaHear,frame:a J speaks only when what it knows changed — the thrush hears each full snail once
+  Slide:Reads — makes — and a lag
+   text: |
+     A pass may say what it **makes**.  Theory then knows each pass's reads and makes, and does three things before anything runs:
+
+     - **derives the order** — readers after makers
+     - **names a lag** — a pass that reads what a *later* pass makes sees last turn's value; that is written on the pit as `%TheALag`
+       instead of being a surprise
+     - **catches undeclared makes** — a pass that changes a kind it never declared leaves `%TheAUndeclared`
+
+     A lag is a turn late, not wrong.  Sometimes you want one.  Now you can always see it.
+    Ill:Snail_2 — written Belly first
+     svg: |
+       <svg viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,monospace" font-size="12">
+         <defs><marker id="j3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8fd3b0"/></marker>
+         <marker id="j3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0c36b"/></marker></defs>
+         <rect x="20" y="60" width="130" height="50" rx="8" fill="#15281f" stroke="#2a4f42"/>
+         <text x="34" y="82" fill="#e2eee7">1 pass Belly</text>
+         <text x="34" y="100" fill="#8fb8a3">reads Eaten</text>
+         <rect x="290" y="60" width="150" height="50" rx="8" fill="#15281f" stroke="#2a4f42"/>
+         <text x="304" y="82" fill="#e2eee7">2 pass Leaf</text>
+         <text x="304" y="100" fill="#8fb8a3">makes Eaten</text>
+         <path d="M152 85 L286 85" stroke="#8fd3b0" stroke-width="2" marker-end="url(#j3a)"/>
+         <text x="182" y="76" fill="#8fd3b0">then</text>
+         <path d="M365 112 C 365 160 85 160 85 114" fill="none" stroke="#f0c36b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#j3b)"/>
+         <text x="150" y="156" fill="#f0c36b">TheALag:Eaten — Belly sees last turn's</text>
+         <text x="20" y="34" fill="#bfe8d2" font-size="13">the order without a lag would be Leaf then Belly</text>
+       </svg>
+     caption: |
+       Belly reads what a later pass makes — so it feels the leaf a turn late — and the pit says so
+    Ref:TheA_pit_check,frame:names the lags and derives the order — or a TheAFault when there is a cycle
+    Ref:Book:JayaMakes,frame:a lag named before it runs — an undeclared make caught — a lag is a turn late
+  Slide:Culture — when a pass takes its rows
+   text: |
+     Two keys on the Sunpit line say how the pit takes its rows:
+
+     - default — each pass takes them **as it starts**, so a later pass sees an earlier pass's work (an in-place loop)
+     - `frontier:turn` — every pass takes them **as they stood when the turn began** (double-buffered); with `gone:skip` it passes over
+       any that have left since (an egg hatched, a fish eaten)
+
+     The toy tank needed both to come out turn for turn the same as its hand-written loop.
+    Note
+     text: |
+       An honest caveat, found 2026-11-30: frontier:turn keeps REFERENCES to the turn-start rows, not copies.  A row dropped
+       since is skipped, but a row changed in place shows its new value.  It is right only while passes replace rather than mutate — which
+       every pass so far does.  J_todo §6 has the ways forward: fault an in-place change, double-buffer, or read the turn through a Seem's
+       mark (the owner's direction: the Sunpit–Seem mesh).
+    Ref:Book:JayaTank,frame:Theory runs the tank as its hand-written loop did — culture included — differ:0
+    Ref:Book:AthePondSunpitFrontier,frame:a frontier at the turn's start still holds the fish the heron just ate
+  Slide:Doors — ears — inboxes
+   text: |
+     A **door** is a synapse that names a Sunpit (`pit:graze`).  A knock puts one **pulse row** on it — it runs nothing by itself;
+     the scheduler moves any A with a pulse waiting, and the move runs the pit.  `sum:count` makes two knocks two turns.
+
+     An **ear** is a synapse with `from:` — a name, or `J:<kind>` for any of a kind.  Nobody knocks on an ear.  With `as:Heard` each
+     pulse lands as a **row** of that kind, and a pass eats it like any row: a message and a thing in the world become one thing.
+    Ill:the thrush — all ears
+     art: |
+       w:Meadow_Thrush
+         TheASynapse:full,from:J:Snail,pit:listen,as:Heard   ← any snail
+         TheASunpit:listen
+           TheAPass:Heard,makes:Heard Song                    ← eats Heard rows
+           TheAPass:Sign,watch:Song,sends:sign                ← speaks on change
+         Heard:Snail_2,eaten:3        ← a pulse — now a row
+         Song:2
+     caption: |
+       the thrush never learns a snail's name until one tells it
+    Ref:TheA_knock,frame:a hand's knock — a pulse on the door and a line on the world's tape
+    Ref:TheA_move,frame:where as:<Kind> turns pulses into rows and runs the pit once
+  Slide:Kinds — breeds — lives
+   text: |
+     - **A kind is rows.**  `%TheAKind:Snail` holds what every snail starts as; `TheA_host` copies it into a new A.  Hosts share
+       nothing, and a kind changed later changes only what is hosted after.
+     - **A breed is code.**  A kind can name its code; `TheA_kind_push` upgrades it, and every host takes the new version at the next
+       seam — a species upgraded while it lives.  A J of no kind keeps its own.
+     - **A life ends itself.**  A pecked snail writes `Gone:pecked`; its holder **reaps** it at the edge and may host a newborn.
+    Note
+     text: |
+       Rows are an instance's own life (copied at birth); code is its kind's (shared, upgradable).  That split is what lets a
+       replay be exact: the newborn gets the same name and the same rows each time.
+    Ref:TheA_host,frame:stands a J as a copy of its kind — the holder names it
+    Ref:TheA_kind_push,frame:a kind's code upgraded — every host takes it at the seam
+    Ref:TheA_reap,frame:the holder clears only what said it is gone
+    Ref:Book:JayaBreed,frame:a species upgraded — every host and every host after — a wild one keeps its own
+  Slide:The edge — and the observer
+   text: |
+     The **edge** is the holder's own phase, after its creatures have run: the meadow moves its board (which heard their signs),
+     reaps the gone, hosts the newborn.
+
+     The one exception to "nobody reads another's rows" is the **observer**: something that must *see*.  A **Seem** keeps a drawing point
+     for each row it holds; the Land page's **Kinds** census learns what kinds a world shows (`Leaf` found inside `Snail`).  It is
+     allowed because it **reads and never writes**, and it **runs at the edge** — between turns, from the stands.
+    Ref:Meadow_edge,frame:the meadow's edge — its board moves and the gone are reaped and newborns hosted
+    Ref:Kinds_look,frame:the observer — a world's kinds learnt and kept as rows of its own
+    Ref:Book:LandKinds,frame:the observer as a ghost — a Petal only ever inside a Flower

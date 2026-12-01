@@ -11,7 +11,7 @@ import { Selection } from "$lib/Selection.svelte"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_A_Theory(): string { return 'bcc545dfd0116b13~g1' },
+    Ghostmeta_Ghost_A_Theory(): string { return 'a86859aea345f06e~g1' },
 
 // Theory.g — Atheory's first organ: an A says which code it runs (spec/Atheory_todo.md §0.1 and §0.2).
 //
@@ -521,7 +521,7 @@ TheA_at(addr) {
     let m = /^(Turn|Heard)(\d+)$/.exec(last)
     if (!m) return null
     if (m[1] === 'Turn') return w.o({ TheAWas: 1 })[0]?.o({ TheATurn: m[2] })[0] || null
-    for (const io of w.o({ TheAIO: 1 })) {
+    for (const io of [...w.o({ TheAIO: 1 }), ...w.o({ TheAOutside: 1 })]) {
         let heard = io.o({ TheAHeard: m[2] })[0]
         if (heard) return heard
     }
@@ -917,6 +917,13 @@ TheA_io(name, io, sc) {
     let w = A?.o({ w: 1 }).find(w => w.o({ TheAIO: io }).length)
     let synapse = w?.o({ TheASynapse: io })[0]
     if (!synapse) return null
+    // under a world's outside tape (TheA_outside_hear), the arrival goes there — one tape, one order; else on this compartment's own
+    let near = this.TheA_outside(A)
+    if (near) {
+        let heard = this.TheA_outside_hear(A, io, sc)
+        synapse.i({ TheAPulse: 1, ...sc, ...(this.TheA_tendrils() ? { from: this.TheA_addr(near.w) + '/Heard' + heard.sc.TheAHeard } : {}) }).c.sent_at = performance.now()
+        return heard
+    }
     let n = (w.o({ TheAIO: io })[0].sc.heard || 0) + 1
     let tape = w.oai({ TheAIO: io }, { heard: n })
     let heard = tape.i({ TheAHeard: String(n), take: (tape.sc.takes || 0) + 1, ...sc })
@@ -1881,30 +1888,107 @@ TheA_poke_verb(a) {
     if (!api.length) return { error: name + ' has no doors' + (outside ? ' a hand may knock — its way in is the outside\'s — fed by a tape' : this.TheA_ears(A).length ? ' — only ears (' + this.TheA_ears(A).join(' ') + '): it hears, nobody knocks' : ' — no synapse names a Sunpit (pit:)') }
     let pit = String((a.args && a.args[1]) || api[0])
     if (!api.includes(pit)) return { error: name + ' has no door called ' + pit + ' — its doors: ' + api.join(' ') }
-    this.TheA_poke_pit(A, pit)
-    let taped = this.TheA_hand_note(A, pit)
+    let taped = this.TheA_knock(A, pit)
     this.top_House().main?.()
     return { poked: name, door: pit, doors: api, ...(taped ? { taped } : {}) }
 
 },
-// A HAND IS OUTSIDE TOO (Meadow, 2026-11-29: a poke not on any tape made a rewind replay differently).  A world may keep a HAND TAPE —
-//  %TheAIO:hand,after:<A>/<io> — and every knock a hand makes on a J standing in it (or deeper) is written there: who, which door, and how far
-//   the named tape had got (its heard count) when the knock came.  So the world's present is a function of its tapes, and a replay can knock
-//    again exactly where the hand did.  Returns the note's number, or nothing when no hand tape is near
-TheA_hand_note(A, pit) {
-    let tape = this.TheA_seek_out(A, { TheAIO: 'hand' })
-    if (!tape) return null
-    let after = 0
-    if (tape.sc.after) {
-        let [an, io] = String(tape.sc.after).split('/')
-        after = Number(this.TheA_by(an)?.o({ w: 1 }).map((x) => x.o({ TheAIO: io })[0]).find((x) => x)?.sc.heard || 0)
+// THE OUTSIDE TAPE — ONE PER WORLD (owner 2026-11-30: "do the one outside tape per world, it seems obvious to chase elegance").  A holder's
+//  world may keep ONE tape for everything that comes into anything standing in it (or deeper) from outside the House: %TheAOutside.  A door
+//   the outside feeds (%TheAIO:<synapse>, said to through TheA_io — a clock's beat) and a hand's knock on a J's door (TheA_knock — :poke,
+//    :knock, a 🚪 on the tour, a tuning) land on it alike, in the order they came: each a %TheAHeard naming where it went (at:<A>, door:),
+//     what it carried, and its TAKE — the holder's run that ate it (TheA_outside_took, called after each run).  So a beat and a knock are
+//      ordered by the tape itself (the hand tape's after:<A>/<io> — how far ANOTHER tape had got — is gone), nothing from outside can reach a
+//       J below it untaped, and a replay is generic (TheA_outside_replay): stand the world again, put each take back through the doors it
+//        came in by, run once per take.  The tape writes itself again as it goes, so the replayed past is the tape's past.
+//  A compartment with no %TheAOutside above it keeps the older shape — its arrivals on its own %TheAIO (the AthePond Books' tapes).
+//
+//      A:Meadow / w:Meadow
+//        %TheAOutside,heard:41,takes:38,keep:600
+//          %TheAHeard:40,take:37,at:Sun,door:outside,beat:33         ← the outside, at the sun's fed door
+//          %TheAHeard:41,take:38,at:Snail_2,door:graze,by:hand        ← a hand, at a snail's door
+//          %TheAHeard:42,take:38,at:Meadow,door:knob,by:hand,knob:regrow,set:2   ← a tuning, knocked on the meadow's own door
+//
+// TheA_outside — the outside tape an A's arrivals go on, and the world holding it: the nearest %TheAOutside, its own world first, then
+//  each A it stands in, outward (as TheA_seek_out).  Null when none is near
+TheA_outside(A) {
+    for (let a = A; a; a = this.TheA_up(a)) {
+        for (const w of a.o({ w: 1 })) {
+            let tape = w.o({ TheAOutside: 1 })[0]
+            if (tape) return { tape, w }
+        }
     }
+    return null
+
+},
+// TheA_outside_hear — write one arrival on A's outside tape: where it went, what it carried (sc), who brought it (by: hand — absent for a
+//  fed door), and the take it goes in.  Returns the Heard, or null when no tape is near
+TheA_outside_hear(A, door, sc, by) {
+    let near = this.TheA_outside(A)
+    if (!near) return null
+    let tape = near.tape
     let n = Number(tape.sc.heard || 0) + 1
-    tape.sc.heard = n
-    tape.i({ TheAHeard: String(n), who: String(A.sc.A), door: pit, after: String(after) })
+    tape.sc.heard = String(n)
+    let heard = tape.i({ TheAHeard: String(n), take: String(Number(tape.sc.takes || 0) + 1), at: String(A.sc.A), door: String(door), ...(by ? { by } : {}), ...(sc || {}) })
     let all = tape.o({ TheAHeard: 1 })
     while (tape.sc.keep && all.length > Number(tape.sc.keep)) tape.drop(all.shift())
-    return n
+    return heard
+
+},
+// TheA_outside_took — the holder of w ran: whatever arrived since its last run went in this take.  Call it after each run that could
+//  have eaten an arrival (Meadow_run); a call with nothing new does nothing
+TheA_outside_took(w) {
+    let tape = w?.o({ TheAOutside: 1 })[0]
+    if (!tape) return
+    let last = tape.o({ TheAHeard: 1 }).slice(-1)[0]
+    if (last && Number(last.sc.take) > Number(tape.sc.takes || 0)) tape.sc.takes = String(last.sc.take)
+
+},
+// TheA_outside_takes — w's outside tape as plain takes, oldest first: [{ take, heard: [{ at, door, by, sc }] }].  Plain objects, so they
+//  outlive the world they came from (a replay stands the world again before it reads them)
+TheA_outside_takes(w) {
+    let tape = w?.o({ TheAOutside: 1 })[0]
+    let takes = []
+    for (const h of tape ? tape.o({ TheAHeard: 1 }) : []) {
+        let { TheAHeard, take, at, door, by, ...sc } = h.sc
+        let one = { at: String(at), door: String(door), by: by ? String(by) : '', sc }
+        let last = takes[takes.length - 1]
+        if (last && last.take === Number(take)) {
+            last.heard.push(one)
+        } else {
+            takes.push({ take: Number(take), heard: [one] })
+        }
+    }
+    return takes
+
+},
+// TheA_outside_replay — play takes back into a holder stood again: each take's arrivals through the doors they came in by (a fed door by
+//  TheA_io, a hand's by TheA_knock — so the tape is written again as it goes), then run(), once per take, as the holder ran live.  Returns
+//   how many went in, and where any could not (no A of that name — a replay that has already diverged)
+TheA_outside_replay(holder, takes, run) {
+    let went = 0
+    let missed = []
+    let find = (name) => holder.sc.A === name ? holder : this.TheA_all(holder).find((x) => x.sc.A === name)
+    for (const t of takes) {
+        for (const h of t.heard) {
+            let A = find(h.at)
+            let ok = A ? (h.by === 'hand' ? this.TheA_knock(A, h.door, h.sc) != null : this.TheA_io(A, h.door, h.sc) != null) : false
+            if (ok) {
+                went++
+            } else {
+                missed.push(h.at + '/' + h.door)
+            }
+        }
+        run()
+    }
+    return { went, missed }
+
+},
+// TheA_knock — a hand knocks on a J's door: a pulse on the synapse reaching that Sunpit (TheA_poke_pit), written on the nearest outside
+//  tape as by:hand.  Returns the Heard's number (0: no tape near — the knock went in untaped), or null when A has no such door
+TheA_knock(A, pit, sc) {
+    if (!this.TheA_poke_pit(A, pit, sc)) return null
+    return Number(this.TheA_outside_hear(A, pit, sc, 'hand')?.sc.TheAHeard || 0)
 
 },
 // TheA_watch — wait for a truth, by letters (AtheoryNexus_todo F, stage 2).  The poll loops (Sounditron_await, VytoStaple_await …)
@@ -2018,7 +2102,7 @@ TheA_tapes(a) { const H = this;
         for (const A of C.o({ A: 1 })) {
             let here = at + '>A:' + A.sc.A
             for (const w of A.o({ w: 1 })) {
-                let ios = w.o({ TheAIO: 1 })
+                let ios = [...w.o({ TheAIO: 1 }), ...w.o({ TheAOutside: 1 })]
                 let path = here + '>w:' + w.sc.w
                 if (ios.length && (!grep || path.includes(grep))) out.push(this.TheA_tape_said(w, path, ios, n))
             }
@@ -2091,7 +2175,7 @@ TheA_tape_said(w, at, ios, n) {
     let said = { at, ios: [], woke: 0, rows: [] }
     for (const io of ios) {
         let heard = io.o({ TheAHeard: 1 })
-        said.ios.push({ io: String(io.sc.TheAIO), heard: +(io.sc.heard || 0), takes: +(io.sc.takes || 0),
+        said.ios.push({ io: io.sc.TheAOutside ? 'outside (the world\'s one tape)' : String(io.sc.TheAIO), heard: +(io.sc.heard || 0), takes: +(io.sc.takes || 0),
             last: heard.slice(-n).map((h) => this.TheA_cursor_say(h)) })
     }
     for (const s of w.o({ TheASynapse: 1 })) said.woke += +(s.o({ TheAWoke: 1 })[0]?.sc.count || 0)

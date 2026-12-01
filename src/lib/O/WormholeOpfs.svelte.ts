@@ -327,6 +327,16 @@ export class OpfsPlainNav extends OpfsOverlayNav {
     constructor(root: FileSystemDirectoryHandle, label = 'pool') { super(root, root, label) }
 }
 
+// mount_opfs_scratch_nav — the cloud mount's scratch layer alone (the same OPFS directory the github overlay writes to), for an
+//  OriginNav to take writes into (OriginNav.svelte.ts — reads from the server, writes here).  Null when there is no OPFS.
+export async function mount_opfs_scratch_nav(src: GithubSource): Promise<OpfsPlainNav | null> {
+    if (opfs_unavailable()) return null
+    const { scratch } = await opfs_roots(src)
+    const nav = new OpfsPlainNav(scratch, `${src.owner}/${src.repo} scratch`)
+    nav.is_opfs_pool = false
+    return nav
+}
+
 // mount_opfs_pool_nav — stand the pool nav on the OPFS directory `<name>/` under this origin's root.
 //  FEATURE-GUARDED, not throwing: no OPFS (jsdom, the daemon, an insecure context) answers null and
 //   the caller mounts nothing — a `path:"pool/…"` is then a dead reference that starts resolving the

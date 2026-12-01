@@ -53,6 +53,7 @@ Need `~/chromelibs` (see the eye memory).  Each mints its own identity in its ow
 | `LakeRace.spec.ts` | the CLI's ghost_compile against the real `Peeroleum.g`, headless — the one-round lag is dead |
 | `FlavourElectrode.spec.ts` | the measuring build (`flavour_electrode.ts`) is text-for-text with the plain one |
 | `CredulerProbe.spec.ts` | a runner can ACQUIRE its spine (Creduler gen `.go`) and deposit onto H, headless |
+| `journal_check.mjs` | every Journal post (`wormhole/Journal/*/toc.snap`) parses as the land page parses it (`src/lib/L/journal.ts`) and every ref resolves — file and line, method defined in a .g, Book, spec, post, runner id; frames 5–20 words.  `node --experimental-strip-types scripts/journal_check.mjs [key…]`, exit 1 on a problem.  `journal_post.mjs <draft.mjs>` writes posts and runs it |
 
 ## 4. Unit specs — ghost logic on a stub House
 

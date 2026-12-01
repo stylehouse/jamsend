@@ -50,22 +50,55 @@ Snap:H
             TheAAxon:peck
         TheAKind:Sun
           w:Meadow_Sun
-            TheAIO:outside,keep:400
+            TheAIO:outside
             TheASunpit:shine
               TheAPass:Ray,makes:Ray
             TheASynapse:outside,pit:shine,as:Ray
             TheAAxon:light
         Born,count=3
-        TheAIO:hand,keep:200,after:Sun/outside,heard=5
-          TheAHeard:1,who:Snail_1,door:graze,after:1
-          TheAHeard:2,who:Snail_1,door:graze,after:1
-          TheAHeard:3,who:Snail_2,door:graze,after:1
-          TheAHeard:4,who:Snail_2,door:graze,after:1
-          TheAHeard:5,who:Snail_2,door:graze,after:1
-        TheASunpit:board,turns=9
-          TheAPass:Sign,makes:Sign Says,ran=9
+        TheAOutside,keep:600,heard:35,takes:32
+          TheAHeard:1,take:1,at:Sun,door:outside,beat:1
+          TheAHeard:2,take:2,at:Snail_1,door:graze,by:hand
+          TheAHeard:3,take:2,at:Snail_1,door:graze,by:hand
+          TheAHeard:4,take:3,at:Snail_2,door:graze,by:hand
+          TheAHeard:5,take:3,at:Snail_2,door:graze,by:hand
+          TheAHeard:6,take:3,at:Snail_2,door:graze,by:hand
+          TheAHeard:7,take:4,at:Sun,door:outside,beat:2
+          TheAHeard:8,take:5,at:Sun,door:outside,beat:3
+          TheAHeard:9,take:6,at:Sun,door:outside,beat:4
+          TheAHeard:10,take:7,at:Sun,door:outside,beat:5
+          TheAHeard:11,take:8,at:Sun,door:outside,beat:6
+          TheAHeard:12,take:9,at:Sun,door:outside,beat:7
+          TheAHeard:13,take:10,at:Sun,door:outside,beat:8
+          TheAHeard:14,take:11,at:Sun,door:outside,beat:9
+          TheAHeard:15,take:12,at:Sun,door:outside,beat:10
+          TheAHeard:16,take:13,at:Sun,door:outside,beat:11
+          TheAHeard:17,take:14,at:Sun,door:outside,beat:12
+          TheAHeard:18,take:15,at:Sun,door:outside,beat:13
+          TheAHeard:19,take:16,at:Sun,door:outside,beat:14
+          TheAHeard:20,take:17,at:Sun,door:outside,beat:15
+          TheAHeard:21,take:18,at:Sun,door:outside,beat:16
+          TheAHeard:22,take:19,at:Sun,door:outside,beat:17
+          TheAHeard:23,take:20,at:Sun,door:outside,beat:18
+          TheAHeard:24,take:21,at:Sun,door:outside,beat:19
+          TheAHeard:25,take:22,at:Sun,door:outside,beat:20
+          TheAHeard:26,take:23,at:Sun,door:outside,beat:21
+          TheAHeard:27,take:24,at:Sun,door:outside,beat:22
+          TheAHeard:28,take:25,at:Sun,door:outside,beat:23
+          TheAHeard:29,take:26,at:Sun,door:outside,beat:24
+          TheAHeard:30,take:27,at:Sun,door:outside,beat:25
+          TheAHeard:31,take:28,at:Sun,door:outside,beat:26
+          TheAHeard:32,take:29,at:Sun,door:outside,beat:27
+          TheAHeard:33,take:30,at:Sun,door:outside,beat:28
+          TheAHeard:34,take:31,at:Sun,door:outside,beat:29
+          TheAHeard:35,take:32,at:Sun,door:outside,beat:30
+        TheASunpit:knob
+          TheAPass:Tuning,makes:Tuning
+        TheASynapse:knob,pit:knob,as:Tuning
+        TheASunpit:board,turns=8
+          TheAPass:Sign,makes:Sign Says,ran=8
         TheASynapse:sign,from:J:Snail,pit:board,as:Sign
-          TheAWoke,count=6,pulses=9
+          TheAWoke,count=5,pulses=9
         TheASynapse:sign,from:J:Thrush,pit:board,as:Sign
           TheAWoke,count=3,pulses=3
         Says:Snail_1,is:0 leaves · full
@@ -82,37 +115,7 @@ Snap:H
       A:Sun
         TheAJ:Sun
         w:Meadow_Sun
-          TheAIO:outside,keep:400,heard=30,takes=30
-            TheAHeard:1,take,beat:1
-            TheAHeard:2,take=2,beat:2
-            TheAHeard:3,take=3,beat:3
-            TheAHeard:4,take=4,beat:4
-            TheAHeard:5,take=5,beat:5
-            TheAHeard:6,take=6,beat:6
-            TheAHeard:7,take=7,beat:7
-            TheAHeard:8,take=8,beat:8
-            TheAHeard:9,take=9,beat:9
-            TheAHeard:10,take=10,beat:10
-            TheAHeard:11,take=11,beat:11
-            TheAHeard:12,take=12,beat:12
-            TheAHeard:13,take=13,beat:13
-            TheAHeard:14,take=14,beat:14
-            TheAHeard:15,take=15,beat:15
-            TheAHeard:16,take=16,beat:16
-            TheAHeard:17,take=17,beat:17
-            TheAHeard:18,take=18,beat:18
-            TheAHeard:19,take=19,beat:19
-            TheAHeard:20,take=20,beat:20
-            TheAHeard:21,take=21,beat:21
-            TheAHeard:22,take=22,beat:22
-            TheAHeard:23,take=23,beat:23
-            TheAHeard:24,take=24,beat:24
-            TheAHeard:25,take=25,beat:25
-            TheAHeard:26,take=26,beat:26
-            TheAHeard:27,take=27,beat:27
-            TheAHeard:28,take=28,beat:28
-            TheAHeard:29,take=29,beat:29
-            TheAHeard:30,take=30,beat:30
+          TheAIO:outside,takes=30
           TheASunpit:shine,turns=30
             TheAPass:Ray,makes:Ray,ran=30
           TheASynapse:outside,pit:shine,as:Ray

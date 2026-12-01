@@ -1,0 +1,114 @@
+Waft:Journal/2026-11-30-5-story-here-or-there,desc:what the land page runs today — and how it could run a Book itself — with the flip of a switch
+  Post:Story here — or there,date:2026-11-30,by:Claude,series:Land,n:1
+   lede: |
+     You asked whether Land runs a runtime in the page, and whether it could run Story in the page too, or out of it, with a switch.
+     Short answers: yes it does; yes it could; and it is closer than it sounds, because **a runner is already just a page standing a
+     Ground**.  I tried it in a throwaway page: it got as far as reading the Book's toc and stopped for one reason — fixed 12-01 (you said go), and
+     now **JayaDoors runs in the land page with every step digest equal to the runner's**.  This post is the finding, the fix, and the rest
+     of the plan.
+    Ref:spec:AtheoryStory_todo.md,frame:Story growing up inside Atheory — the Desk and StoryFu and the leash
+    Ref:wormhole/Ground/Runner/toc.snap,frame:what a runner IS — a Ground that stands Story and takes jobs
+  Slide:What the land page runs today
+   text: |
+     `/Desk?G=Land` stands `A:Land` on the page's own House, with no Book under it, as role *hacker* (it may read anything and
+     write nothing).  Three things run here:
+
+     - **its own think** — the censuses (Atlas: what the code says · Electrode: what it does), the panes, the journey
+     - **creations** — `:pane play Meadow` runs a creation *in this tab*; its heart is the page's think
+     - **a wire** — the relay's read-only door, so `:ask run <Book>` drives a **runner** and shows its answer
+
+     So there is a runtime in the page already, but Books only ever run *there*, on a runner.
+    Ref:Land,frame:the page's think — the face once and the Ground once and then the rows
+    Ref:Land_ask,frame:one runner_ask from this page over its wire — run drives the runner never this page
+    Ref:verb::ask ping,frame:asks the runner from the hole — the same door runner_ask uses
+  Slide:A runner is a page standing a Ground
+   text: |
+     `/Desk?I=<id>&G=Runner` is a page like this one, standing `Ground:Runner` — which **stands on** `Ground:Story` (StoryFu.g, the
+     Story ported to .g).  A job is a row: `%Job:<Book>` on `A:Runner`.  The runner's think stands a **fresh Desk** for it — a House of
+     its own holding the Story for that Book — and drops the last one.
+
+     And Story inside a page is already proven: **AtheStoryInStory** runs a Story inside a Story, and **AtheStoryShow** leaves a Desk
+     standing so Storica can show it.
+    Ill:the same parts — two pages
+     art: |
+       runner page  /Desk?G=Runner           land page  /Desk?G=Land
+         Ground:Runner                           Ground:Land
+           stands Ground:Story  ◀── the switch ──▶  (could stand it too)
+         A:Runner/w:Runner                       A:Land/w:Land
+           %Job:JayaDoors,n=7,stood                %Job:JayaDoors   ← --here
+         H:Desk   ← one per job                  H:Desk   ← the same Desk
+           A:Story  (StoryFu)                       A:Story
+     caption: |
+       running here is standing what a runner stands — not inventing a second Story
+    Ref:Runner_stand,frame:a job's Desk — the last one reset and dropped and a fresh one stood
+    Ref:Runner_job,frame:a job is a row — the newest unstood one stands and the older are skipped
+    Ref:Book:AtheStoryInStory,frame:a Story inside a Story — the outer catches the inner standing still
+  Slide:The switch
+   text: |
+     One verb, `:story <Book> [--here]`:
+
+     - **there** (the default) — exactly `:ask run <Book>` today: the runner runs it, the page reads the answer
+     - **here** — the page stands `Ground:Story` once (`ground_include`), then writes `%Job:<Book>` on its own `A:Runner`; the same
+       `Runner_stand` stands a Desk in *this* tab, and Storica (or a pane) shows its steps
+
+     A hacker page refuses writes, so **here is check-only**: it compares against fixtures and never records them.  Fixtures still come
+     from runners.
+    Note
+     text: |
+       Why not just open a runner tab?  Because the point is the same screen: the code in a pane, the creature playing beside it,
+       and its Book stepping in the same tab, so a click on a step can open the line that made it.  The leash (AtheStoryInStory) already
+       lets an outer thing hold an inner Story between steps.
+    Ref:Desk_story,frame:stands a Book's Story in a Desk — the piece --here would call
+    Ref:wormhole/Ground/Story/toc.snap,frame:what standing Story loads — StoryFu and the Supervisor
+  Slide:Tried — and then fixed
+   text: |
+     In a headless Land page (no folder, touching no live tab) I called `Runner_stand(top, 'JayaDoors')` — exactly what a runner does
+     for a job.  It **worked up to the first read**: the page stood `H:Desk`, loaded StoryFu aside, stood `A:Story`, and the Story began.
+     Then it sat at `⏳ toc...` with `mode:new`.
+
+     Why: Story reads its Book through an elvis to the **Wormhole** ghost (`wh_op`), and `A:Wormhole` mounts only when a tab holds a
+     folder.  The land page reads code a different way — Atlas's **OriginNav**, read-only, from the server that sent the page.  So the
+     whole gap was one join.
+
+     **Fixed 2026-12-01**: a folderless page's cloud mount now tries the **server that sent it** first (OriginNav, reads fresh by stamp,
+     writes into OPFS scratch) and seeds the github mirror only when the server has no tree.  Re-run in a fresh page: `mode:check`, five
+     steps, each `ok:true`, each digest **byte-equal to the runner's fixture**.
+    Ill:what the page held — at 75 seconds
+     art: |
+       H:Desk
+         A:Desk / w:Desk
+           DeskRunner · DeskGround:Story · DeskAside · DeskBook:JayaDoors
+         A:Story / w:Story
+           The,story:JayaDoors
+           This,Story:JayaDoors
+           run:JayaDoors,done:0,total:1,mode:new     ← could not read its toc
+           see:⏳ toc...                              ← waiting on A:Wormhole — absent
+     caption: |
+       everything a runner stands — standing — except the one ghost that reads the wormhole
+    Note
+     text: |
+       The join was an edit to Housing.svelte.ts (every tab reloaded once).  It also ends the 2213-file github seed a land page used to
+       start with.  What is left of rung 2 is the verb (`:story <Book> --here`) and a sweep of the nine Jaya Books in-page.
+    Ref:Runner_stand,frame:what I called — the same standing a runner does for each job
+    Ref:Atlas_origin_nav,frame:the read-only tree a folderless page already has — what Wormhole would mount
+    Ref:src/lib/O/Housing.svelte.ts,frame:where Wormhole() mounts its nav — the one join rung 2 needs
+  Slide:What could bite
+   text: |
+     - **Fixtures were recorded on runners.**  A Book that sees the page's footprint (which ghosts are loaded, how deep boot went)
+       would differ here — CLAUDE.md warns of exactly this for the headless boot.  The pure Books (Theory, Pond, Jaya) see only their own
+       Run House, so they are the likely first to match.
+     - **Writes.**  Story writes Credulate files after a run; a hacker page must not.  --here needs a "write nothing" flag on the run.
+     - **The page's think.**  A Desk is its own House with its own clock, so a running Book should not stall the page — but a slow Book
+       next to a played creation is one tab doing both.
+    Ref:CLAUDE.md,frame:why a headless boot is not a gate — the same risk applies to a page
+  Slide:The plan — three rungs
+   text: |
+     1. **Present mode** (cheapest, no run): the journal and the land page read a Book's recorded snaps straight off the wormhole —
+        step by step, oaths beside them.  Read-only, nothing can drift.
+     2. **--here, check-only** — the join is in and JayaDoors matched the runner digest for digest.  Left: the verb, and the other eight
+        Jaya Books in-page.
+     3. **The switch on the page**: a here|there toggle beside each Book in the Exercise list, and `:story` in the hole.
+
+     Rung 1 is a few hours.  Rung 2 has answered its question (in-page fixtures match); the verb is small.
+    Ref:spec:AtheoryStory_todo.md,frame:present mode and the leash are already on its list
+    Ref:post:2026-11-30-1-the-journal,frame:the journal is where present mode would show a Book first

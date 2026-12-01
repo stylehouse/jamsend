@@ -6,7 +6,7 @@ Snap:H
         Doors:Sun — / Snail_1 graze
     A:Bed
       w:Bed
-        TheAIO:hand,after:Sun/outside
+        TheAOutside
         TheAKind:Snail
           w:Athe_Snail
             Leaf:1

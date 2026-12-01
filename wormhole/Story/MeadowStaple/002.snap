@@ -9,7 +9,7 @@ Snap:H
       A:Sun
         TheAJ:Sun
         w:Meadow_Sun
-          TheAIO:outside,keep:400
+          TheAIO:outside
           TheASunpit:shine
             TheAPass:Ray,makes:Ray
           TheASynapse:outside,pit:shine,as:Ray
@@ -144,13 +144,16 @@ Snap:H
             TheAAxon:peck
         TheAKind:Sun
           w:Meadow_Sun
-            TheAIO:outside,keep:400
+            TheAIO:outside
             TheASunpit:shine
               TheAPass:Ray,makes:Ray
             TheASynapse:outside,pit:shine,as:Ray
             TheAAxon:light
         Born,count=3
-        TheAIO:hand,keep:200,after:Sun/outside
+        TheAOutside,keep:600
+        TheASunpit:knob
+          TheAPass:Tuning,makes:Tuning
+        TheASynapse:knob,pit:knob,as:Tuning
         TheASunpit:board
           TheAPass:Sign,makes:Sign Says
         TheASynapse:sign,from:J:Snail,pit:board,as:Sign

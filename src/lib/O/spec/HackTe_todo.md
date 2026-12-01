@@ -7,6 +7,15 @@ The **technical-innard** half of the land's docs: how the room's pieces are buil
 
 ## 0. What to get on with next
 
+**THE JOURNEY AS WHERE YOU ARE (owner 2026-12-01: "we must make this hovering journey agent thing a representation of the dominance
+ hierarchy we are currently in, ie, where we are and what's happening on the screen, and can always be there for navigating back to the
+  Journal from a dip into this .md reference").**  First cut BUILT the same day: a trail on the journey's top line, shown even folded —
+   `⌂ the land › 📰 <post> · <slide> › § <the doc a ref dipped into>` — each crumb goes back to its place (the 📰 one reopens the Journal on
+    that slide; a dip scrolls to its pane).  It is face state today (`LandFace` `trail`, fed by `LandJournal`'s `onwhere`/`onfollow`).
+     **Owed — the real shape:** what holds what on the screen as ROWS (a `%Where` stack on w:Land the session keeps and a Book can swear
+      to), every room pushing its level (an area drawer, a played creation, a tour card, a Book stepping in a Desk), so the trail is the
+       screen's own hierarchy, not a journal special case.
+
 Rounding out, not new toys (owner 2026-11-23).  In order:
 0. **THE JOURNEY VIEWPORT — the limb of intent (owner 2026-11-23, unruled; resume-as-C lands here).**  *"resume as C means Waft captures what
     we're doing and controls it... quite a property-muncher? and also needs an attention trail going on... which needs to always be on the

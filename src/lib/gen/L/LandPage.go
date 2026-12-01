@@ -40,7 +40,7 @@ const PLAY_DIR_LAND = 'Ghost/Play'
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_L_LandPage(): string { return '0db16fc949b4d69e~g1' },
+    Ghostmeta_Ghost_L_LandPage(): string { return '639735e2467abf47~g1' },
 
 // LandPage.g — the land as a page: /Desk?I=<who>&G=Land, the code landscape (spec/Wordland_todo.md §0).  Waft:Everything's land
 //  What wears `main:Land,role:hacker`, so the derived Ground/Land carries Main:Land and Role:hacker, Auto stands A:Land/w:Land on
@@ -501,6 +501,9 @@ verbs_Land() {
         { name: 'kinds', where: 'terminal', writes: 0, args: '[Name]',
           desc: 'the observer — every kind a world has shown (how many, the most, what it carries, what it turns up inside), what its code speaks of and never showed, and what it showed that no line spells',
           run: (w, a) => H.Land_kinds(a) },
+        { name: 'journal', where: 'terminal', writes: 0, args: '[<post> [slide]]',
+          desc: 'the journal — dated posts on what is changing (wormhole/Journal/<date>-<name>, src/lib/L/journal.ts), read as slides over this page; refs open code, Books, runners',
+          run: (w, a) => ({ journal: { post: String(a.name || ''), slide: Number((a.args && a.args[1]) || 0) } }) },
         { name: 'slice', where: 'terminal', writes: 0, args: 'cut|merge|split|go <k> [act]',
           desc: 'the slices of looking — cut one now · merge k into the one before · split k before its act i · go back to k (acting there branches)',
           run: (w, a) => H.Land_slice(a) },

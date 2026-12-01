@@ -9,6 +9,12 @@
 **The nine Jaya Books are recorded** (2026-11-30, runner e747, mode new, then 9/9 ✓ in two sweeps) under their new names (AthePondJ* →
  Jaya*); every oath swore (Doors 4 · Hear 3 · Makes 3 · Post 4 · Tank 2 · Host 3 · Breed 4 · Life 3 · Tape 3).  MeadowStaple kept its fixtures.
 
+**One outside tape per world — BUILT 2026-11-30** (owner: "do the one outside tape per world").  The hand tape and its `after:` are gone:
+ `%TheAOutside` on a holder's world takes every arrival below it — a fed door's (`TheA_io`) and a hand's (`TheA_knock`) — in one order, each
+  with its take; `TheA_outside_replay` is the generic rewind; a tuning is a knock on the meadow's own `knob` door.  JayaTape + MeadowStaple
+   re-recorded (all 10 oaths).  A compartment with no `%TheAOutside` above it keeps its own `%TheAIO` tape (the AthePond Books, untouched).
+   The Journal's post `2026-11-30-one-tape-per-world` tells it.
+
 **Next, each needs the owner:**
 1. **/Radio's arrival as Js** — the plan source by source is `AtheoryNexus_todo.md` §3.8h; step 0 is standing the sources as As (most are rows or
     handles today).  It changes the live music page.
@@ -48,7 +54,7 @@ An **actor outside, an ECS inside**.  A J is an A (Atheory's unit of compartment
 | **breed** | a kind's code upgraded — every host takes it at the seam | `TheA_kind_push` → `variant:greedy` |
 | **gone · reap** | a J ends itself; its holder clears it at the edge | `Gone:pecked` → `TheA_reap` |
 | **edge** | the holder's own world, moved by the holder after its creatures run | Meadow's board |
-| **tape · rewind** | everything from outside is taped; replay = the same world | `TheAIO:outside` · `TheAIO:hand,after:Sun/outside` |
+| **tape · rewind** | ONE tape per world: everything from outside — a beat, a knock, a tuning — in order, each with the run that took it; replay = the same world | `TheAOutside` › `TheAHeard:7,take:5,at:Snail_2,door:graze,by:hand` · `TheAIO:outside` marks a fed door |
 | **knob** | a constant as a row; a tuning is news | `Knob:regrow,to:4` · `:tune regrow 2` |
 
 ## 3. The rules it keeps
@@ -58,13 +64,14 @@ An **actor outside, an ECS inside**.  A J is an A (Atheory's unit of compartment
 - A creature speaks when what it shows CHANGED (`watch` + `sends`), so a quiet one costs nobody anything.
 - Nobody ends anybody: a J writes its own `Gone`; its holder only reaps what said so.
 - Rows are an instance's own life (copied at birth); code is its kind's (shared, upgradable).
-- Everything from outside — a clock, a hand — is on a tape; then the present is a function of the tapes.
+- Everything from outside — a clock, a hand — is on the world's ONE tape (`%TheAOutside`, 2026-11-30); then the present is a function of
+   that tape, and `TheA_outside_replay` plays it back for any world.
 - Delivery keys (`to`, `from`, `sender`) never ride in a payload (`TheA_send` strips them and faults).
 
 ## 4. Where the code is
 
 - `Ghost/A/Theory.g` region **"The Sunpit, run by Theory — and J"**: `TheA_sunpit_turn`, `TheA_pit_check`, `TheA_host`, `TheA_kind_push`,
-   `TheA_reap`, `TheA_api`/`TheA_ears`/`TheA_poke_pit`, `TheA_poke_verb` (`:poke`), `TheA_hand_note`.  Ears by kind and inboxes live in
+   `TheA_reap`, `TheA_api`/`TheA_ears`/`TheA_poke_pit`, `TheA_poke_verb` (`:poke`), and the world's one tape: `TheA_outside`/`_hear`/`_took`/`_takes`/`_replay`, `TheA_knock`.  Ears by kind and inboxes live in
     `TheA_boundary` / `TheA_move`; the address in `TheA_send`.
 - `Ghost/A/AtheFishTesting.g`: the toys — `Athe_Snail`, `Athe_Thrush`, `Athe_Hawk`, `Athe_PostJ`, `Athe_Sun`, the tank's passes.
 - `Ghost/A/AtheTesting.g`: the Jaya Books.  `Ghost/L/WorkshopTesting.g`: MeadowStaple.
@@ -83,7 +90,7 @@ An **actor outside, an ECS inside**.  A J is an A (Atheory's unit of compartment
 | JayaHost | kinds as rows; hosts share nothing; a kind changed later changes only later hosts |
 | JayaBreed | a kind's code upgraded reaches every host at the seam; a J of no kind keeps its own |
 | JayaLife | a J ends itself; reaped at the edge; a newborn hosted; a pulse to the gone spills, saying why |
-| JayaTape | a tape-fed door is not a hand's; every hand knock is taped with how far the outside had got |
+| JayaTape | a tape-fed door is not a hand's; the outside and a hand share one tape, in order, each arrival with its take |
 | MeadowStaple | the ecology by hand; rewound from nothing = the same; a branch differs then converges (a conservation law) |
 
 ## 6. Ideas not built — kept, some of them wild
@@ -117,4 +124,4 @@ An **actor outside, an ECS inside**.  A J is an A (Atheory's unit of compartment
 - **Time scrubbing in the face** — `:rewind` as a slider on the play bar; each beat a replay (cheap at Meadow's size); a branch as a fork in a
    timeline drawn under the tour.
 - **Conservation laws as oaths** — MeadowStaple found one by accident (knocks change when, not how much); a Book could hunt for invariants
-   automatically by replaying with perturbed hand tapes.
+   automatically by replaying with perturbed knocks on the tape.
