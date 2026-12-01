@@ -658,7 +658,7 @@ async function main() {
 		}
 	}
 
-	// ⓘ ONE SOCKET PER TAB (2026-11-16, Social_demarcation_todo §0.5 stage 1 — Tribunal.g Carrier_join, dark until armed).  The
+	// ⓘ ONE SOCKET PER TAB (2026-11-16, Social_demarcation_todo §0.5 stage 1 — Tribunal.g Carrier_join, the only road since 2026-12-02).  The
 	//  client merges the Lies channel and the Swarm station onto ONE ws: it dials ?addr=<soul> (the door), says `become <role>`,
 	//   then the soul hello and the body hello.  The relay needs no change for that — this is the contract proving it: every name
 	//    the tab answers to lands on that one socket exactly once, and a twin tab doing the same at a session seat stays apart.

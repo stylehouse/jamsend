@@ -1,8 +1,8 @@
 Credulation,of_Book:HohoKeep
-  run=0,at=1795865041.109,ok,ok_pct,mode:check
-    TheACode:Ground/Core,dige:096b6f646d4e5023
+  run=0,at=1796080919.333,ok,ok_pct,mode:check
+    TheACode:Ground/Core,dige:5a9269db532aca7d
     TheACode:Ground/Story,dige:bc4aa051895d3d3b
-    uses:Ghost_A_Theory,dige:8f2cd74ee2919c7f~g1
+    uses:Ghost_A_Theory,dige:a86859aea345f06e~g1
     uses:Ghost_A_Stuffica,dige:a2cd05495a578c4e~g1
     uses:Ghost_A_Ground,dige:a62c724528ac05e1~g1
     uses:Ghost_O_Supervisor,dige:090ebbf8d33caec4~g1

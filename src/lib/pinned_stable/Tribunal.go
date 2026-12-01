@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_N_Tribunal(): string { return '8f51a3d0dfa19017~g1' },
+    Ghostmeta_Ghost_N_Tribunal(): string { return '16d0ef5390a6ce12~g1' },
 
 
 // Tribunal — a peer connection's reputation, constantly on trial (spec §4.1, §11.2).
@@ -131,9 +131,23 @@ async Socket_real(w) {
         for (const ch of s) { if ('0123456789abcdefABCDEF'.indexOf(ch) < 0) { return false } }
         return true
     }
+    // a DOOR is an identity or a session seat of one (<prepub>_N, a sibling tab's station) — which tenant answers for us.  The DIAL
+    //  rule below stays is_addr alone: a station at <prepub>_N dialled bare before the merge and still does (its hello wants the seat).
+    let is_door = (s) => {
+        let i = String(s || '').indexOf('_')
+        return is_addr(i > 0 ? String(s).slice(0, i) : String(s || ''))
+    }
+    // ONE SOCKET, MANY TENANTS (Carrier_join, below): the dial asks for the first tenant's address that is an IDENTITY — the
+    //  station's door — so the relay's own-door rule (qaddr) still applies when the Lies channel dialled first.  With one tenant
+    //   (a runner, the editor) this reads exactly the w's own Peering, as it always did.
     let home = () => {
-        let peering = w.o({ Peering: 1 })[0]
-        let addr = (peering && (peering.sc.address || peering.sc.name)) || ''
+        let addr = ''
+        for (const tw of ((port && port.tenants) || [w])) {
+            let peering = tw.o({ Peering: 1 })[0]
+            let a = (peering && (peering.sc.address || peering.sc.name)) || ''
+            if (!addr) { addr = a }
+            if (is_door(a)) { addr = a; break }
+        }
         let base = scheme + '://' + location.host + '/relay'
         if (ROLE_IS_NOT_AN_ADDRESS && !is_addr(addr)) { return base }
         return base + '?addr=' + encodeURIComponent(addr)
@@ -147,6 +161,10 @@ async Socket_real(w) {
     let last_who = null   // the last presence answer's signature — who_ok is noted on CHANGE only
     let ws = null
     let intentional = false   // port.close() was called — stay down, do not re-dial
+    let last_rx = Date.now()  // when ANY frame last arrived — the liveness clock (see the silence watch at the bottom)
+    let alive_probe_at = 0    // when we sent the liveness probe still unanswered, else 0
+    let dial_at = 0           // when the current socket was dialled — a dial stuck CONNECTING is the silence watch's too
+    let closed_at = 0         // when the current socket closed — CLOSED past the longest backoff means the re-dial was lost
     let tries = 0             // reconnect attempt counter (drives the backoff)
     let stable_timer = null   // set on open; fires tries=0 ONLY if the socket survives STABLE_MS, so a
     //                           flapping open→die never resets the backoff (cleared by onclose)
@@ -220,10 +238,24 @@ async Socket_real(w) {
     //    ping/pong/ack are already filtered by the callers, so the ring stays the meaningful events.
     let note = (line, warn) => {
         (warn ? console.warn : console.log)(line)
-        try { let lg = (w.c.relay_log = w.c.relay_log || []); lg.push({ line: String(line), at: Date.now() }); if (lg.length > 60) lg.shift() } catch (e) {}
+        for (const tw of ((port && port.tenants) || [w])) {
+            try { let lg = (tw.c.relay_log = tw.c.relay_log || []); lg.push({ line: String(line), at: Date.now() }); if (lg.length > 60) lg.shift() } catch (e) {}
+        }
     }
-    let port = {
+    let port = null
+    port = {
         type: 'websocket', real: 1, ws: null,
+        // the worlds this ONE socket carries (Carrier_join).  [w] alone until a second world joins.
+        tenants: [w],
+        // the dial this socket last made, and the hello_ok it last heard — a tenant joining an open socket reads them
+        url: '',
+        hello_ok_at: 0,
+        last_hello_ok: null,
+        // down_since — when the relay was last NOT reachable (ms), 0 while OPEN.  Born down: a socket that
+        //  never opened is the "relay not reachable" a pocket-player falls to its SoundPool on (Radio_relay_down).
+        down_since: Date.now(),
+        is_open() { return !!ws && ws.readyState === WebSocket.OPEN },
+        ready_state() { return ws ? ws.readyState : -1 },   // 0 CONNECTING · 1 OPEN · 2 CLOSING · 3 CLOSED · -1 no socket
         send(frame) {
             let h = frame && frame.header
             if (!ws || ws.readyState !== WebSocket.OPEN) {
@@ -265,7 +297,37 @@ async Socket_real(w) {
             else if (!h && verbose) note(`🛰 ws SEND (control)`)
             wire(frame)
         },
-        recv(frame) { return H.Peeroleum_deliver(w, frame) },
+        recv(frame) { return H.Peeroleum_deliver(port.pick(frame), frame) },
+        // pick — which tenant world an envelope frame is for.  One tenant: that one (every tab today).  Several (one socket):
+        //  (1) a runner_ask/ghost_compile, or any kind exactly one tenant has a handler for (w.c.on — the kinds are disjoint:
+        //   Lies hears rungo/become_book/runner_ask/ping/pong/advertise/run_*/wormhole_*/grant_offer, Swarm hears pier_*/
+        //    pulse/swarm_hi/ferry*/reach*/repli_*/…); (2) an ack (no handler) goes where a Pier is EXACTLY its sender — the Lies
+        //     world's lone-Pier shortcut would otherwise claim every ack; (3) else the door tenant for an identity-shaped to,
+        //      the first tenant for a role.  @channel frames are fanned by deliver_soon, not picked.
+        pick(frame) {
+            let ts = port.tenants
+            if (ts.length === 1) { return ts[0] }
+            let h = (frame && frame.header) || {}
+            let by_kind = ts.filter((tw) => tw.c && tw.c.on && tw.c.on[h.type])
+            if (by_kind.length === 1) { return by_kind[0] }
+            let from = String(h.from || '')
+            for (const tw of ts) {
+                for (const pg of tw.o({ Peering: 1 })) { if (pg.o({ Pier: 1, pub: from })[0]) { return tw } }
+            }
+            if (is_door(h.to)) { let d = port.door(); if (d) { return d } }
+            return ts[0]
+        },
+        // door — the tenant whose Peering is an identity (the station); null when only role channels ride this socket
+        door() {
+            for (const tw of port.tenants) {
+                let pg = tw.o({ Peering: 1 })[0]
+                let a = (pg && (pg.sc.address || pg.sc.name)) || ''
+                if (is_door(a)) { return tw }
+            }
+            return null
+        },
+        // door_moved — the address home() would dial now differs from the dial this socket made (a door tenant joined late)
+        door_moved() { return !!port.url && home() !== port.url },
         // Multicast control (spec §18): a claim reserves an @channel to publish on; a subscribe binds
         //  us into the relay's per-channel fan-out set so a single upload reaches us. These are relay control
         //   frames (no header — routed aside by handleControl, not delivered), sent through this.send so they
@@ -297,8 +359,16 @@ async Socket_real(w) {
     //   packet.  Every inbound frame USED to ride its own H.post_do → H.todo, drained one-per-50ms under the
     //    beliefs mutex — the pile that death-spiralled the editor.  Fallback to the old per-frame post_do if
     //     the app half hasn't deposited Lies_deliver_soon yet (the boot window before LiesLies mounts).
-    let deliver_soon = (frame) => H.Lies_deliver_soon ? H.Lies_deliver_soon(w, frame) : H.post_do(async () => { await port.recv(frame) }, { see: 'tribunal_deliver_frame' })
+    let deliver_one = (tw, frame) => H.Lies_deliver_soon ? H.Lies_deliver_soon(tw, frame) : H.post_do(async () => { await H.Peeroleum_deliver(tw, frame) }, { see: 'tribunal_deliver_frame' })
+    // a topic frame (to:@channel) goes to EVERY tenant — each scans its own Peerings' subs; anything else to the one pick() names
+    let deliver_soon = (frame) => {
+        let to = frame && frame.header && frame.header.to
+        if (port.tenants.length > 1 && to != null && String(to)[0] === '@') { for (const tw of port.tenants) { deliver_one(tw, frame) } ; return }
+        deliver_one(port.pick(frame), frame)
+    }
     let on_message = (ev) => {
+        last_rx = Date.now()
+        alive_probe_at = 0
         // A binary message is a buffer-carrying frame ([header JSON]\n[raw buffer]); decode it and batch it
         //  (a booked frame — Peeroleum_deliver books + inbox.do() under the mutex, which the batcher provides).
         if (ev.data instanceof ArrayBuffer) {
@@ -357,30 +427,39 @@ async Socket_real(w) {
                 //        quietly stops being adopted.  Fan out instead, exactly as `w.c.on[type]` is a
                 //         registry: every listener hears every hello_ok, and one throwing does not rob
                 //          the others.  `w.c.on_hello` stays supported for any caller still assigning it.
-                if (w.c) {
+                port.hello_ok_at = Date.now()
+                port.last_hello_ok = frame
+                // …and across every TENANT of this socket (one socket per tab): each world's hooks hear every ack — except an ack for a
+                //  seat one tenant asked for itself (the Lies channel's dodge seat, w.c.hello_want), which is that tenant's alone: the
+                //   station's arbiter hook would read <prepub>_9xxx as its own door being refused and rehome there.
+                let asker = port.tenants.find((tw) => tw.c && tw.c.hello_want && String(tw.c.hello_want) === String(frame.addr || ''))
+                for (const tw of (asker ? [asker] : port.tenants)) {
+                    if (!tw.c) { continue }
                     let heard = []
-                    if (Array.isArray(w.c.on_hello_list)) { heard = w.c.on_hello_list }
-                    if (typeof w.c.on_hello === 'function') { heard = heard.concat([w.c.on_hello]) }
+                    if (Array.isArray(tw.c.on_hello_list)) { heard = tw.c.on_hello_list }
+                    if (typeof tw.c.on_hello === 'function') { heard = heard.concat([tw.c.on_hello]) }
                     for (const fn of heard) { try { fn(frame) } catch (e) { console.log('🪪☠ on_hello hook threw', e) } }
                 }
                 return
             }
             if (frame.control === 'hello_error') { note(`🪪☠ relay refused hello: ${frame.reason}`, true); return }
+            if ((frame.control === 'who_ok' || frame.control === 'who_error') && frame.corr === 'alive') return   // our own liveness probe (below) — not a presence answer
             if (frame.control === 'who_ok' || frame.control === 'who_error') {
                 let sig = frame.control + ':' + ((frame.online || []).join(',')) + ':' + (frame.reason || '')
                 if (sig !== last_who) {
                     last_who = sig
                     note(`👥 ws RECV ${frame.control}${frame.online ? ' ' + frame.online.length + '/' + frame.asked + ' online' : ''}${frame.reason ? ' — ' + frame.reason : ''}`)
                 }
-                if (w.c && w.c.on_who) { try { w.c.on_who(frame) } catch (e) { console.log('👥☠ on_who threw', e) } }
+                for (const tw of port.tenants) { if (tw.c && tw.c.on_who) { try { tw.c.on_who(frame) } catch (e) { console.log('👥☠ on_who threw', e) } } }
                 return
             }
             // ANY OTHER CONTROL → the registry (2026-09-17), the same fan-out shape as on_hello_list: a
             //  ghost that wants a server-originated control (the dev server's `docindex` push is the first)
             //   pushes a fn onto w.c.on_control_list and reads frame.control itself.  One throwing does not
             //    rob the others; a frame nobody wants still gets its note below and nothing else.
-            if (w.c && Array.isArray(w.c.on_control_list)) {
-                for (const fn of w.c.on_control_list) { try { fn(frame) } catch (e) { console.log('🛰☠ on_control hook threw', e) } }
+            for (const tw of port.tenants) {
+                if (!(tw.c && Array.isArray(tw.c.on_control_list))) { continue }
+                for (const fn of tw.c.on_control_list) { try { fn(frame) } catch (e) { console.log('🛰☠ on_control hook threw', e) } }
             }
             if (frame.control !== 'docindex') note(`🛰 ws RECV control:${frame.control}${frame.role ? ' role=' + frame.role : ''}`)
             if (frame.control === 'error') console.log('🛰☠ relay refused:', frame.error)
@@ -393,6 +472,9 @@ async Socket_real(w) {
     }
     let connect = () => {
         let url = home()
+        port.url = url
+        dial_at = Date.now()
+        closed_at = 0
         ws = new WebSocket(url)
         port.ws = ws
         ws.binaryType = 'arraybuffer'   // so a binary frame arrives as ArrayBuffer (sync-decodable), not a Blob
@@ -405,12 +487,19 @@ async Socket_real(w) {
             //      still clears the counter a beat later.  onclose cancels the timer so it can't fire post-drop.
             clearTimeout(stable_timer)
             stable_timer = setTimeout(() => { tries = 0 }, STABLE_MS)
+            port.down_since = 0
+            port.hello_ok_at = 0
+            port.last_hello_ok = null
+            last_rx = Date.now()
+            alive_probe_at = 0
             note(`🛰 ws OPEN ${url} — flushing ${pending.length} buffered`)
             let q = pending.splice(0); for (const f of q) wire(f)
             for (const cb of open_hooks) { try { cb() } catch (e) {} }   // re-run consumer open work (relay `become`) on every (re)connect
         }
         ws.onclose = (ev) => {
             clearTimeout(stable_timer)   // a pending "proved stable" reset must not fire after a drop
+            if (!port.down_since) port.down_since = Date.now()
+            closed_at = Date.now()
             note(`🛰 ws CLOSE code=${ev.code} clean=${ev.wasClean}${intentional ? ' (intentional)' : ''}`)
             // the bulk lane is pure repli_page — ephemeral, worthless once stale, self-heals via the
             //  sink's own re-ask — so it drops on close exactly like the noisy/run_phase frames above,
@@ -428,7 +517,97 @@ async Socket_real(w) {
         ws.onmessage = on_message
     }
     connect()
+    // THE SILENCE WATCH (2026-10-21, prod: the daemon's event loop blocked 17s, the relay terminated its socket for a missed
+    //  pong, and the daemon NEVER RE-DIALLED — the close never reached it (it dials through Caddy, which kept the client
+    //   leg open), so it sat "OPEN" on a dead socket while every repli_want to it was dropped.  The relay's ping/pong only
+    //    protects the RELAY's view; a browser WebSocket cannot send pings, so this side had no liveness at all.)
+    //  Quiet for 30s ⇒ ask the relay a `who` it always answers (who_ok, or who_error when unbound — any reply proves the
+    //   path).  No frame within 15s of that ⇒ the socket is dead: drop it WITHOUT waiting on a close handshake that a
+    //    half-open socket never completes, and dial again.  A busy socket never probes (traffic resets the clock).
+    // …AND A DIAL THAT NEVER LANDS (2026-10-23, the daemon: relay down 14 HOURS, never re-dialled).  A socket stuck in
+    //  CONNECTING — an upgrade the proxy accepted and never answered, the vite-restart race — fires neither onopen nor
+    //   onclose, so the backoff never runs and this watch (OPEN-only) never looked.  20s CONNECTING ⇒ abandon and dial again.
+    let redial = (why) => {
+        note(`🛰 ws ${why} — dropping the socket and re-dialling`, true)
+        alive_probe_at = 0
+        let dead = ws
+        dead.onopen = dead.onclose = dead.onerror = dead.onmessage = null
+        try { dead.close() } catch (e) {}
+        clearTimeout(stable_timer)
+        if (bulkQ.length) { bulkQ.length = 0; note_bulk_depth() }   // stale pages, exactly as onclose drops them
+        if (!port.down_since) port.down_since = Date.now()
+        try { connect() } catch (e) { closed_at = Date.now(); note(`🛰☠ ws re-dial threw: ${e && e.message}`, true) }
+    }
+    let last_redial = 0
+    let silence = setInterval(() => {
+        if (intentional) { clearInterval(silence); return }
+        // THE BLANKET RULE (owner 2026-10-23: *"maybe the whole thing could have a … 'connected || reconnect()' thing?"*).
+        //  The cases below each name a way a socket dies; this one doesn't care which.  Not OPEN for 90s, whatever the state
+        //   (a CLOSING that never finishes, a case nobody has met yet) ⇒ re-dial, at most once a minute.
+        if (!(ws && ws.readyState === WebSocket.OPEN) && port.down_since && Date.now() - port.down_since > 90000 && Date.now() - last_redial > 60000) {
+            last_redial = Date.now()
+            redial(`NOT OPEN ${Math.round((Date.now() - port.down_since) / 1000)}s (state ${ws ? ws.readyState : 'none'})`)
+            return
+        }
+        if (ws && ws.readyState === WebSocket.CONNECTING && dial_at && Date.now() - dial_at > 20000) {
+            redial(`STUCK CONNECTING ${Math.round((Date.now() - dial_at) / 1000)}s`)
+            return
+        }
+        // CLOSED for longer than the backoff can explain (cap 15s + jitter) ⇒ the scheduled re-dial never happened.
+        if (ws && ws.readyState === WebSocket.CLOSED && closed_at && Date.now() - closed_at > 30000) {
+            redial(`CLOSED ${Math.round((Date.now() - closed_at) / 1000)}s with no re-dial pending`)
+            return
+        }
+        if (!ws || ws.readyState !== WebSocket.OPEN) return
+        let now = Date.now()
+        if (!alive_probe_at && now - last_rx > 30000) {
+            alive_probe_at = now
+            try { ws.send(JSON.stringify({ control: 'who', addrs: [], corr: 'alive' })) } catch (e) {}
+            return
+        }
+        if (alive_probe_at && now - alive_probe_at > 15000) {
+            redial(`SILENT ${Math.round((now - last_rx) / 1000)}s — the relay did not answer a liveness probe`)
+        }
+    }, 5000)
+    if (silence && silence.unref) silence.unref()
     w.o({ transport: 1, type: 'websocket' })[0].c.port = port
+
+},
+// ── ONE SOCKET PER TAB (Social_demarcation_todo §0.5; AtheoryNexus_todo §0.0 E "Identity drawn together") ──────────────
+//  A tab used to hold two relay sockets, both hello-binding the same key: the Lies channel (w:Lies — become <role>, the flock
+//   proof, the dev controls) and the Swarm station (w:Swarm — the friends' door, ?addr=<prepub>).  Carrier_join is the one
+//    carrier instead: the FIRST world to join stands the socket (Socket_real) and the rest become TENANTS of it — same port, their
+//     own %transport row pointing at it, their own w.c.on handler tables.  Inbound, the port picks the world per frame (port.pick:
+//      by handler kind, then by Pier, then door|role); control frames fan to every tenant's hooks; outbound needs nothing.  The
+//       relay is unchanged — one ws wearing a role and several identity binds is already legal to it.
+//  THE ONLY ROAD since 2026-12-02 (§0.5: walked on a music page, a runner and the editor, then the second dial and its switch were
+//   deleted).  Books never reach here: their stations ride mock carriers.
+// Carrier_join — the socket for world w: the tab's ONE port (top.c.carrier), standing it on the first join.  Returns the port.  A door tenant (an identity Peering) joining a socket that dialled bare
+//   re-dials it at the door, so the relay's own-door rule (qaddr) holds for to:<prepub> — the twin-tab doubling cure depends on it.
+Carrier_join(w) {
+    let top = this.top_House ? this.top_House() : null
+    let car = top && top.c.carrier
+    if (!car || !car.port) {
+        this.Socket_real(w)
+        let port0 = w.o({ transport: 1, type: 'websocket' })[0]?.c.port
+        if (port0 && top) {
+            top.c.carrier = { port: port0, at: Date.now() }
+            console.log('🛰 one socket — ' + String(w.sc.w || '?') + ' stands the carrier')
+        }
+        return port0
+    }
+    let port = car.port
+    if (!port.tenants.includes(w)) {
+        port.tenants.push(w)
+        let tr = w.o({ transport: 1, type: 'websocket' })[0] || w.i({ transport: 1, type: 'websocket' })
+        tr.c.port = port
+        console.log('🛰 one socket — ' + String(w.sc.w || '?') + ' joins as a tenant (' + port.tenants.length + ' on it)')
+        if (port.door_moved()) {
+            console.log('🛰 one socket — the door joined late: re-dialling at the identity address')
+            port.rehome()
+        }
+    }
+    return port
 
 },
 // Tribunal_activate_websocket — point the live %active_transport at the websocket carrier WITHOUT

@@ -366,7 +366,7 @@ Swarm_listened(w, ident, frame):
     }
     if (!frame.id || typeof this.Stoker_listened !== 'function') return
     // `secs`: the track ended there after that long (a newer listener; an older one only says it started)
-    this.Stoker_listened(String(from), String(frame.id), typeof frame.secs === 'number' ? frame.secs : null)
+    this.Stoker_listened(String(from), String(frame.id), typeof frame.secs === 'number' ? frame.secs : null, frame.stay ? 1 : 0)
 
 // hear a suggestion: sealed friends only (a stranger's is a %rebuff, nothing lands).  Mint
 //  the same referring shape under MY pier for them, stash it, confirm with suggest_got.

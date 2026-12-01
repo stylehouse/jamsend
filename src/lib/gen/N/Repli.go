@@ -12,7 +12,7 @@ import { APP_DATA_DIR } from "$lib/app_data_dir"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_N_Repli(): string { return '42c0aa6f48304d17~g1' },
+    Ghostmeta_Ghost_N_Repli(): string { return 'dc6ae47804267aa9~g1' },
 
 // Repli.g — the PAGINATED STREAMING C** REPLICATION protocol.  Extracted from Ghost/Story/MusuTesting.g's
 //  //#region repli (the Radiobuddies regroup — spec: src/lib/O/spec/Radiobuddies_handover.md): shared,
@@ -1037,10 +1037,14 @@ Repli_xfer_get() {
 //   played, secs — the listener's report that the track ENDED there after `secs` (Radio_open, at the next track).
 //              `played` counts the ones that ran 30s or more (the early-skip "meh" is under 20s); `secs` sums them,
 //               each capped at 20 minutes because it is wall time and a pause counts.  This is the real "listened".
+//   stayed — SECONDS ON THE PAGE: the listener says "still here" every 20s while one of my tracks is up (Radio_hide_arm), so a page
+//              killed without a pagehide still counted.  heard (tracks begun) − played (ran 30s+) ≈ skips; stayed is how long they stayed.
 //   heisted — a Heist body served to its LAST chunk (Repli_serve_chunks): a whole track that left for their disk.
-//  Each once per friend+track per page life, so re-asks and repeat reports add nothing.
+//  Each once per friend+track per DAY (the key carries the day — a daemon's page life is a week, and "once per life" stopped counting
+//   a re-listen for good), so re-asks and repeat reports add nothing.
 //  PER ACCOUNT, NOT ON IT: `.jamsend/account/<me>/tally.snap` beside the account's toc.snap (one
-//   `Tally:<prepub>,heard:N,played:N,secs:N,heisted:N,last:<s>` line per friend).  The toc.snap holds the key and is rewritten whole on
+//   `Tally:<prepub>,heard:N,stayed:N,played:N,secs:N,heisted:N,last:<s>,since:<s>,friendly:<name>` line per friend; since and
+//    friendly are copied off their %Pier at each write, so a reader needs no account toc beside it).  The toc.snap holds the key and is rewritten whole on
 //    every change, so counts never ride it.  They sit on top.c and are read-add-written every 5 minutes; a restart
 //     loses at most one window.  Only a humdinger counts (a music page or the daemon), so no Book's runner writes one.
 Repli_tally(me, to, kind, id, secs) {
@@ -1050,18 +1054,41 @@ Repli_tally(me, to, kind, id, secs) {
     let m = String(me).slice(0, 16)
     let k = String(to).slice(0, 16)
     if (m === k) return
+    let day = Math.floor(Date.now() / 86400000)
+    if (t.day !== day) { t.day = day; t.seen = {} }
     let once = kind + ':' + m + ':' + k + ':' + String(id || '')
     if (t.seen[once]) return
     t.seen[once] = 1
     let mine = t.add[m] || (t.add[m] = {})
     let r = mine[k] || (mine[k] = {})
-    if (kind === 'played') {
+    if (kind === 'stayed') {
+        r.stayed = (r.stayed || 0) + Math.max(0, Math.min(30, Math.round(+secs || 0)))
+    } else if (kind === 'played') {
         let s = Math.max(0, Math.min(1200, Math.round(+secs || 0)))
         r.secs = (r.secs || 0) + s
         if (s >= 30) r.played = (r.played || 0) + 1
     } else r[kind] = (r[kind] || 0) + 1
     r.last = Math.floor(Date.now() / 1000)
     if (!t.timer) t.timer = setTimeout(() => { t.timer = 0; this.Repli_tally_flush() }, 300000)
+
+},
+// Repli_tally_names — {<prepub>: {friendly, since}} off the station's Piers for account `me`, for the tally line.  The name is a
+//  display copy: commas and line breaks out, so the line still parses.  No station (a Book, a bare daemon) ⇒ {}.
+Repli_tally_names(me) {
+    let out = {}
+    let top = this.top_House ? this.top_House() : null
+    let sw = top ? top.o({ A: 'Clustation' })[0]?.o({ w: 'Swarm' })[0] : null
+    if (!sw) return out
+    for (const peering of sw.o({ Peering: 1 })) {
+        if (me && peering.sc.name && String(peering.sc.name).slice(0, 16) !== String(me).slice(0, 16)) continue
+        for (const p of peering.o({ Pier: 1 })) {
+            let k = String(p.sc.pub || '').slice(0, 16)
+            if (!k || out[k]) continue
+            let friendly = String(p.sc.friendly || p.o({ Peering: 1 })[0]?.sc?.friendly || '').replace(/[,\n\r]+/g, ' ').trim()
+            out[k] = { friendly: friendly, since: +p.sc.since || 0 }
+        }
+    }
+    return out
 
 },
 // Repli_tally_flush — add this window's counts to each account's file and write it back.  No nav (a phone) keeps them.
@@ -1079,12 +1106,15 @@ async Repli_tally_flush() {
         let rows = {}
         let text = null
         try { text = await nav.read_file(dir, 'tally.snap') } catch (er) { text = null }
-        const KEYS = ['heard', 'played', 'secs', 'heisted']
+        const KEYS = ['heard', 'stayed', 'played', 'secs', 'heisted']
+        let names = this.Repli_tally_names(me)
         for (const line of String(text || '').split('\n')) {
             let x = line.match(/^Tally:([0-9a-f]{16})((?:,[a-z]+:\d+)*)/)
             if (!x) continue
             let r = rows[x[1]] = {}
             for (const kv of x[2].split(',').slice(1)) { let [key, v] = kv.split(':'); r[key] = +v }
+            let fm = line.match(/,friendly:(.*)$/)
+            if (fm) { r.friendly = fm[1] }
         }
         for (const k of Object.keys(add)) {
             let r = rows[k] || (rows[k] = {})
@@ -1092,7 +1122,9 @@ async Repli_tally_flush() {
             r.last = Math.max(r.last || 0, add[k].last || 0)
         }
         let out = Object.keys(rows).sort((p, q) => (rows[q].last || 0) - (rows[p].last || 0))
-            .map(k => 'Tally:' + k + KEYS.map(key => ',' + key + ':' + (rows[k][key] || 0)).join('') + ',last:' + (rows[k].last || 0))
+            .map(k => 'Tally:' + k + KEYS.map(key => ',' + key + ':' + (rows[k][key] || 0)).join('') + ',last:' + (rows[k].last || 0)
+                + ((names[k] && names[k].since) || rows[k].since ? ',since:' + ((names[k] && names[k].since) || rows[k].since) : '')
+                + (names[k] && names[k].friendly ? ',friendly:' + names[k].friendly : (rows[k].friendly ? ',friendly:' + rows[k].friendly : '')))
         try { await nav.write_file(dir, 'tally.snap', out.join('\n') + '\n') }
         catch (er) {
             let back = t.add[me] || (t.add[me] = {})

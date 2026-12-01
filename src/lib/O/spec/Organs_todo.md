@@ -52,6 +52,11 @@
 - **Tally** (2026-11-21): `Repli_tally` counts per friend into `.jamsend/account/<me>/tally.snap` every 5 minutes:
    `heard` (their report that a track started), `played`/`secs` (their report that it ended, ≥30s, capped 20 min) and
     `heisted` (a Heist served to its last chunk).  Owed: a page close loses its last track's `secs`; nothing shows it yet.
+   **2026-12-02:** + `stayed` (their report, sent WHILE it plays, that a track passed 20s — a killed tab can't lose it, so
+    heard − stayed = left inside 20s) and `since`/`friendly` copied off the %Pier at each write.  Unverified live (no music tab up);
+     prod needs a push to send `stay`.  ⚠ prod's `7950f300` tally and account toc both stopped 2026-11-28 07:34 UTC — that page has
+      not run since, so nothing after it is counted.  Owed (owner: "capture the Invitee's progress"): the steps BEFORE a seal
+       (link opened, named, hello sent) live only on the visitor — the issuer learns nothing until the hello lands.
 
 ### Peeroleum, Reliable, Presence (`Ghost/N/`)
 - **Front door:** `Peeroleum_spec.md`, `Presence_todo.md`.

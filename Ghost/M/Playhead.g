@@ -658,6 +658,16 @@ Radio_hide_arm(radio):
     if (radio.c.hide_armed || typeof window === 'undefined' || !this.top_House().c.humdinger) return
     radio.c.hide_armed = 1
     window.addEventListener('pagehide', () => { try { this.Radio_tell_ended(radio) } catch (er) {} })
+    // TIME ON THE PAGE (owner 2026-12-02: "an amount of time they stayed on the page … syncing up every 20s").  Every 20s while a
+    //  friend's track is up, tell that track's source "still here" — so a page killed without a pagehide still counted every 20s it
+    //   was open.  heard (tracks begun) already says how many skips; this says how long.  The source adds it up (Repli_tally 'stayed').
+    let beat = setInterval(() => {
+        if (this.top_House().stopped) { clearInterval(beat); return }
+        let rec = radio.c.rec
+        if (rec && !(typeof document !== 'undefined' && document.hidden && !radio.c.tuned)) {
+            try { this.Stoker_tell_listened(radio.c.w, rec, 20, 1) } catch (er) {}
+        }
+    }, 20000)
 
 // Radio_tell_ended — the track playing now has ended here: tell its source how long it really played (owner 2026-11-21:
 //  "the client [should] send actually-listened stats up").  Wall time since its open, so a pause counts; the source caps

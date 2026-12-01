@@ -2,11 +2,11 @@
 //  origin: A opens the music page, names itself and mints an invite through the Door; B opens that invite, names itself and
 //   joins.  Then both sit for a while and the script reads each console and each relay frame log.  Made for the one-socket
 //    rollout (Social_demarcation_todo §0.5 stage 2: "flip on the HEADLESS newcomer only — the walk is the gate"), but it is just
-//     the seal walk: drop ONE_SOCKET=1 and it walks the two-socket road.
+//     the seal walk (one socket per tab is the only road since 2026-12-02).
 //  Usage: node scripts/friends_eye.mjs <origin e.g. http://172.17.0.1:9091> <outprefix> [secs after the join, default 60]
-//   ONE_SOCKET=1 arms both tabs (?one_socket — Tribunal.g Carrier_join).  Outputs <out>.{A,B}.console.log/.ws.log/.txt/.png.
+//   Outputs <out>.{A,B}.console.log/.ws.log/.txt/.png.
 //  Verdict (exit 1 when bad): B's invite reaches "sealed" both ways (a %Pier each side — the Door says a friend), and under
-//   ONE_SOCKET each tab ends on ONE relay socket that carried both the role and the identity.
+//   each tab ends on ONE relay socket that carried both the role and the identity.
 //  Needs ~/chromelibs (see runner_eye.mjs).  Mints two fresh identities and touches nobody's tab.  Run it alone (one Chromium).
 import { chromium } from 'playwright'
 import fs from 'node:fs'; import os from 'node:os'; import net from 'node:net'
@@ -15,7 +15,6 @@ if (process.argv.includes('--help') || process.argv.includes('-h')) {
 (A and B) on one localhost origin: A opens the music page, mints an invite; B opens it and joins.
 
 Usage: node scripts/friends_eye.mjs <origin e.g. http://172.17.0.1:9091> <outprefix> [secs after the join, default 60]
-  ONE_SOCKET=1   arm both tabs (?one_socket — Tribunal.g Carrier_join)
 
 Outputs <out>.{A,B}.console.log/.ws.log/.txt/.png.  Needs ~/chromelibs (see runner_eye.mjs).
 Mints two fresh identities; touches nobody's tab. Run it alone (one Chromium).`)
@@ -25,7 +24,6 @@ const libs = os.homedir() + '/chromelibs/root'
 if (fs.existsSync(libs)) { process.env.LD_LIBRARY_PATH = [libs + '/usr/lib/x86_64-linux-gnu', libs + '/lib/x86_64-linux-gnu', process.env.LD_LIBRARY_PATH].filter(Boolean).join(':'); const fc = os.homedir() + '/chromelibs/fonts.conf'; if (fs.existsSync(fc)) process.env.FONTCONFIG_FILE = fc }
 const [origin, out, afterArg = '60'] = process.argv.slice(2)
 if (!origin || !out) { console.error('usage: node scripts/friends_eye.mjs <origin> <outprefix> [secs]'); process.exit(2) }
-const ONE = !!process.env.ONE_SOCKET
 const target = new URL(origin); const [thost, tport] = [target.hostname, +(target.port || 80)]
 const proxy = net.createServer(c => { const up = net.connect(tport, thost); c.pipe(up); up.pipe(c); c.on('error', () => up.destroy()); up.on('error', () => c.destroy()) })
 await new Promise(r => proxy.listen(0, '127.0.0.1', r))
@@ -60,7 +58,7 @@ const tab = async (name) => {
   })
   return { name, ctx, p, lines, sockets, log, wsl }
 }
-const arm = (u) => ONE ? u + (u.includes('?') ? '&' : '?') + 'one_socket' : u
+const arm = (u) => u   // was ?one_socket — the switch is gone (Tribunal.g Carrier_join, 2026-12-02)
 const try_ = async (what, fn) => { try { await fn(); console.log(at() + what) } catch (e) { console.log(at() + what + ' FAILED: ' + String(e).split('\n')[0].slice(0, 140)) } }
 const name_self = async (t, who) => {
   await try_(`${t.name}: listen without a folder`, () => t.p.locator('.bg-listen').first().click({ timeout: 8000, force: true }))
@@ -128,7 +126,7 @@ if (link) {
     console.log(`${t.name}: sealed=${sealed(t)} errors=${errs(t).length} sockets opened=${t.sockets.length} open now=${open.length} [${open.map(s => s.tag.slice(0, 26) + ' ' + [...s.controls].filter(c => c[0] === '>').join('/')).join(' | ')}] kinds=${[...new Set(open.flatMap(s => [...s.kinds]))].join(',')}`)
     for (const e of errs(t).slice(0, 5)) console.log('   ' + e.slice(0, 200))
     if (!sealed(t) || errs(t).length) ok = false
-    if (ONE && open.length !== 1) ok = false
+    if (open.length !== 1) ok = false
   }
   B.log.end(); B.wsl.end()
 }

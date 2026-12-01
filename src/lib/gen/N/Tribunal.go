@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_N_Tribunal(): string { return '7ffce30fb47b2a92~g1' },
+    Ghostmeta_Ghost_N_Tribunal(): string { return '16d0ef5390a6ce12~g1' },
 
 
 // Tribunal — a peer connection's reputation, constantly on trial (spec §4.1, §11.2).
@@ -139,7 +139,7 @@ async Socket_real(w) {
     }
     // ONE SOCKET, MANY TENANTS (Carrier_join, below): the dial asks for the first tenant's address that is an IDENTITY — the
     //  station's door — so the relay's own-door rule (qaddr) still applies when the Lies channel dialled first.  With one tenant
-    //   (every tab today, the flag off) this reads exactly the w's own Peering, as it always did.
+    //   (a runner, the editor) this reads exactly the w's own Peering, as it always did.
     let home = () => {
         let addr = ''
         for (const tw of ((port && port.tenants) || [w])) {
@@ -245,7 +245,7 @@ async Socket_real(w) {
     let port = null
     port = {
         type: 'websocket', real: 1, ws: null,
-        // the worlds this ONE socket carries (Carrier_join).  [w] alone unless the tab is armed for one socket.
+        // the worlds this ONE socket carries (Carrier_join).  [w] alone until a second world joins.
         tenants: [w],
         // the dial this socket last made, and the hello_ok it last heard — a tenant joining an open socket reads them
         url: '',
@@ -574,38 +574,23 @@ async Socket_real(w) {
 
 },
 // ── ONE SOCKET PER TAB (Social_demarcation_todo §0.5; AtheoryNexus_todo §0.0 E "Identity drawn together") ──────────────
-//  A tab holds two relay sockets today, both hello-binding the same key: the Lies channel (w:Lies — become <role>, the flock
+//  A tab used to hold two relay sockets, both hello-binding the same key: the Lies channel (w:Lies — become <role>, the flock
 //   proof, the dev controls) and the Swarm station (w:Swarm — the friends' door, ?addr=<prepub>).  Carrier_join is the one
 //    carrier instead: the FIRST world to join stands the socket (Socket_real) and the rest become TENANTS of it — same port, their
 //     own %transport row pointing at it, their own w.c.on handler tables.  Inbound, the port picks the world per frame (port.pick:
 //      by handler kind, then by Pier, then door|role); control frames fan to every tenant's hooks; outbound needs nothing.  The
 //       relay is unchanged — one ws wearing a role and several identity binds is already legal to it.
-//  DARK UNTIL ARMED: off, Carrier_join is exactly Socket_real(w) and nothing above it moves.  Arm ONE tab with
-//   localStorage.setItem('one_socket','1') or a URL carrying one_socket; never the editor (it rides pinned_stable/, which has no
-//    Carrier_join, so LiesLies falls back to Socket_real there).  The rollout's order is §0.5's, not optional.
-// Carrier_one — is this tab armed for one socket?  Read once per House (top.c.one_socket), so a tab never changes its mind mid-life.
-Carrier_one() {
-    let top = this.top_House ? this.top_House() : null
-    if (top && top.c.one_socket != null) { return !!top.c.one_socket }
-    let on = false
-    try {
-        if (typeof localStorage !== 'undefined' && localStorage.getItem('one_socket') === '1') { on = true }
-        if (typeof location !== 'undefined' && String(location.search || '').indexOf('one_socket') >= 0) { on = true }
-    } catch (e) {}
-    if (top) { top.c.one_socket = on ? 1 : 0 }
-    return on
-
-},
-// Carrier_join — the socket for world w: its own Socket_real when unarmed (today), else the tab's ONE port (top.c.carrier),
-//  standing it on the first join.  Returns the port.  A door tenant (an identity Peering) joining a socket that dialled bare
+//  THE ONLY ROAD since 2026-12-02 (§0.5: walked on a music page, a runner and the editor, then the second dial and its switch were
+//   deleted).  Books never reach here: their stations ride mock carriers.
+// Carrier_join — the socket for world w: the tab's ONE port (top.c.carrier), standing it on the first join.  Returns the port.  A door tenant (an identity Peering) joining a socket that dialled bare
 //   re-dials it at the door, so the relay's own-door rule (qaddr) holds for to:<prepub> — the twin-tab doubling cure depends on it.
 Carrier_join(w) {
     let top = this.top_House ? this.top_House() : null
     let car = top && top.c.carrier
-    if (!this.Carrier_one() || !car || !car.port) {
+    if (!car || !car.port) {
         this.Socket_real(w)
         let port0 = w.o({ transport: 1, type: 'websocket' })[0]?.c.port
-        if (port0 && top && this.Carrier_one()) {
+        if (port0 && top) {
             top.c.carrier = { port: port0, at: Date.now() }
             console.log('🛰 one socket — ' + String(w.sc.w || '?') + ' stands the carrier')
         }

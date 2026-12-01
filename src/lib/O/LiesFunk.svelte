@@ -2722,27 +2722,16 @@ await M.eatfunc({
                 desc: 'what the page SHOWS — each element matching the selector, its text (or html); --click=N clicks match N first and reads 400ms later',
                 run: (w: TheC, ask: any) => H.Lies_dom_verb(ask),
             }, {
-                name: 'one_socket', where: 'any', writes: 0, args: '[on|off] [--reload]',
-                desc: "this tab's one-socket switch (Tribunal.g Carrier_one): with no arg, what this life is on and the carrier's tenants; on|off sets the flag the NEXT life reads; --reload re-boots a runner into it",
+                name: 'one_socket', where: 'any', writes: 0, args: '',
+                desc: "this tab's one relay socket (Tribunal.g Carrier_join): the worlds riding it, whether it is open, and the address it dialled",
                 run: (w: TheC, ask: any) => H.Lies_one_socket_verb(w, ask),
             }]
         },
-        // the one_socket verb's body — the flag is plain localStorage, read ONCE per life (Carrier_one caches it on top.c), so a flip
-        //  lands on the next boot: a runner by --reload, a music page when its owner reloads it (Social_demarcation_todo §0.5).
+        // the one_socket verb's body — read-only since the switch was deleted (2026-12-02, Social_demarcation_todo §0.5 stage 3)
         Lies_one_socket_verb(w: TheC, ask: any) {
-            const H = this as any
-            const want = ask?.name === 'on' ? '1' : ask?.name === 'off' ? '0' : null
-            try { if (want === '1') localStorage.setItem('one_socket', '1'); else if (want === '0') localStorage.removeItem('one_socket') } catch {}
-            let flag: string | null = null
-            try { flag = localStorage.getItem('one_socket') } catch {}
-            const top = H.top_House()
-            const port = top?.c?.carrier?.port
-            const reloading = !!ask?.reload && want !== null && !H.Lies_gate(w, 'reload')
-            if (reloading) setTimeout(() => location.reload(), 400)
-            return { flag: flag === '1' ? 'on' : 'off', this_life: top?.c?.one_socket ? 'one socket' : 'unarmed (two sockets where a station stands)',
-                url_arms: typeof location !== 'undefined' && location.search.includes('one_socket'),
-                tenants: port?.tenants?.map((t: any) => String(t?.sc?.w ?? '?')) ?? null,
-                reloading, ...(ask?.reload && want !== null && !reloading ? { refused_reload: H.Lies_gate(w, 'reload') } : {}) }
+            const port = (this as any).top_House()?.c?.carrier?.port
+            if (!port) return { this_life: 'no carrier stood (no relay world has joined)' }
+            return { tenants: port.tenants?.map((t: any) => String(t?.sc?.w ?? '?')) ?? null, open: !!port.is_open?.(), url: port.url || null }
         },
         // the dom verb's body (a verbs_* table stays sync): read the rendered page, so a UI claim is checked, not assumed
         async Lies_dom_verb(ask: any) {

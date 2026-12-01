@@ -69,7 +69,7 @@ const watch = (tag, p) => {
     if (/⛁ no browser storage/.test(s)) t.mem = s.slice(0, 120)
     if (RX.test(s)) console.log(T(), `${tag}#${t.life}`, s.slice(0, 230))
   })
-  // the relay sockets this life holds open — under ?one_socket (Tribunal.g Carrier_join) the verdict wants exactly one
+  // the relay sockets this life holds open — one socket per tab (Tribunal.g Carrier_join), so the verdict wants exactly one
   p.on('websocket', ws => { if (!ws.url().includes('/relay')) return; t.socks = (t.socks || 0) + 1; ws.on('close', () => { t.socks = t.socks - 1 }) })
   p.on('pageerror', e => { t.errors.push(e.message.slice(0, 160)); console.log(T(), `${tag}#${t.life}`, 'PAGEERROR', e.message.slice(0, 200)) })
 }
@@ -110,7 +110,7 @@ for (const [k, t] of live) {
   if (!t.addr) bad.push(`${k}: never hello_ok'd`)
   if (t.mem) bad.push(`${k}: memory-only — ${t.mem}`)
   if (t.errors.length) bad.push(`${k}: ${t.errors.length} PAGEERROR (${t.errors[0]})`)
-  if (path.includes('one_socket') && t.socks !== 1) bad.push(`${k}: ${t.socks} relay sockets open — armed for one socket`)
+  if (t.socks !== 1) bad.push(`${k}: ${t.socks} relay sockets open — want one per tab`)
 }
 console.log('\n── verdict for plan: ' + plan.join(' '))
 for (const [k, t] of live) console.log(`   ${k}#${t.life}  addr=${t.addr || "—"}  sockets=${t.socks}${t.mem ? "  MEMORY-ONLY" : ""}`)

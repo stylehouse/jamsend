@@ -156,6 +156,35 @@ Ordering. Tonight's seal/share-up race is the same disease in miniature: two wor
           online`, so the play-from-a-friend half is still unwalked.  `runner_ask one_socket [on|off] [--reload]` (verbs_Lies) now reads
            and flips any tab's switch — what this life is on, the carrier's tenants — so step 2 needs no hand at the runner.  ⚠ console
             `--grep` is a literal substring unless written `/a|b/`.
+        **2026-11-30, the friend half walked on eed (still armed by URL):** friend tracks streamed from `b8bc9a68` over the carrier for
+         ~15 min during the 0:00-openings work (`📻⟫ open … wire:1`, a head asked and served over Repli, `primed-fin-use`).  Step 1 is done
+          bar the zombie guard, which still waits on an in-place remount (a full reload — like 12-01's Housing save — does not test it).
+        **2026-12-01, step 2 GREEN on runner `e747`:** `one_socket on` → `this_life: one socket`, tenants `[Lies]` (a runner stands no
+         station).  Sweep `Hoho*` through it: 12/13 ✓ (HohoKeep's NEVER STARTED cleared on a rerun; HohoWaftMap's red is its `src/lib` tree
+          listing drifting — the fixture still lists the culled `ghost/ mostly/ p2p/` — not the socket).  No `channel DEAD` re-dial and no
+           buffered send in the armed life; it also survived a full every-tab reload and came back armed.  ⚠ The remote `--reload` that armed it
+            left the tab dead (no last-life record written — it never got that far); the owner's hand reload came up fine.  The unarmed life
+             before it had a `channel DEAD — 21s silent, re-dialing` loop (4 in its last minute, each a seat-dodge hello) — the "not answering"
+              in the census; unexplained, not one_socket's.  NEXT: step 3 (the editor — needs the `pinned_stable/` copy and an owner reload).
+        **2026-12-01, step 3 (the editor):** `gen/N/Tribunal.go` re-copied to `pinned_stable/` (it was 220 lines behind — no Carrier at all;
+         Peeroleum was already equal); owner reloaded the editor, Books green unarmed, then armed (`:9092/Otro?E=Editron&…&socklog&one_socket`)
+          and HohoFunk/HohoTtlilt/HohoLango green through it.  ⚠ The editor is NOT reachable by runner_ask (it sits on the :9092 relay and
+           answers neither `runners --live` nor `--player=`), so its `this_life` is read only off its own DevTools console.
+        **2026-12-02, ONE SOCKET IS THE DEFAULT** (owner: "go for it").  `Carrier_one` is on unless `localStorage.one_socket === '0'` or the URL
+         carries `one_socket=0` — the kill switch, while the second dial exists; `runner_ask one_socket off` sets it.  Books never reach the
+          carrier (their stations ride mock carriers — SwarmTesting: the real station dial is un-Bookable).  e747, flag CLEARED so on by default
+           alone, remote-reloaded cleanly this time; Swarm{Cohort,Door,Wire,Reboot,Call} + Musu{Pier,Heist,Door} + HohoFunk green on it
+            (MusuRadio REFUSED: the reload left no gesture for the AudioContext — not the socket).  ⚠ `pinned_stable/Tribunal.go` is still the
+             flag-era copy: the editor stays armed by its URL until the next re-copy + editor reload.  NEXT, stage 3: delete the `!Carrier_one()`
+              road in Carrier_join, the `typeof Carrier_join` fallbacks (LiesLies, Swarm.g), the kill switch and the verb's on|off — after the
+               fleet has lived on the default a while.  Also stale: the LiesLies:442 comment ("the editor's frozen spine has no Carrier_join").
+        **2026-12-02, STAGE 3 LANDED — the second dial is deleted** (owner: "finish everything").  `Carrier_one` and its kill switch are gone;
+         `Carrier_join` is the only road (Swarm.g + LiesLies call it bare); `pinned_stable/Tribunal.go` re-copied (the editor takes it on its
+          next reload — its `&one_socket` URL bit is now inert).  `runner_ask one_socket` is read-only: tenants, open, the dialled url.
+           friends_eye/twin_eye always want one socket per tab (`ONE_SOCKET=` gone).  e747 reloaded onto it: `Lies stands the carrier`, and
+            Swarm{Cohort,Door,Wire,Reboot,Call} + Musu{Pier,Heist,Door} + Hoho{Funk,Ttlilt} 10/10 green.  Not run: `relay-test.ts` (only a
+             comment moved; vite-node can reload every tab) and MusuRadio (needs a gesture in the runner tab).  §0.5 is DONE bar the zombie
+              guard's in-place-remount check.
         Also owed (cosmetic, reloads tabs): LiesLies `🔌 Lies channel up [player] addr=player → editor` — a role is not an address since 09-10.
 
 ### Not this

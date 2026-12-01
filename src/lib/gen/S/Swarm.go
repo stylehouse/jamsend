@@ -17,7 +17,7 @@ import { sas_transcript, sas_row } from "$lib/O/Funk/Emojiconfirm.ts"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_S_Swarm(): string { return '4bab81b9d64e1cff~g1' },
+    Ghostmeta_Ghost_S_Swarm(): string { return '10a2e742ec91c125~g1' },
 
 // Swarm.g — the swarm spine: identity, contacts, and the Idzeug invite (spec: Swarm_spec.md).
 //  First of the S family (Ghost/S/, Waft:Ghost/Swarm/*) — the SOCIETY beside networking (N) and
@@ -2784,9 +2784,9 @@ async Swarm_station_up(w, ident) {
     let saddr = this.Swarm_address(ident)
     if (saddr && saddr !== ident.sc.prepub) { station.sc.address = saddr } else { delete station.sc.address }
     this.Swarm_arm(w)
-    // ONE SOCKET PER TAB when armed (Tribunal.g Carrier_join — off by default, then exactly Socket_real(w)): the station becomes a
+    // ONE SOCKET PER TAB (Tribunal.g Carrier_join): the station becomes a
     //  tenant of the tab's one carrier, and its door address re-dials that carrier if the Lies channel stood it bare.
-    if (typeof this.Carrier_join === 'function') { this.Carrier_join(w) } else { this.Socket_real(w) }
+    this.Carrier_join(w)
     // THE PORT DIES WITH ITS HOUSE (2026-11-15).  An in-place remount (a Vite hot update) stops the old House and builds a new one in
     //  the SAME page; Socket_real's port re-dials forever unless close() is called, so the dead life kept its relay seat — the bare name
     //   itself, so the new life stood at a suffix behind a ghost (Vingas, after a dexie_safe.ts save).  House.stop runs on_hangup.

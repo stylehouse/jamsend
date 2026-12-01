@@ -10,7 +10,7 @@ import { APP_DATA_DIR } from "$lib/app_data_dir"
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_M_Stoker(): string { return 'e0b51d39deac0180~g1' },
+    Ghostmeta_Ghost_M_Stoker(): string { return '94648935908c7ff0~g1' },
 
 // Stoker.g — PROVISIONING, on any host that plays music: the %Stoker face watches the shelf and digs when fresh runs
 //  low (the tour), resting when no friend has been heard; and the listeners' cursor (%Mag:Listening, on where w.c.listening
@@ -810,14 +810,15 @@ Stoker_has_audience() {
 // Stoker_tell_listened — the listener's half: a friend's track started here, so tell its source.  Live only (humdinger):
 //  a Book's plays are fixtures.  Fire-and-forget through the station, like every swarm frame.
 //  With `secs` it is the other report: that track has just ended here after `secs` of play (Radio_open, at the next one).
-Stoker_tell_listened(w, rec, secs) {
+//  With `stay` it is the third: "still on the page" — `secs` more of it (every 20s, Radio_hide_arm) — the one a dying tab can't lose.
+Stoker_tell_listened(w, rec, secs, stay) {
     let M = this.top_House()
     if (!M.c.humdinger || !rec || !rec.sc.id) return 0
     let me = this.Radio_pub(w) || ''
     let pub = this.Ra_pub_of ? String(this.Ra_pub_of(rec) || '') : ''
     if (!pub || pub === me) return 0
-    let played = secs != null
-    if (!played) this.Radio_heard_note(rec.sc.id)
+    let played = secs != null && !stay
+    if (!played && !stay) this.Radio_heard_note(rec.sc.id)
     let live = this.Swarm_live_self ? this.Swarm_live_self() : null
     let A = M.o({ A: 'Clustation' })[0]
     let sw = A ? A.o({ w: 'Swarm' })[0] : null
@@ -825,18 +826,21 @@ Stoker_tell_listened(w, rec, secs) {
     if (pub === String(live.sc.prepub || '')) return 0
     try {
         let fr = { kind: 'listened', page: this.Swarm_page(live), id: String(rec.sc.id) }
-        if (played) fr.secs = Math.round(+secs || 0)
+        if (played || stay) fr.secs = Math.round(+secs || 0)
+        if (stay) { fr.stay = 1; fr.id = 'here:' + Math.floor(Date.now() / 20000) }
         return this.Swarm_deliver(sw, live, pub, fr) ? 1 : 0
     } catch (er) { return 0 }
 
 },
 // Stoker_listened — the source's half (Swarm_listened, a sealed friend only): `who` started our track `id`
-//  A report carrying `secs` is the track ENDING there (Stoker_tell_listened): it counts, and leaves the cursor alone.
-Stoker_listened(who, id, secs) {
+//  A report carrying `secs` is the track ENDING there (Stoker_tell_listened): it counts, and leaves the cursor alone.  So does `stay`
+//   (still on the page, `secs` more; its id is a 20s slot, never a track).  An older source would read a stay as a track ending —
+//    its id names no Record, so it lands only in that source's tally as 20 more `secs` (under 30s, never a `played`).
+Stoker_listened(who, id, secs, stay) {
     let w = this.top_House().c.radio_w
     // the per-friend count (Repli_tally) — every source, not only one keeping the listening cursor
-    if (w && who && id && this.Repli_tally) this.Repli_tally(this.Radio_pub(w) || '', String(who), secs != null ? 'played' : 'heard', String(id), secs)
-    if (secs != null) return 1
+    if (w && who && id && this.Repli_tally) this.Repli_tally(this.Radio_pub(w) || '', String(who), stay ? 'stayed' : secs != null ? 'played' : 'heard', String(id), secs)
+    if (secs != null || stay) return 1
     if (!w || !w.c.listening || !who || !id) return 0
     let mag = w.oai({ Mag: 'Listening' })
     let L = mag.oai({ Listener: String(who) }, { at: Date.now() })

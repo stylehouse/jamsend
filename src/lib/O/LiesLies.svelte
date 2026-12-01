@@ -439,10 +439,9 @@
             pier.c.up = peering
             pier.oai({ Ud: 1 })   // trust-everything v1: satisfy the inbox pre-Ud gate
 
-            // ONE SOCKET PER TAB when armed (Tribunal.g Carrier_join; off by default ⇒ exactly Socket_real).  The editor's frozen
-            //  spine (pinned_stable/Tribunal.go) has no Carrier_join, so it always takes the old road.
-            if (typeof (H as any).Carrier_join === 'function') (H as any).Carrier_join(w)
-            else (H as any).Socket_real(w)
+            // ONE SOCKET PER TAB (Tribunal.g Carrier_join): the first world to join stands the tab's socket, the rest ride it.  The editor's
+            //  frozen spine (pinned_stable/Tribunal.go) carries it too since 2026-12-01.
+            ;(H as any).Carrier_join(w)
             const port = (w.o({ transport: 1, type: 'websocket' })[0] as TheC | undefined)?.c.port as any
             // THE PORT DIES WITH ITS HOUSE (2026-11-15).  An in-place remount (a Vite hot update of Otro/its imports) stops the old
             //  House and builds a new one in the SAME page — but Socket_real's port re-dials forever unless close() is called, so the
@@ -714,7 +713,7 @@
             //  timer above — a frozen tab's setInterval pauses, so these browser events are the wake/sleep edges.
             ;(H as any).Lies_lifecycle_hook(w)
             // a role is not an address (2026-09-10): the channel dials bare and `become`s its role; a player has no peer of its own
-            H.tlog(`🔌 Lies channel up — become ${chrole}${chrole === 'player' ? '' : ` · talks to the ${peer}`}${(H as any).top_House?.()?.c?.one_socket ? ' · on the one socket' : ''}`)
+            H.tlog(`🔌 Lies channel up — become ${chrole}${chrole === 'player' ? '' : ` · talks to the ${peer}`}${(H as any).top_House?.()?.c?.carrier?.port?.tenants?.length > 1 ? ' · shares the one socket' : ''}`)
         },
 
         // Lies_transport_up — put the transport ghosts on H so Lies_channel_up's

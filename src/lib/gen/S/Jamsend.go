@@ -8,7 +8,7 @@
     onMount(async () => {
     await H.eatfunc({
 
-    Ghostmeta_Ghost_S_Jamsend(): string { return '7e9e2c5d55fadc08~g1' },
+    Ghostmeta_Ghost_S_Jamsend(): string { return 'a43a3b56b76dedbe~g1' },
 
 // Jamsend.g — the music between friends, loaded ON TOP of the friends layer (Swarm.g).  Split out of Swarm.g
 //  2026-11-16 (AtheoryNexus_todo §0.0 E, "Identity drawn together" — the owner: an app-indifferent level, "and the
@@ -391,7 +391,7 @@ Swarm_listened(w, ident, frame) {
     }
     if (!frame.id || typeof this.Stoker_listened !== 'function') return
     // `secs`: the track ended there after that long (a newer listener; an older one only says it started)
-    this.Stoker_listened(String(from), String(frame.id), typeof frame.secs === 'number' ? frame.secs : null)
+    this.Stoker_listened(String(from), String(frame.id), typeof frame.secs === 'number' ? frame.secs : null, frame.stay ? 1 : 0)
 
 },
 // hear a suggestion: sealed friends only (a stranger's is a %rebuff, nothing lands).  Mint
