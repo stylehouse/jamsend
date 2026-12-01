@@ -8,8 +8,11 @@
     // trail: WHERE YOU ARE — what holds what on the screen now (the land › the post you were reading › the doc you dipped into), each crumb
     //  going back to its place.  Shown even folded: it is the one line you always need (LandFace builds it)
     type Crumb = { glyph: string, label: string, title: string, go: () => void }
-    let { steps = [], now = [], busiest = '', trail = [], onrun, onpick }: {
-        steps?: Step[], now?: string[], busiest?: string, trail?: Crumb[], onrun: (q: string) => void, onpick: (q: string) => void } = $props()
+    // insight: what the text you selected IS (insight.ts readings) — drained here for now, the layer itself knows nothing of this place
+    type Insight = { sel: string, doc: string, readings: { from: string, kind: string, say: string, verb?: string }[] }
+    let { steps = [], now = [], busiest = '', trail = [], insight = null, oninsight, onrun, onpick }: {
+        steps?: Step[], now?: string[], busiest?: string, trail?: Crumb[], insight?: Insight | null, oninsight?: () => void,
+        onrun: (q: string) => void, onpick: (q: string) => void } = $props()
     const FOLD_KEY = 'land.journey.folded'
     let folded = $state((() => { try { return localStorage.getItem(FOLD_KEY) === '1' } catch { return false } })())
     const fold = () => { folded = !folded; try { localStorage.setItem(FOLD_KEY, folded ? '1' : '0') } catch { /* private mode */ } }
@@ -33,6 +36,14 @@
         <nav class="trail" aria-label="where you are">
             {#each trail as c, i}{#if i}<span class="sep">›</span>{/if}<button type="button" class="cr" class:here={i === trail.length - 1} title={c.title} onclick={c.go}><span class="g">{c.glyph}</span>{c.label}</button>{/each}
         </nav>
+    {/if}
+    {#if insight}
+        <section class="insight" aria-label="what the selection is">
+            <div class="ihead"><b>?</b> <code>{insight.sel}</code><button type="button" class="x" title="put it away" onclick={() => oninsight?.()}>×</button></div>
+            {#each insight.readings as r}
+                <div class="ir" class:census={r.from === 'census'}>{#if r.verb}<button type="button" class="cr" title={r.verb} onclick={() => onrun(r.verb!)}>{r.say}</button>{:else}{r.say}{/if}</div>
+            {/each}
+        </section>
     {/if}
     {#if !folded}
         <ol bind:this={list}>
@@ -72,6 +83,13 @@
     .cr:hover { background: #1d3a2c; text-decoration: underline }
     .cr.here { background: #1d3a2c; color: #f1f8f4; font-weight: 600 }
     .sep { opacity: .5 }
+    .insight { padding: 4px 8px; border-top: 1px solid #2c5547; background: rgba(28, 38, 24, .92); font: 11px ui-monospace, monospace; color: #d8e8c8; max-width: 420px }
+    .insight .ihead { display: flex; gap: 6px; align-items: baseline }
+    .insight .ihead code { color: #f0e0a0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+    .insight .x { all: unset; cursor: pointer; margin-left: auto; opacity: .7 }
+    .insight .ir { padding: 1px 0 1px 12px; white-space: normal }
+    .insight .ir.census { color: #a8e0ff }
+    .insight .ir .cr { white-space: normal; padding: 0 }
     .cr .g { margin-right: 4px }
     .dim { opacity: .65 }
     ol { list-style: none; margin: 0; padding: 0 6px; overflow: auto; flex: 1 1 auto; min-height: 0; border-top: 1px solid #2c5547 }

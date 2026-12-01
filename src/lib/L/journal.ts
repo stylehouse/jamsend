@@ -199,7 +199,8 @@ export function ref_act(r: JournalRef): { verb?: string, href?: string, post?: s
         case 'spec': return { verb: ':pane open src/lib/O/spec/' + r.to.slice(5).replace(/\s*§.*$/, '') + ' --reuse --code' }
         case 'book': return { verb: ':pane open ' + r.to.slice(5) + ' --reuse --code' }
         case 'method': return { verb: ':pane open ' + r.to + ' --reuse --code' }
-        default: return { verb: ':pane open ' + r.to + ' --reuse' + (/\.(g|svelte|ts|js|mjs)(:\d+)?$/.test(r.to) ? '' : ' --code') }
+        // a reference is followed to READ it: always as text, at its line (the member view is for browsing, a step away by :pane fold)
+        default: return { verb: ':pane open ' + r.to + ' --reuse --code' }
     }
 }
 

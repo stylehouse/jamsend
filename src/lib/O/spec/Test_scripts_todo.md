@@ -97,6 +97,7 @@ Need `~/chromelibs` (see the eye memory).  Each mints its own identity in its ow
 | `StatusWaft.spec.ts` | the dev server writes a Waft the tab's own decoder reads (Docindex first slice) |
 | `IndexRoster.spec.ts` | Atlas rosters from the index Waft instead of walking the tree |
 | `MapEncode.spec.ts` | the Map/index serialises as C** |
+| `JournalWaft.spec.ts` | every Journal post round-trips deWaft → enWaft (its prose stays block scalars) |
 | `StemdexDefs.spec.ts` | the Stemdex can see a ghost method |
 | `LinkKinds.spec.ts` | the markdown doc-link collector in `compile.ts` |
 | `SectResolve.spec.ts` | how a `§` link resolves (the reader half) |

@@ -36,8 +36,9 @@ Waft:Journal/2026-11-30-1-the-journal,desc:what changes — written as it change
        prose rides as block scalars (key: | then the body two spaces deeper) so commas and paragraphs are free
     Note
      text: |
-       The block form is the one Text.svelte already decodes (`blockquote_these_sc`), so the real decoder reads a post as
-       well as journal.ts does.  Inline values may not hold a comma: `journal_emit` refuses one rather than writing a line that splits.
+       The block form is Text.svelte's own (BQ): its decoder reads any `key: |`, and since 2026-12-01 WAFT_PROTOCOL names a
+       post's `lede text art svg caption` as block keys, so an editor re-save keeps them (`JournalWaft.spec.ts` proves it per post).
+       Inline values may not hold a comma: `journal_emit` refuses one rather than writing a line that splits.
     Ref:src/lib/L/journal.ts,frame:journal_parse and journal_emit — the page reads what the writer wrote
     Ref:src/lib/O/Text.svelte,frame:the block-scalar form the snap codec already speaks
   Slide:Every ref is a door

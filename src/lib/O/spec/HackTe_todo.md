@@ -15,6 +15,20 @@ The **technical-innard** half of the land's docs: how the room's pieces are buil
      **Owed — the real shape:** what holds what on the screen as ROWS (a `%Where` stack on w:Land the session keeps and a Book can swear
       to), every room pushing its level (an area drawer, a played creation, a tour card, a Book stepping in a Desk), so the trail is the
        screen's own hierarchy, not a journal special case.
+     **Trail AND hierarchy are two things (owner, same day):** *"there's a Trail AND a hierarchy of where we are … eventually it shall be
+      more noticeable when the user moves to leak attention into some other part than where they were lowered into.  it's like a ropeway
+       for putting users into spaces coherently, such that they can always leave (and go backwards, as it meshes with the notion of being a
+        trail... ie the boss is usually older...)"*  So: the HIERARCHY is what holds what now (the ropeway's cars, the way out); the TRAIL is
+         the order you went (the way back).  They mesh because the holder is usually the older step.  The tell worth building: attention
+          leaking OUT of the level you were lowered into (scrolling off the dipped pane, opening something unrelated) — the hierarchy should
+           show the leak, not silently re-root.
+     **INSIGHT — what a selection IS (BUILT 2026-12-01, first cut).**  Owner: *"code it so the central idea is a pure layer of insight, which
+      drains into somewhere for now … perhaps they can be given significance, or dragged onto another hovering pane to compose yet another
+       pile of code."*  `src/lib/L/insight.ts` `insight_of(sel, line, know)` → readings, pure: GRAMMAR (the snap Line: mainkey / `X%key` /
+        value / block key; a ref's kind) and CENSUS (the caller's `know`: Lagoon_seek defs + props + mentions, and named things — Grounds
+         today).  A pane selection (LandPane `onsel`, 250ms) asks it; it drains into the journey hover under the trail, each reading's verb
+          clickable.  Owed: Books and particle kinds as named things (a mainkey census: which ghosts mint/read `%X`), giving a reading
+           significance (keep it as a row), dragging one onto a pane to start a pile.
 
 Rounding out, not new toys (owner 2026-11-23).  In order:
 0. **THE JOURNEY VIEWPORT — the limb of intent (owner 2026-11-23, unruled; resume-as-C lands here).**  *"resume as C means Waft captures what

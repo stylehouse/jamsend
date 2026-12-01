@@ -16,13 +16,14 @@
     //  THE MEASURED HALF: `heat` (LandFace's, off Electrode's tally — land_see see_heat) says how many times each line ran; asked once a
     //   second while seeing (a face reading live .c, the Butler's honest poll), redrawn only when a count moved.  Arm the tap (:electrode arm)
     //    and the page's own code lights as it runs.
-    let { n, doc, tint = '', home = false, text, line = 1, at = '', moved = '', see = null, heat = null, onclose, onfold, onsee, onfollow, onfind, play = null, world = null, onpause, onstep, onreset, kinds = [], onkind, onworld }: {
+    let { n, doc, tint = '', home = false, text, line = 1, at = '', moved = '', see = null, heat = null, onclose, onfold, onsee, onfollow, onfind, play = null, world = null, onpause, onstep, onreset, kinds = [], onkind, onworld, onsel }: {
         n: string, doc: string, tint?: string, home?: boolean, text: string, line?: number, at?: string, moved?: string, see?: Seen | null,
         heat?: (() => { ran: Record<number, number>, caught: Record<number, SeeCaught> } | null) | null, onclose?: () => void, onfold?: () => void, onsee?: () => void,
         onfollow?: (method: string) => void, onfind?: (q: string) => void,
         play?: { name: string, paused: boolean } | null, world?: (() => { census: [string, number][], beat: string, house: string, code?: { dige: string, layer: string, taken: number, waiting: number } | null } | null) | null,
         onpause?: () => void, onstep?: () => void, onreset?: () => void,
-        kinds?: string[], onkind?: (k: string) => void, onworld?: () => void
+        kinds?: string[], onkind?: (k: string) => void, onworld?: () => void,
+        onsel?: (sel: string, line: string, doc: string) => void
     } = $props()
     // MATTER → CODE: the kinds lit (a %Kind row on this pane — :pane kind <Kind>, or a census chip tapped) mark every line naming them
     let kind_at = $derived(kind_lines(text, kinds))
@@ -69,6 +70,18 @@
         ask()
         const iv = setInterval(ask, 1000)
         return () => clearInterval(iv)
+    })
+    // A SELECTION IS A QUESTION: what is this?  The text and the line it sits in go up (debounced, one line only) to be read by insight.ts
+    let sel_t: ReturnType<typeof setTimeout> | null = null
+    const sel_watch = EditorView.updateListener.of((u) => {
+        if (!u.selectionSet || !onsel) return
+        if (sel_t) clearTimeout(sel_t)
+        sel_t = setTimeout(() => {
+            const r = u.state.selection.main
+            const q = u.state.sliceDoc(r.from, r.to)
+            if (!q.trim() || q.includes('\n')) return
+            onsel(q, u.state.doc.lineAt(r.from).text, doc)
+        }, 250)
     })
     // Ctrl+Shift+F — find: the selection, else the word under the cursor, opened as the find pane (in this doc; ⤢ there widens it)
     const find_keys = Prec.highest(keymap.of([{ key: 'Mod-Shift-f', run: (v) => {
@@ -184,7 +197,7 @@
             if (dead) return
             view = new EditorView({
                 parent: el,
-                state: EditorState.create({ doc: text, extensions: [basicSetup, exts, EditorState.readOnly.of(true), seeing.of([]), find_keys] }),
+                state: EditorState.create({ doc: text, extensions: [basicSetup, exts, EditorState.readOnly.of(true), seeing.of([]), find_keys, sel_watch] }),
             })
         })()
         return () => { dead = true; view?.destroy(); view = null }

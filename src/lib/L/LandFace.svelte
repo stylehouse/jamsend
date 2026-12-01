@@ -16,6 +16,7 @@
     import LandGlyph from "./LandGlyph.svelte"
     import TapesFace from "./TapesFace.svelte"
     import LandJournal from "./LandJournal.svelte"
+    import { insight_of, type Insight } from "./insight"
     import { LAND_SECTIONS } from "./land_map"
     import { see_heat, see_caught, type Seen, type SeeCatch } from "./land_see"
     import { stem_glyph } from "./land_calls"
@@ -60,8 +61,11 @@
                 built[`Ghost/${m[2]}.g`] = `${h.sc.dige ? 'built @' + String(h.sc.dige).slice(0, 8) : 'build gone'}${m[1] ? ' (' + m[1] + ' flavour)' : ''} — heard #${h.sc.TheAHeard}; this page stays on its own build`
             }
             const panes = (w?.o({ Pane: 1 }) ?? []).map((r: any) => {
-                const n = String(r.sc.Pane), code = !!r.sc.code
-                const b = !code && r.sc.find == null && !r.sc.calls && !r.sc.world && !r.sc.data && !r.sc.tour && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
+                const n = String(r.sc.Pane)
+                const b0 = !r.sc.code && r.sc.find == null && !r.sc.calls && !r.sc.world && !r.sc.data && !r.sc.tour && lw && typeof H?.Lagoon_beads === 'function' ? H.Lagoon_beads(lw, String(r.sc.doc)) : null
+                // a doc the census doesn't keep (a script, a .md, a toc) has no members to list: show it as text rather than an error
+                const code = !!r.sc.code || (!!b0?.error && /no such Doc/.test(b0.error) && r.c.text != null)
+                const b = code ? null : b0
                 return { n, doc: String(r.sc.doc), code, moved: built[String(r.sc.doc)] ?? '', line: Number(r.sc.line) || 1, at: r.sc.at ? String(r.sc.at) : '',
                     text: String(r.c.text ?? ''), see: r.sc.see ? (r.c.see ?? null) : null,
                     find: r.sc.find != null ? String(r.sc.find) : null, calls: r.sc.calls ? String(r.sc.calls) : null,
@@ -121,6 +125,22 @@
         const glyph = r.kind === 'spec' ? '§' : r.kind === 'book' ? '▤' : r.kind === 'method' ? 'ƒ' : '⌗'
         dip = opened ? { label: r.to.replace(/^(spec|Book):/, ''), glyph, pane: opened } : null
         if (opened) to_slot(opened)
+    }
+    // INSIGHT (insight.ts): a selection in a pane, read for what it is.  The layer is pure; this is only where it drains for now — the
+    //  journey's hover, under the trail.  What the census knows comes from Lagoon_seek (Atlas defs, Stemdex props, mentions)
+    let insight: (Insight & { doc: string }) | null = $state(null)
+    function on_sel(sel: string, ln: string, doc: string) {
+        const lw = M?.o?.({ A: 'Lagoon' })[0]?.o?.({ w: 'Lagoon' })[0]
+        const know = (w: string) => {
+            let k: any = null
+            try { k = lw && typeof H?.Lagoon_seek === 'function' ? H.Lagoon_seek(lw, w, 20) : null } catch { k = null }
+            const g = (GROUNDS as Record<string, { stands: string[], load: string[] }>)[w]
+            if (!g) return k
+            const names = [{ say: `a Ground — loads ${g.load.length} ghost${g.load.length === 1 ? '' : 's'}${g.stands.length ? ', stands on ' + g.stands.join(' ') : ''}`, verb: `:pane open wormhole/Ground/${w}/toc.snap --reuse --code` }]
+            return { ...(k ?? {}), names }
+        }
+        const got = insight_of(sel, ln, know)
+        insight = got.readings.length ? { ...got, doc } : null
     }
     let trail = $derived.by(() => {
         const out: { glyph: string, label: string, title: string, go: () => void }[] = []
@@ -431,7 +451,7 @@
             {/each}
         </svg>
     {/if}
-    <LandJourney steps={view.steps} now={journey_now} busiest={journey_busiest} {trail} onrun={(q) => run(q)} onpick={(q) => { line = q }} />
+    <LandJourney steps={view.steps} now={journey_now} busiest={journey_busiest} {trail} {insight} oninsight={() => { insight = null }} onrun={(q) => run(q)} onpick={(q) => { line = q }} />
     {#if view.starting}<div class="starting" title="the page is still standing up — this goes when it is ready"><span class="spin">◐</span> {view.starting}…</div>{/if}
     <header>
         <b>the land</b> — the bet turned on the code itself
@@ -589,7 +609,7 @@
                 {:else if p.code}
                     <LandPane n={p.n} doc={p.doc} text={p.text} line={p.line} at={p.at} moved={p.moved} tint={tint(p.doc)} home={home(p.doc)} onclose={() => run(`:pane close ${p.n}`)}
                         onfold={() => run(`:pane fold ${p.n}`)} see={p.see} heat={p.see ? () => see_heat_of(p.see) : null} onfollow={(m) => run(`:pane open ${m} --reuse --code`)}
-                        onfind={(q) => run(`:pane find ${q} --in=${p.doc}`)}
+                        onfind={(q) => run(`:pane find ${q} --in=${p.doc}`)} onsel={on_sel}
                         play={p.play} world={p.play ? () => world_of(p.play.name) : null} kinds={p.kinds} onkind={p.play ? (k) => run(`:pane kind ${k}`) : undefined}
                         onworld={p.play ? () => run(`:pane world ${p.play.name}`) : undefined}
                         onpause={() => run(`:pane pause ${p.n}`)} onstep={() => run(`:pane step ${p.n}`)} onreset={() => run(':electrode reset')} onsee={() => run(`:pane see ${p.n}${p.see ? ' off' : ''}`)} />

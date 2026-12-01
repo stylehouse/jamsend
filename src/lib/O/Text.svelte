@@ -371,6 +371,12 @@
             matching_any: [{ mk }],
             means: { omit_sc: SESSION_KEYS },
         }))
+        // The Journal (wormhole/Journal, src/lib/L/journal.ts): a post's prose and drawings are multi-line, so they
+        //  ride as block scalars — said here, so a Waft re-saved by the editor keeps them as written
+        WAFT_PROTOCOL.push(...['Post', 'Slide', 'Note', 'Ill'].map(mk => ({
+            matching_any: [{ mk }],
+            means: { omit_sc: SESSION_KEYS, blockquote_these_sc: { lede: 1, text: 1, art: 1, svg: 1, caption: 1 } },
+        })))
 
         opt.all_knowing ??= true   // parked — the vocabulary gate is commented out in encode_wh_lines
         opt.muted_log   ??= []
